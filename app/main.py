@@ -8,12 +8,13 @@ import os
 from collections.abc import Awaitable, Callable
 
 from fastapi import FastAPI, HTTPException
-from sqlalchemy import text
+from sqlalchemy import func, select, text
 from sqlalchemy.orm import Session, sessionmaker
 
 from app.api import v1
 from app.config import Settings, get_settings
-from app.db import make_engine
+from app.db import make_engine, utcnow
+from app.models import SourceRun
 from app.ratelimit import RateLimiter
 from app.snapshot_cache import SnapshotCache
 
@@ -86,12 +87,19 @@ def create_app(
 
     @app.get("/healthz")
     def healthz():
+        """200 si la base répond ET que l'ingestion a tourné récemment (sinon 503 : à brancher sur un ping externe).
+        Avant la toute première ingestion, la base est saine : 200 avec ingest="never"."""
         try:
             with app.state.session_factory() as s:
                 s.execute(text("SELECT 1"))
+                last = s.scalar(select(func.max(SourceRun.run_at)))
         except Exception:
             raise HTTPException(503, "database unavailable")
-        return {"status": "ok"}
+        if last is None:
+            return {"status": "ok", "ingest": "never"}
+        if (utcnow() - last).total_seconds() > 3 * settings.ingest_interval_seconds:
+            raise HTTPException(503, "ingestion stale")
+        return {"status": "ok", "ingest": "recent"}
 
     app.add_middleware(MaxBodySize, max_bytes=MAX_BODY_BYTES)
     return app

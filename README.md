@@ -53,7 +53,8 @@ curl -s -X POST localhost:8000/v1/report -H 'content-type: application/json' \
 
 | Route | Rôle |
 |---|---|
-| `GET /healthz` | état (200 / 503 si la base est inaccessible) |
+| `GET /healthz` | état : 200, ou 503 si la base est inaccessible **ou si aucune ingestion n'a eu lieu depuis 3 × `INGEST_INTERVAL_SECONDS`** (à brancher sur un ping externe) |
+| `GET /confidentialite` | politique de confidentialité (page statique servie par Caddy, `site/`) |
 | `GET /v1/snapshot/meta` | `{version, nDomains, nUrls, sizeBytes, sha256}` (taille non compressée) |
 | `GET /v1/snapshot` | binaire `LNKSF1`, gzip si accepté, `ETag` + `If-None-Match` → 304 |
 | `POST /v1/check` | `{domainHash, urlHash}` → `{verdict: malicious\|suspicious\|unknown, score}` |
@@ -67,10 +68,10 @@ confirme avec `/v1/check` avant d'alerter (les hash de 8 octets peuvent entrer e
 
 ## Déploiement sur un VPS OVH (Ubuntu)
 
-Prérequis : un VPS Ubuntu 22.04/24.04, un nom de domaine (ex. `api.exemple.fr`) dont tu gères la zone DNS.
+Prérequis : un VPS Ubuntu 22.04/24.04, un nom de domaine (ex. `api.persn.me`) dont tu gères la zone DNS.
 
-**1. DNS.** Dans la zone DNS du domaine, crée un enregistrement `A` : `api.exemple.fr → IPv4 du VPS`
-(et `AAAA` vers l'IPv6 si tu en as une). Attends la propagation : `dig +short api.exemple.fr` doit renvoyer l'IP.
+**1. DNS.** Dans la zone DNS du domaine, crée un enregistrement `A` : `api.persn.me → IPv4 du VPS`
+(et `AAAA` vers l'IPv6 si tu en as une). Attends la propagation : `dig +short api.persn.me` doit renvoyer l'IP.
 Caddy ne peut obtenir le certificat que si le DNS pointe déjà sur le serveur.
 
 **2. Accès et mises à jour.**
@@ -116,7 +117,7 @@ sudo mkdir -p /opt/charles && sudo chown $USER /opt/charles
 git clone <ton-depot> /opt/charles     # ou : rsync -av ./Charles/ ubuntu@IP:/opt/charles/
 cd /opt/charles
 cp .env.example .env
-nano .env        # DOMAIN=api.exemple.fr  +  ABUSECH_AUTH_KEY=<ta clé gratuite https://auth.abuse.ch/>
+nano .env        # DOMAIN=api.persn.me  +  ABUSECH_AUTH_KEY=<ta clé gratuite https://auth.abuse.ch/>
 ```
 
 Ne committe jamais `.env`.
@@ -127,8 +128,8 @@ Ne committe jamais `.env`.
 docker compose up -d --build
 docker compose ps                      # api (healthy), ingest, caddy : Up
 docker compose logs -f ingest          # première ingestion (quelques minutes)
-curl -s https://api.exemple.fr/healthz
-curl -s https://api.exemple.fr/v1/snapshot/meta
+curl -s https://api.persn.me/healthz
+curl -s https://api.persn.me/v1/snapshot/meta
 ```
 
 Le snapshot n'existe qu'après la première ingestion : jusque-là, `/v1/snapshot*` répond 503.

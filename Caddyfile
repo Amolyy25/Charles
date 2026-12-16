@@ -21,6 +21,20 @@
 	handle /v1/* {
 		reverse_proxy api:8000
 	}
+	# Politique de confidentialité (URL exigée par l'App Store).
+	handle /confidentialite {
+		root * /srv/site
+		rewrite * /confidentialite.html
+		file_server
+	}
+	handle /favicon.ico {
+		root * /srv/site
+		file_server
+	}
+	handle /logo.png {
+		root * /srv/site
+		file_server
+	}
 	handle /healthz {
 		reverse_proxy api:8000
 	}

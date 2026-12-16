@@ -24,7 +24,7 @@ def make_engine(db_path: Path) -> Engine:
         cur = dbapi_conn.cursor()
         cur.execute("PRAGMA journal_mode=WAL")
         cur.execute("PRAGMA synchronous=NORMAL")
-        cur.execute("PRAGMA busy_timeout=5000")
+        cur.execute("PRAGMA busy_timeout=10000")
         cur.close()
 
     for attempt in range(5):  # api et ingest peuvent créer le schéma en même temps au premier démarrage

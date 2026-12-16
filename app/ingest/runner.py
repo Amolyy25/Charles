@@ -42,40 +42,50 @@ def score_for(sources: set[str], base: dict[str, int]) -> int:
     return min(100, best + BONUS_PER_EXTRA_SOURCE * (len(sources) - 1))
 
 
-def _collect(session, client, now, sources, auth_key, allow, accept_drop=frozenset()):
-    """Télécharge chaque source indépendamment ; retourne ({(kind, valeur): {sources}}, nb de sources réussies)."""
-    seen: dict[tuple[str, str], set[str]] = defaultdict(set)
-    succeeded = 0
+def _download(client, sources, auth_key):
+    """Réseau uniquement, SANS accès base : un verrou d'écriture SQLite tenu pendant les téléchargements
+    ferait échouer /v1/report. Retourne {source: items | None si échec} ; une source sans clé est absente."""
+    fetched: dict[str, list[tuple[str, str]] | None] = {}
     for src in sources:
         if src.needs_key and not auth_key:
             log.warning("source=%s disabled: ABUSECH_AUTH_KEY is not set", src.name)
             continue
         try:
-            items = src.fetch(client, auth_key)
+            fetched[src.name] = src.fetch(client, auth_key)
         except Exception as exc:
             log.error("source=%s fetch failed: %s", src.name, type(exc).__name__)
-            session.add(SourceRun(source=src.name, run_at=now, count=0, status="skipped"))
+            fetched[src.name] = None
+    return fetched
+
+
+def _collect(session, now, fetched, allow, accept_drop=frozenset()):
+    """Applique les téléchargements ; retourne ({(kind, valeur): {sources}}, nb de sources réussies)."""
+    seen: dict[tuple[str, str], set[str]] = defaultdict(set)
+    succeeded = 0
+    for name, items in fetched.items():
+        if items is None:
+            session.add(SourceRun(source=name, run_at=now, count=0, status="skipped"))
             continue
         prev = session.scalar(
             select(SourceRun.count)
-            .where(SourceRun.source == src.name, SourceRun.status == "ok")
+            .where(SourceRun.source == name, SourceRun.status == "ok")
             .order_by(SourceRun.id.desc())
             .limit(1)
         )
         n = len(items)
         # entiers : pas d'arrondi flottant ; --accept-drop SOURCE accepte une baisse légitime (nouvelle référence)
-        if n == 0 or (prev and src.name not in accept_drop and n * 100 <= prev * (100 - MAX_DROP_PERCENT)):
-            log.warning("ALERT source=%s returned %d entries (previous %s): database untouched", src.name, n, prev)
-            session.add(SourceRun(source=src.name, run_at=now, count=n, status="skipped"))
+        if n == 0 or (prev and name not in accept_drop and n * 100 <= prev * (100 - MAX_DROP_PERCENT)):
+            log.warning("ALERT source=%s returned %d entries (previous %s): database untouched", name, n, prev)
+            session.add(SourceRun(source=name, run_at=now, count=n, status="skipped"))
             continue
         kept = 0
         for kind, raw in items:
             if (entry := classify(kind, raw, allow)) is not None:
-                seen[entry].add(src.name)
+                seen[entry].add(name)
                 kept += 1
-        session.add(SourceRun(source=src.name, run_at=now, count=n, status="ok"))
+        session.add(SourceRun(source=name, run_at=now, count=n, status="ok"))
         succeeded += 1
-        log.info("source=%s fetched=%d kept=%d", src.name, n, kept)
+        log.info("source=%s fetched=%d kept=%d", name, n, kept)
     return seen, succeeded
 
 
@@ -125,11 +135,15 @@ def run_once(
     accept_drop: frozenset[str] = frozenset(),
 ) -> snapshot.SnapshotMeta:
     base = {s.name: s.base_score for s in sources}
+    # 1) Réseau d'abord (lecture seule), 2) une transaction d'écriture courte : l'API peut écrire entre-temps.
+    with factory() as session:
+        tranco = allowlist.fetch_if_due(session, client, now)
+    fetched = _download(client, sources, auth_key)
     with factory() as session, session.begin():
-        allowlist.refresh(session, client, now)
+        allowlist.apply(session, now, tranco)
         allow = allowlist.load(session)
         purged = _purge_violations(session, allow)
-        seen, succeeded = _collect(session, client, now, sources, auth_key, allow, accept_drop)
+        seen, succeeded = _collect(session, now, fetched, allow, accept_drop)
         _upsert(session, seen, now, base)
         if succeeded:
             expired = session.execute(delete(Entry).where(Entry.expires_at <= now)).rowcount

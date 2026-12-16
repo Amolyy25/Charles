@@ -403,3 +403,25 @@ def test_existing_entries_violating_new_rules_are_purged(factory, snap_path):
     assert ("domain", "mail.google.com") not in e  # allowlisté
     assert ("domain", "evil.github.io") not in e  # un domaine d'hébergement partagé ne reste pas en kind=domain
     assert ("domain", "keep.example") in e
+
+
+def test_no_write_lock_held_during_downloads(factory, snap_path):
+    """Régression : l'API doit pouvoir écrire un signalement pendant que l'ingestion télécharge les flux."""
+    from app.models import Report
+
+    outcomes = []
+
+    def during_download(req):
+        with factory() as s:
+            s.connection().exec_driver_sql("PRAGMA busy_timeout=0")
+            try:
+                s.add(Report(url_hash=b"\x00" * 8, created_at=utcnow(), status="pending"))
+                s.commit()
+                outcomes.append("written")
+            except Exception as exc:  # database is locked
+                outcomes.append(type(exc).__name__)
+        return httpx.Response(200, content=b"https://evil.example/x\n")
+
+    routes = {**default_routes(), OPENPHISH: during_download, PDB_DOMAINS: during_download}
+    run_once(factory, make_client(routes), utcnow(), snap_path)
+    assert outcomes and set(outcomes) == {"written"}
