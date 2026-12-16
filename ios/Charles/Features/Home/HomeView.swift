@@ -18,6 +18,7 @@ struct HomeView: View {
                 SealHeader(state: model.extensionState, blocked: model.blockTotal, onActivate: model.openExtensionSettings)
                 SummaryCard()
                 RecentBlocks()
+                InformeSection()
             }
             .padding(.horizontal, 20).padding(.vertical, 16)
             .frame(maxWidth: 560).frame(maxWidth: .infinity)
