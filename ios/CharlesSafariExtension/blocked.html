@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>Charles : lien dangereux</title>
+  <link rel="stylesheet" href="blocked.css">
+</head>
+<body>
+  <main id="main" class="card" data-verdict="malicious">
+    <div class="icon" id="icon" aria-hidden="true"></div>
+    <h1 id="title" tabindex="-1">Ce lien est dangereux</h1>
+    <p id="explain" class="lead"></p>
+    <p class="host"><span class="label">Adresse concernée :</span> <strong id="host" dir="ltr"></strong></p>
+
+    <div class="actions">
+      <button id="back" class="btn primary" type="button">Retourner en sécurité</button>
+      <button id="continue" class="btn secondary" type="button">Continuer quand même</button>
+    </div>
+
+    <div id="confirm" class="confirm" role="alertdialog" aria-labelledby="confirm-title" aria-describedby="confirm-text" hidden>
+      <h2 id="confirm-title">Êtes-vous sûr ?</h2>
+      <p id="confirm-text">Ce site peut voler vos mots de passe ou vos coordonnées bancaires. Ne saisissez aucune information personnelle.</p>
+      <div class="actions">
+        <button id="confirm-back" class="btn primary" type="button">Non, retourner en sécurité</button>
+        <button id="confirm-go" class="btn danger" type="button">Oui, continuer à mes risques</button>
+      </div>
+    </div>
+
+    <div class="report">
+      <button id="report" class="btn link" type="button">Signaler ce site</button>
+      <p id="report-status" role="status" aria-live="polite"></p>
+    </div>
+    <p class="privacy">Charles n'a rien envoyé à propos de votre navigation. Cette vérification s'est faite sur votre iPhone.</p>
+  </main>
+  <script src="blocked.js"></script>
+</body>
+</html>

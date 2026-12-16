@@ -1,0 +1,243 @@
+import BackgroundTasks
+import CharlesCore
+import Observation
+import SafariServices
+import SwiftUI
+import UIKit
+
+enum ExtensionState: Equatable { case checking, enabled, disabled }
+enum UpdateState: Equatable { case idle, running, failed(CharlesError) }
+
+/// État global de l'app (MVVM : les vues ne parlent jamais directement au réseau ni aux fichiers).
+@MainActor @Observable
+final class AppModel {
+    static let shared = AppModel()
+
+    let config: CharlesConfig
+    let storage: SharedStorage
+    let settings: CharlesSettings
+    let blockLog: BlockLog
+    let store: SnapshotStore
+    let checker: LinkChecker
+    let api: APIClient?
+    let isUITesting: Bool
+
+    private(set) var snapshotInfo: SnapshotInfo?
+    private(set) var update: UpdateState = .idle
+    private(set) var extensionState: ExtensionState = .checking
+    private(set) var blockTotal = 0
+    /// nil = en cours de lecture (skeleton).
+    private(set) var blocks: [BlockEvent]?
+    private(set) var toast: Toast?
+    var onboardingDone: Bool { didSet { settings.onboardingDone = onboardingDone } }
+    var autoUpdate: Bool { didSet { settings.autoUpdate = autoUpdate } }
+    var reportsEnabled: Bool { didSet { UserDefaults.standard.set(reportsEnabled, forKey: "reportsEnabled") } }
+
+    private var toastTask: Task<Void, Never>?
+    private let bgTaskID: String
+
+    init() {
+        let args = ProcessInfo.processInfo.arguments
+        isUITesting = args.contains("-uiTesting")
+        config = CharlesConfig()
+        bgTaskID = Bundle.main.infoDictionary?["CharlesBGTaskID"] as? String ?? "invalid.refresh"
+        api = isUITesting ? nil : config.api
+        storage = isUITesting
+            ? SharedStorage(groupID: config.appGroupID, overrideDirectory: FileManager.default.temporaryDirectory.appendingPathComponent("charles-ui-\(UUID().uuidString)"))
+            : config.storage
+        settings = CharlesSettings(storage: storage)
+        blockLog = BlockLog(storage: storage)
+        store = SnapshotStore(storage: storage, api: api)
+        checker = LinkChecker(store: store, api: api)
+        onboardingDone = args.contains("-resetOnboarding") ? false : (isUITesting ? args.contains("-onboardingDone") : settings.onboardingDone)
+        autoUpdate = settings.autoUpdate
+        reportsEnabled = UserDefaults.standard.object(forKey: "reportsEnabled") as? Bool ?? true
+        if isUITesting { seedUITestData() }
+        snapshotInfo = store.info
+    }
+
+    // MARK: Données locales
+
+    func reload() async {
+        snapshotInfo = store.info
+        let log = blockLog
+        let (total, events) = await Task.detached { (log.total, log.events) }.value
+        blockTotal = total
+        blocks = events
+        await refreshExtensionState()
+    }
+
+    func clearBlocks() {
+        blockLog.clear()
+        blockTotal = 0
+        blocks = []
+        Haptics.success()
+        showToast(String(localized: "Historique effacé ✓"), kind: .success)
+    }
+
+    // MARK: Mise à jour du snapshot
+
+    var isBackendConfigured: Bool { api != nil }
+    /// App Group introuvable : la protection ne peut pas fonctionner (voir README, signature).
+    var hasStorageIssue: Bool { !storage.isShared }
+
+    func updateNow(userInitiated: Bool) async {
+        guard update != .running else { return }
+        guard isBackendConfigured else {
+            if userInitiated { Haptics.warning(); showToast(CharlesError.notConfigured.humanMessage, kind: .error) }
+            return
+        }
+        let hadSnapshot = snapshotInfo != nil
+        update = .running
+        if userInitiated { announce(String(localized: "Mise à jour en cours")) }
+        do {
+            let outcome = try await store.update()
+            snapshotInfo = store.info
+            update = .idle
+            switch outcome {
+            case .updated:
+                Haptics.success()
+                showToast(String(localized: "Protection mise à jour ✓"), kind: .success)
+            case .alreadyUpToDate:
+                if userInitiated {
+                    Haptics.success()
+                    showToast(String(localized: "Votre protection est à jour ✓"), kind: .success)
+                }
+            }
+        } catch is CancellationError {
+            update = .idle
+        } catch let error as CharlesError {
+            update = .failed(error)
+            // Silencieux en arrière-plan ; en direct on prévient, sauf si on a déjà une base (mode hors-ligne).
+            if userInitiated || !hadSnapshot {
+                Haptics.error()
+                showToast(error.humanMessage, kind: .error)
+            }
+        } catch {
+            update = .failed(.badResponse)
+        }
+    }
+
+    /// Au démarrage : met à jour si l'utilisateur l'a autorisé, ou s'il n'y a encore aucune base.
+    func updateOnLaunchIfNeeded() async {
+        guard !isUITesting, isBackendConfigured else { return }
+        if snapshotInfo == nil || autoUpdate { await updateNow(userInitiated: false) }
+    }
+
+    // MARK: Extension Safari
+
+    func refreshExtensionState() async {
+        if isUITesting { extensionState = .disabled; return }
+        if #available(iOS 26.2, *), !config.extensionBundleID.isEmpty {
+            if let state = try? await SFSafariExtensionManager.stateOfExtension(withIdentifier: config.extensionBundleID) {
+                extensionState = state.isEnabled ? .enabled : .disabled
+                return
+            }
+        }
+        // Avant iOS 26.2 : pas d'API d'état. L'extension signale sa vie à chaque navigation.
+        let recent = settings.extensionHeartbeat.map { Date().timeIntervalSince($0) < 7 * 86_400 } ?? false
+        extensionState = recent ? .enabled : .disabled
+    }
+
+    /// Avant iOS 26.2, aucune API ne donne l'état : on propose une confirmation manuelle.
+    var canDetectExtension: Bool {
+        if #available(iOS 26.2, *) { return !config.extensionBundleID.isEmpty }
+        return false
+    }
+
+    func confirmExtensionEnabled() {
+        settings.extensionHeartbeat = Date()
+        extensionState = .enabled
+        Haptics.success()
+        announce(String(localized: "Extension activée"))
+    }
+
+    func openExtensionSettings() {
+        if #available(iOS 26.2, *), !config.extensionBundleID.isEmpty {
+            Task { try? await SFSafariSettings.openExtensionsSettings(forIdentifiers: [config.extensionBundleID]) }
+        } else if let url = URL(string: UIApplication.openSettingsURLString) {
+            UIApplication.shared.open(url)
+        }
+    }
+
+    // MARK: Signalement
+
+    func report(_ link: CheckedLink) async -> Bool {
+        guard let api else { showToast(CharlesError.notConfigured.humanMessage, kind: .error); return false }
+        do {
+            try await api.report(url: link.urlHash, comment: nil)
+            Haptics.success()
+            showToast(String(localized: "Merci, signalement envoyé ✓"), kind: .success)
+            return true
+        } catch let error as CharlesError {
+            Haptics.error()
+            showToast(error.humanMessage, kind: .error)
+            return false
+        } catch { return false }
+    }
+
+    // MARK: Toasts & annonces VoiceOver
+
+    func showToast(_ message: String, kind: ToastKind) {
+        toastTask?.cancel()
+        let t = Toast(message: message, kind: kind)
+        toast = t
+        announce(message)
+        toastTask = Task { [weak self] in
+            try? await Task.sleep(for: .seconds(3))
+            guard !Task.isCancelled else { return }
+            self?.toast = nil
+        }
+    }
+
+    func announce(_ message: String) {
+        AccessibilityNotification.Announcement(message).post()
+    }
+
+    // MARK: Tâche de fond
+
+    nonisolated func registerBackgroundTask() {
+        let id = Bundle.main.infoDictionary?["CharlesBGTaskID"] as? String ?? "invalid.refresh"
+        BGTaskScheduler.shared.register(forTaskWithIdentifier: id, using: nil) { task in
+            nonisolated(unsafe) let task = task
+            let work = Task { @MainActor in
+                let model = AppModel.shared
+                model.scheduleBackgroundRefresh()
+                if model.autoUpdate && model.isBackendConfigured { await model.updateNow(userInitiated: false) }
+                task.setTaskCompleted(success: !Task.isCancelled)
+            }
+            task.expirationHandler = { work.cancel() }
+        }
+    }
+
+    func scheduleBackgroundRefresh() {
+        guard autoUpdate, isBackendConfigured else { return }
+        let request = BGAppRefreshTaskRequest(identifier: bgTaskID)
+        request.earliestBeginDate = Date(timeIntervalSinceNow: 6 * 3600)
+        try? BGTaskScheduler.shared.submit(request)
+    }
+
+    // MARK: Tests UI
+
+    private func seedUITestData() {
+        let bad = Normalizer.hash8(of: "malicious.example")
+        let data = SnapshotFile.build(version: 1_760_000_000, domains: [bad], urls: [])
+        try? data.write(to: storage.snapshotURL)
+        let info = SnapshotInfo(version: 1_760_000_000, sha256: "test", etag: nil, nDomains: 1, nUrls: 0, updatedAt: Date())
+        try? storage.writeJSON(info, to: storage.infoURL)
+    }
+}
+
+extension CharlesError {
+    var humanMessage: String {
+        switch self {
+        case .offline: String(localized: "Pas de connexion. Charles continue de vous protéger avec la dernière liste.")
+        case .rateLimited: String(localized: "Trop de demandes. Réessayez dans quelques minutes.")
+        case .server: String(localized: "La mise à jour ne fonctionne pas pour le moment. Réessayez plus tard.")
+        case .badResponse, .integrity: String(localized: "La mise à jour a échoué. Rien n'a été modifié, vous restez protégé.")
+        case .invalidInput: String(localized: "Ce lien n'est pas valide. Vérifiez l'adresse.")
+        case .noSnapshot: String(localized: "Charles n'a pas encore sa liste de protection. Faites une mise à jour d'abord.")
+        case .notConfigured: String(localized: "La mise à jour n'est pas disponible dans cette version.")
+        }
+    }
+}

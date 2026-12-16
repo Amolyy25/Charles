@@ -1,0 +1,15 @@
+// Configuration de Charles : À ADAPTER. Aucune valeur secrète ici.
+
+// URL du backend (HTTPS obligatoire). Valeur fictive : remplace-la par ton domaine.
+// Le "$()" évite que "//" soit lu comme un commentaire.
+BACKEND_URL = https:/$()/api.example.invalid
+
+// Identifiants (à remplacer par les tiens, voir README).
+BUNDLE_ID_PREFIX = com.example.charles
+APP_GROUP_ID = group.com.example.charles
+
+// Ton Team ID Apple (10 caractères). Vide = compilation simulateur uniquement.
+DEVELOPMENT_TEAM =
+
+MARKETING_VERSION = 1.0.0
+CURRENT_PROJECT_VERSION = 1
