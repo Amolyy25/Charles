@@ -16,6 +16,9 @@ class Settings(BaseSettings):
     rate_limit_per_minute: int = 120
     report_limit_per_hour: int = 10
     snapshot_limit_per_hour: int = 30
+    analyze_limit_per_hour: int = 60
+    # Service interne de rendu des pages (Playwright). Vide = analyse sans ouvrir la page (résultat partiel).
+    renderer_url: str = ""
     # À activer UNIQUEMENT derrière Caddy (le port de l'API ne doit pas être exposé).
     trust_proxy_headers: bool = False
 

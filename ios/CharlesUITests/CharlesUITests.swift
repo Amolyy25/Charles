@@ -47,8 +47,9 @@ final class CharlesUITests: XCTestCase {
         field.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: 60))
         field.typeText("https://ok.example")
         app.buttons["checkButton"].tap()
+        // Sans serveur (tests UI), l'analyse complète est impossible : jamais « Fiable », toujours « Inconnu ».
+        XCTAssertTrue(app.descendants(matching: .any)["resultSummary"].waitForExistence(timeout: 3))
         XCTAssertTrue(app.descendants(matching: .any)["resultSummary"].label.contains("Inconnu"))
-        XCTAssertTrue(app.buttons["askServerButton"].exists, "option explicite « Demander au serveur »")
     }
 
     // MARK: Accessibilité (audit système Xcode)

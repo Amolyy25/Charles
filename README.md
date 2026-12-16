@@ -58,6 +58,7 @@ curl -s -X POST localhost:8000/v1/report -H 'content-type: application/json' \
 | `GET /v1/snapshot/meta` | `{version, nDomains, nUrls, sizeBytes, sha256}` (taille non compressée) |
 | `GET /v1/snapshot` | binaire `LNKSF1`, gzip si accepté, `ETag` + `If-None-Match` → 304 |
 | `POST /v1/check` | `{domainHash, urlHash}` → `{verdict: malicious\|suspicious\|unknown, score}` |
+| `POST /v1/analyze` | `{url}` → `{score, verdict: safe\|suspicious\|malicious, host, finalUrl, partial, signals[]}` (60/h par client) |
 | `POST /v1/report` | `{urlHash, comment?}` → 202 (10/h par client) |
 
 Format du snapshot : `"LNKSF1"` (6 o) · version u32 BE (timestamp unix) · nDomains u32 BE · nUrls u32 BE ·
@@ -65,6 +66,32 @@ nDomains × 8 o triés · nUrls × 8 o triés. Les hash8 sont comparés octet pa
 
 Côté app : télécharge le snapshot, cherche d'abord en local (recherche dichotomique). En cas de match,
 confirme avec `/v1/check` avant d'alerter (les hash de 8 octets peuvent entrer en collision : faux positifs très rares).
+
+## Analyse approfondie (`POST /v1/analyze`)
+
+Utilisée par l'onglet « Vérifier » de l'app. **Seule route qui reçoit une URL en clair** : elle n'est ni stockée ni
+journalisée. Code : [app/analyze/](app/analyze/) (moteur) et [app/renderer.py](app/renderer.py) (navigateur).
+
+Le score de confiance (0-100 %, 100 = fiable) part de 60 et chaque signal ajoute ou retire des points
+([app/analyze/signals.py](app/analyze/signals.py)) ; chaque signal est renvoyé avec une phrase d'explication.
+
+| Famille | Signaux |
+|---|---|
+| Adresse | `http` non chiffré, IP au lieu d'un nom, `@` trompeur, punycode/homographes, marque citée hors domaine officiel, typosquat (« paypa1 », « arnazon »), raccourcisseur, extension à risque, mots-appâts (colis, compte, vérifier…) |
+| Réseau | domaine inexistant (DNS), certificat TLS invalide/expiré, âge du domaine (RDAP, registre officiel) |
+| Page (Chromium) | redirections (et site final réévalué), formulaire de mot de passe ou de carte, page qui imite une marque, formulaire envoyé vers un autre site |
+| Listes | flux de menaces (plafonne à 5 %), allowlist Tranco top 10 000 (plancher 85 % sans signal grave) |
+
+Verdict : ≥ 70 % fiable, < 35 % dangereux (seulement avec un signal grave ou une liste), sinon suspect.
+Marques surveillées : [app/analyze/brands.py](app/analyze/brands.py) (à enrichir).
+
+Le navigateur tourne dans le conteneur `renderer` ([Dockerfile.renderer](Dockerfile.renderer)) : réseau Docker
+séparé (ne voit que l'API), système de fichiers en lecture seule, aucune capacité, 2 Go max. Garde anti-SSRF :
+toute connexion vers une IP non publique (127.0.0.1, 10.x, 169.254.169.254, réseau Docker…) est refusée, côté API
+(DNS, TLS) comme dans le navigateur. Chromium est forcé de passer par un mandataire local
+([app/analyze/guard_proxy.py](app/analyze/guard_proxy.py)) qui résout chaque nom une seule fois et se connecte à
+l'IP vérifiée : pas de « DNS rebinding », WebSockets compris, ports web uniquement. Une analyse dure 35 s au plus (504 sinon). La version de l'image Playwright doit suivre celle de `playwright`
+dans [requirements-renderer.txt](requirements-renderer.txt).
 
 ## Déploiement sur un VPS OVH (Ubuntu)
 
@@ -126,7 +153,7 @@ Ne committe jamais `.env`.
 
 ```bash
 docker compose up -d --build
-docker compose ps                      # api (healthy), ingest, caddy : Up
+docker compose ps                      # api (healthy), ingest, renderer (healthy), caddy : Up
 docker compose logs -f ingest          # première ingestion (quelques minutes)
 curl -s https://api.persn.me/healthz
 curl -s https://api.persn.me/v1/snapshot/meta

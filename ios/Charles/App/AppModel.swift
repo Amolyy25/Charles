@@ -258,6 +258,7 @@ extension CharlesError {
     var humanMessage: String {
         switch self {
         case .offline: String(localized: "Pas de connexion. Charles continue de vous protéger avec la dernière liste.")
+        case .timeout: String(localized: "Le serveur met trop de temps à répondre. Réessayez dans un instant.")
         case .rateLimited: String(localized: "Trop de demandes. Réessayez dans quelques minutes.")
         case .server: String(localized: "La mise à jour ne fonctionne pas pour le moment. Réessayez plus tard.")
         case .badResponse, .integrity: String(localized: "La mise à jour a échoué. Rien n'a été modifié, vous restez protégé.")

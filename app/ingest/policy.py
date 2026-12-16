@@ -20,15 +20,20 @@ def shared_suffix(host: str) -> str | None:
     return next((s for _, s in _suffixes(host) if s in SHARED_HOSTS), None)
 
 
-def is_allowlisted(host: str, allow: set[str]) -> bool:
-    """Domaine allowlisté ou sous-domaine d'un allowlisté. On s'arrête à un hébergeur partagé :
+def allowlist_candidates(host: str) -> list[str]:
+    """Suffixes de `host` qui, s'ils sont allowlistés, le couvrent. On s'arrête à un hébergeur partagé :
     `evil.github.io` n'hérite pas de l'allowlist de `github.io`."""
+    out = []
     for i, cand in _suffixes(host):
         if i and cand in SHARED_HOSTS:
-            return False
-        if cand in allow:
-            return True
-    return False
+            break
+        out.append(cand)
+    return out
+
+
+def is_allowlisted(host: str, allow: set[str]) -> bool:
+    """Domaine allowlisté ou sous-domaine d'un allowlisté (voir allowlist_candidates)."""
+    return any(c in allow for c in allowlist_candidates(host))
 
 
 def classify(kind: str, raw: str, allow: set[str]) -> tuple[str, str] | None:

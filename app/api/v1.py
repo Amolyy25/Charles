@@ -1,14 +1,19 @@
+import asyncio
 import re
 from typing import Annotated, Literal
 
 from fastapi import APIRouter, Depends, HTTPException, Request, Response
-from pydantic import BaseModel, ConfigDict, StringConstraints
+from pydantic import BaseModel, ConfigDict, Field, StringConstraints
 from sqlalchemy import and_, func, or_, select
 from sqlalchemy.exc import OperationalError
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, sessionmaker
 
+from app.analyze import lexical, net
+from app.analyze.engine import ANALYZE_BUDGET_S
 from app.db import utcnow
-from app.models import Entry, Report
+from app.ingest.policy import allowlist_candidates
+from app.models import AllowlistDomain, Entry, Report
+from app.normalize import InvalidInput, normalize_url
 from app.ratelimit import RateLimiter, client_key
 
 MAX_PENDING_PER_HASH = 20  # au-delà, le signalement est accepté mais pas stocké (anti-gonflement)
@@ -29,6 +34,28 @@ class CheckRequest(BaseModel):
 class CheckResponse(BaseModel):
     verdict: Literal["malicious", "suspicious", "unknown"]
     score: int
+
+
+class AnalyzeRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid", strict=True)
+    url: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=2048)]
+
+
+class SignalOut(BaseModel):
+    id: str
+    severity: Literal["good", "info", "warning", "danger"]
+    impact: int
+    title: str
+    detail: str
+
+
+class AnalyzeResponse(BaseModel):
+    score: int = Field(ge=0, le=100, description="confiance : 100 = fiable, 0 = dangereux")
+    verdict: Literal["safe", "suspicious", "malicious"]
+    host: str
+    finalUrl: str | None
+    partial: bool
+    signals: list[SignalOut]
 
 
 class ReportRequest(BaseModel):
@@ -57,6 +84,10 @@ def limit_report(request: Request) -> None:
 
 def limit_snapshot(request: Request) -> None:
     _limit(request, request.app.state.limits["snapshot"])
+
+
+def limit_analyze(request: Request) -> None:
+    _limit(request, request.app.state.limits["analyze"])
 
 
 def get_db(request: Request):
@@ -140,6 +171,51 @@ def check(body: CheckRequest, response: Response, db: Session = Depends(get_db))
         .limit(1)
     ).first()
     return CheckResponse(verdict=row.verdict, score=row.score) if row else CheckResponse(verdict="unknown", score=0)
+
+
+def lookup_lists(factory: sessionmaker[Session], hosts: list[str], urls: list[str], final_host: str):
+    """Listes noires (correspondance exacte sur la valeur normalisée, pas de collision de hash8) + allowlist."""
+    norm_urls = set()
+    for u in urls:
+        try:
+            norm_urls.add(normalize_url(u))
+        except InvalidInput:
+            pass
+    with factory() as db:
+        verdicts = set(db.scalars(
+            select(Entry.verdict).where(
+                Entry.expires_at > utcnow(),
+                or_(
+                    and_(Entry.kind == "domain", Entry.value_normalized.in_(set(hosts))),
+                    and_(Entry.kind == "url", Entry.value_normalized.in_(norm_urls)),
+                ),
+            )
+        ))
+        allowed = db.scalar(
+            select(func.count()).select_from(AllowlistDomain)
+            .where(AllowlistDomain.domain.in_(allowlist_candidates(final_host)))
+        )
+    blocklisted = "malicious" if "malicious" in verdicts else ("suspicious" if verdicts else None)
+    return blocklisted, bool(allowed)
+
+
+@router.post("/analyze", response_model=AnalyzeResponse, dependencies=[Depends(limit_analyze)])
+async def analyze(body: AnalyzeRequest, request: Request, response: Response):
+    """Analyse approfondie : l'URL est reçue en clair, examinée puis oubliée (jamais stockée ni journalisée)."""
+    response.headers["Cache-Control"] = "no-store"
+    try:
+        a = await asyncio.wait_for(request.app.state.engine.analyze(body.url), ANALYZE_BUDGET_S)
+    except asyncio.TimeoutError:
+        raise HTTPException(504, "analysis timeout")
+    except lexical.BadURL:
+        raise HTTPException(422, "invalid url")
+    except net.UnsafeTarget:
+        raise HTTPException(422, "private address")
+    return AnalyzeResponse(
+        score=a.score, verdict=a.verdict, host=a.host, finalUrl=a.final_url, partial=a.partial,
+        signals=[SignalOut(id=s.id, severity=s.severity, impact=s.weight, title=s.title, detail=s.detail)
+                 for s in sorted(a.signals, key=lambda s: s.weight)],
+    )
 
 
 @router.post("/report", status_code=202, dependencies=[Depends(limit_report)])

@@ -39,9 +39,18 @@ final class CharleCoach {
 
     var isHidden: Bool { mode == .hidden }
 
+    /// Réplique dans la langue de l'appareil ; si elle n'y est pas traduite, en français (langue de référence)
+    /// plutôt que la clé brute (« charle.tap.4 »).
+    static func text(for key: String, bundle: Bundle = .main) -> String {
+        let text = bundle.localizedString(forKey: key, value: nil, table: nil)
+        guard text == key, let path = bundle.path(forResource: "fr", ofType: "lproj"),
+              let french = Bundle(path: path) else { return text }
+        return french.localizedString(forKey: key, value: nil, table: nil)
+    }
+
     func say(_ context: DialogueContext, in spot: Spot) {
         guard let line = engine.next(for: context) else { return }
-        let text = String(localized: String.LocalizationValue(line.key))
+        let text = Self.text(for: line.key)
         let words = text.split(separator: " ").count
         // Plus longtemps si VoiceOver est actif : la lecture prend du temps.
         let seconds = min(8, max(3.5, 2.2 + Double(words) * 0.4)) + (UIAccessibility.isVoiceOverRunning ? 4 : 0)

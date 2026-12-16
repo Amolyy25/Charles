@@ -1,6 +1,7 @@
 import Foundation
 
-/// Client HTTP du backend. N'envoie JAMAIS d'URL en clair : uniquement des hash8 en hexadécimal.
+/// Client HTTP du backend. Vérification de liste et signalement : uniquement des hash8 en hexadécimal.
+/// Seule l'analyse approfondie (`analyze`) envoie l'adresse en clair : le serveur l'examine sans la conserver.
 public struct APIClient: Sendable {
     public let baseURL: URL
     private let session: URLSession
@@ -20,6 +21,15 @@ public struct APIClient: Sendable {
         req.httpBody = try JSONEncoder().encode(CheckRequest(domainHash: domain.hex, urlHash: url.hex))
         let (data, _) = try await send(req)
         return try Self.decode(CheckResponse.self, from: data)
+    }
+
+    /// Analyse approfondie : le serveur ouvre le lien dans un navigateur isolé (jusqu'à ~30 s).
+    public func analyze(url: String) async throws -> LinkAnalysis {
+        var req = request("v1/analyze", method: "POST")
+        req.timeoutInterval = 50  // > budget serveur (35 s) : le serveur répond toujours avant
+        req.httpBody = try JSONEncoder().encode(AnalyzeRequest(url: url))
+        let (data, _) = try await send(req)
+        return try Self.decode(LinkAnalysis.self, from: data)
     }
 
     public func report(url: Hash8, comment: String?) async throws {
@@ -83,7 +93,9 @@ public struct APIClient: Sendable {
         switch error.code {
         case .cancelled:
             CancellationError()
-        case .notConnectedToInternet, .networkConnectionLost, .timedOut, .cannotFindHost,
+        case .timedOut:
+            CharlesError.timeout
+        case .notConnectedToInternet, .networkConnectionLost, .cannotFindHost,
              .cannotConnectToHost, .dnsLookupFailed, .dataNotAllowed, .internationalRoamingOff:
             CharlesError.offline
         default:

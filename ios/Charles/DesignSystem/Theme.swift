@@ -50,7 +50,7 @@ extension Verdict {
     }
     var title: LocalizedStringResource {
         switch self {
-        case .safe: "Aucune menace connue"
+        case .safe: "Fiable"
         case .suspicious: "Suspect"
         case .malicious: "Dangereux"
         case .unknown: "Inconnu"
@@ -58,8 +58,8 @@ extension Verdict {
     }
     var explanation: LocalizedStringResource {
         switch self {
-        case .safe: "Ce lien n'est signalé nulle part. Restez tout de même prudent."
-        case .suspicious: "Ce lien est douteux. Mieux vaut ne pas l'ouvrir, ni y saisir vos informations."
+        case .safe: "Aucun signal d'alerte sérieux. Restez prudent : ne donnez jamais vos codes ni votre carte suite à un message."
+        case .suspicious: "Plusieurs signaux d'alerte. Mieux vaut ne pas l'ouvrir, et surtout n'y saisir aucune information."
         case .malicious: "Ce lien est connu pour être une arnaque ou un piège. Ne l'ouvrez pas."
         case .unknown: "Charles ne connaît pas ce lien. Cela ne veut pas dire qu'il est sans danger."
         }

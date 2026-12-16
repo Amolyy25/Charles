@@ -16,6 +16,8 @@ services:
     environment:
       DATA_DIR: /data
       TRUST_PROXY_HEADERS: "true"  # l'API n'est joignable que via Caddy
+      RENDERER_URL: http://renderer:8001
+    networks: [default, render]
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://127.0.0.1:8000/healthz', timeout=3)"]
       interval: 30s
@@ -29,6 +31,32 @@ services:
     command: ["python", "-m", "app.ingest.runner", "--loop"]
     environment:
       DATA_DIR: /data
+
+  # Navigateur isolé (Playwright/Chromium) qui ouvre les liens à analyser. Jamais publié ; réseau à part :
+  # il ne voit que l'API, pas Caddy ni l'ingestion. La garde anti-SSRF refuse en plus toute IP non publique.
+  renderer:
+    build:
+      context: .
+      dockerfile: Dockerfile.renderer
+    image: charles-renderer
+    restart: unless-stopped
+    networks: [render]
+    init: true
+    read_only: true
+    tmpfs: [/tmp, /home/pwuser]   # Chromium écrit ici ; /dev/shm évité (--disable-dev-shm-usage)
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 2g
+    pids_limit: 512
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://127.0.0.1:8001/healthz', timeout=3)"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
+    logging:
+      driver: json-file
+      options: { max-size: "10m", max-file: "3" }
 
   caddy:
     image: caddy:2
@@ -48,6 +76,10 @@ services:
     logging:
       driver: json-file
       options: { max-size: "10m", max-file: "3" }
+
+networks:
+  default:
+  render:
 
 volumes:
   charles-data:

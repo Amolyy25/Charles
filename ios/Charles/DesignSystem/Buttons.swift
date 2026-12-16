@@ -8,7 +8,6 @@ struct CharlesButtonStyle: ButtonStyle {
     var isLoading = false
 
     @Environment(\.isEnabled) private var isEnabled
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @Environment(\.accessibilityShowButtonShapes) private var showShapes
     @ScaledMetric(relativeTo: .body) private var minHeight = 52.0
 
@@ -25,10 +24,8 @@ struct CharlesButtonStyle: ButtonStyle {
             .padding(.horizontal, 16)
             .background(background)
             .overlay(RoundedRectangle(cornerRadius: 14).strokeBorder(border, lineWidth: borderWidth))
-            .scaleEffect(configuration.isPressed && !reduceMotion ? 0.96 : 1)
-            .animation(reduceMotion ? nil : .spring(duration: 0.25, bounce: 0.3), value: configuration.isPressed)
             .contentShape(RoundedRectangle(cornerRadius: 14))
-            .onChange(of: configuration.isPressed) { _, pressed in if pressed { Haptics.tap() } }
+            .bouncePress(configuration.isPressed)
             .accessibilityAddTraits(isLoading ? .updatesFrequently : [])
     }
 
@@ -52,14 +49,43 @@ extension ButtonStyle where Self == CharlesButtonStyle {
 
 /// Petit bouton texte (≥ 44 pt).
 struct CharlesLinkButtonStyle: ButtonStyle {
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .font(.subheadline.weight(.semibold))
             .foregroundStyle(Palette.accent)
             .frame(minHeight: 44)
             .contentShape(Rectangle())
-            .scaleEffect(configuration.isPressed && !reduceMotion ? 0.96 : 1)
-            .animation(reduceMotion ? nil : .spring(duration: 0.25, bounce: 0.3), value: configuration.isPressed)
+            .bouncePress(configuration.isPressed)
     }
+}
+
+/// Aucun habillage, seulement le rebond : cartes cliquables, lignes de réglages…
+struct BouncyButtonStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .contentShape(Rectangle())
+            .bouncePress(configuration.isPressed, depth: 0.95)
+    }
+}
+
+/// Rebond commun à TOUS les boutons : on écrase à l'appui, on dépasse un peu au relâcher (ressort), haptique léger.
+/// « Réduire les animations » : simple fondu d'opacité, pas de mouvement.
+private struct BouncePress: ViewModifier {
+    let pressed: Bool
+    let depth: CGFloat
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    func body(content: Content) -> some View {
+        content
+            .scaleEffect(pressed && !reduceMotion ? depth : 1)
+            .opacity(pressed && reduceMotion ? 0.7 : 1)
+            .animation(reduceMotion ? .easeOut(duration: 0.1)
+                       : pressed ? .spring(duration: 0.18, bounce: 0.2) : .spring(duration: 0.45, bounce: 0.55),
+                       value: pressed)
+            .onChange(of: pressed) { _, isDown in if isDown { Haptics.tap() } }
+    }
+}
+
+extension View {
+    func bouncePress(_ pressed: Bool, depth: CGFloat = 0.92) -> some View { modifier(BouncePress(pressed: pressed, depth: depth)) }
 }
