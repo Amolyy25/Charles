@@ -51,21 +51,32 @@ def _fetch_tranco(client: httpx.Client) -> set[str]:
     return out
 
 
-def refresh(session: Session, client: httpx.Client, now: datetime) -> None:
-    domains = set(BUILTIN)
+def fetch_if_due(session: Session, client: httpx.Client, now: datetime) -> set[str] | None:
+    """Télécharge le top Tranco s'il est dû (lecture seule : aucun verrou d'écriture pendant le réseau)."""
     last = session.scalar(
         select(func.max(SourceRun.run_at)).where(SourceRun.source == "tranco", SourceRun.status == "ok")
     )
-    if last is None or now - last >= REFRESH_EVERY:
-        try:
-            tranco = _fetch_tranco(client)
-        except Exception as exc:  # Tranco est un bonus : on garde la liste existante + intégrée
-            log.warning("tranco refresh failed: %s", type(exc).__name__)
-        else:
-            domains |= tranco
-            session.execute(delete(AllowlistDomain))
-            session.add(SourceRun(source="tranco", run_at=now, count=len(tranco), status="ok"))
+    if last is not None and now - last < REFRESH_EVERY:
+        return None
+    try:
+        return _fetch_tranco(client)
+    except Exception as exc:  # Tranco est un bonus : on garde la liste existante + intégrée
+        log.warning("tranco refresh failed: %s", type(exc).__name__)
+        return None
+
+
+def apply(session: Session, now: datetime, tranco: set[str] | None) -> None:
+    """Écrit l'allowlist (liste intégrée + Tranco si fraîchement téléchargé). Écritures rapides, sans réseau."""
+    domains = set(BUILTIN)
+    if tranco:
+        domains |= tranco
+        session.execute(delete(AllowlistDomain))
+        session.add(SourceRun(source="tranco", run_at=now, count=len(tranco), status="ok"))
     rows = [{"domain": d} for d in domains]
     for i in range(0, len(rows), 5000):
         session.execute(insert(AllowlistDomain).on_conflict_do_nothing(), rows[i : i + 5000])
     session.flush()
+
+
+def refresh(session: Session, client: httpx.Client, now: datetime) -> None:
+    apply(session, now, fetch_if_due(session, client, now))

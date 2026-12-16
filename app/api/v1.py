@@ -4,6 +4,7 @@ from typing import Annotated, Literal
 from fastapi import APIRouter, Depends, HTTPException, Request, Response
 from pydantic import BaseModel, ConfigDict, StringConstraints
 from sqlalchemy import and_, func, or_, select
+from sqlalchemy.exc import OperationalError
 from sqlalchemy.orm import Session
 
 from app.db import utcnow
@@ -150,5 +151,8 @@ def report(body: ReportRequest, response: Response, db: Session = Depends(get_db
     )
     if pending < MAX_PENDING_PER_HASH:
         db.add(Report(url_hash=h, created_at=utcnow(), status="pending", comment=body.comment or None))
-        db.commit()
+        try:
+            db.commit()
+        except OperationalError:  # base verrouillée trop longtemps (ingestion) : l'app réessaiera
+            raise HTTPException(503, "database busy", headers={"Retry-After": "30"})
     return {"status": "accepted"}

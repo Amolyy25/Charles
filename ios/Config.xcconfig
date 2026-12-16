@@ -1,8 +1,8 @@
 // Configuration de Charles : À ADAPTER. Aucune valeur secrète ici.
 
-// URL du backend (HTTPS obligatoire). Valeur fictive : remplace-la par ton domaine.
+// URL du backend (HTTPS obligatoire).
 // Le "$()" évite que "//" soit lu comme un commentaire.
-BACKEND_URL = https:/$()/api.example.invalid
+BACKEND_URL = https:/$()/api.persn.me
 
 // Identifiants (à remplacer par les tiens, voir README).
 BUNDLE_ID_PREFIX = com.example.charles

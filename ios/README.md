@@ -26,7 +26,7 @@ open Charles.xcodeproj
 
 Tests :
 ```bash
-(cd CharlesCore && swift test)                     # 13 tests : vecteurs, dichotomie, parsing API, journal
+(cd CharlesCore && swift test)                     # 22 tests : vecteurs, dichotomie, parsing API, journal, dialogues
 xcodebuild -project Charles.xcodeproj -scheme Charles -destination 'platform=iOS Simulator,name=iPhone 17' test   # UI tests
 ```
 
@@ -34,9 +34,9 @@ xcodebuild -project Charles.xcodeproj -scheme Charles -destination 'platform=iOS
 
 Édite [Config.xcconfig](Config.xcconfig) :
 ```
-BACKEND_URL = https:/$()/api.mon-domaine.fr     # le "$()" évite que "//" soit lu comme un commentaire
+BACKEND_URL = https:/$()/api.persn.me           # le "$()" évite que "//" soit lu comme un commentaire
 ```
-HTTPS obligatoire. Tant que l'hôte finit par `.invalid` (valeur fictive), l'app se dit « non configurée » et ne fait aucun appel réseau.
+HTTPS obligatoire. Si l'hôte finit par `.invalid` (valeur fictive), l'app se dit « non configurée » et ne fait aucun appel réseau.
 Aucun secret dans le dépôt : l'API est publique et n'a pas de clé.
 
 ## 2. Signature (Team ID, bundle IDs, App Group)
@@ -70,8 +70,8 @@ Pour tester : ouvre dans Safari une URL présente dans ta base (ex. une ligne de
 - [ ] Backend déployé et snapshot généré (`/v1/snapshot` répond 503 avant la première ingestion).
 - [ ] Tester sur un vrai iPhone (extension, tâche de fond, haptique).
 - [ ] Traduction anglaise : `Charles/Localizable.xcstrings` (entrées `en` à relire, actuellement copie du français).
-- [ ] Icône d'app définitive (l'actuelle est un placeholder généré), captures App Store, fiche de confidentialité App Store (« données non collectées » : seuls des hashs partent).
-- [ ] Politique de confidentialité publique (URL requise par l'App Store).
+- [ ] Captures App Store, fiche de confidentialité App Store (« données non collectées » : seuls des hashs partent).
+- [ ] Politique de confidentialité : servie par le backend sur `https://api.persn.me/confidentialite` (source : `../site/confidentialite.html`). **Renseigner l'e-mail de contact et l'éditeur** avant publication.
 
 ## Ce qui n'a PAS pu être testé ici
 

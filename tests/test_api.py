@@ -62,7 +62,7 @@ NONE = h("nothing.example")
 
 
 def test_healthz(env):
-    assert env.client.get("/healthz").json() == {"status": "ok"}
+    assert env.client.get("/healthz").json() == {"status": "ok", "ingest": "never"}
 
 
 def test_no_docs_and_closed_cors(env):
@@ -282,3 +282,19 @@ def test_invalid_snapshot_keeps_serving_previous(env):
     path.write_bytes(path.read_bytes()[:-3])  # tronqué
     for _ in range(2):
         assert env.client.get("/v1/snapshot/meta").json() == good
+
+
+def test_healthz_ingestion_freshness(tmp_path):
+    from app.models import SourceRun
+
+    e = Env(tmp_path)
+    assert e.client.get("/healthz").json() == {"status": "ok", "ingest": "never"}
+    with e.factory() as s:
+        s.add(SourceRun(source="x", run_at=utcnow(), count=1, status="ok"))
+        s.commit()
+    assert e.client.get("/healthz").json()["ingest"] == "recent"
+    with e.factory() as s:
+        s.add(SourceRun(source="x", run_at=utcnow() - timedelta(hours=4), count=1, status="ok"))
+        s.query(SourceRun).filter(SourceRun.run_at > utcnow() - timedelta(hours=1)).delete()
+        s.commit()
+    assert e.client.get("/healthz").status_code == 503

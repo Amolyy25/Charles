@@ -42,6 +42,7 @@ services:
       DOMAIN: ${DOMAIN:-localhost}
     volumes:
       - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - ./site:/srv/site:ro
       - caddy-data:/data      # certificats : à conserver
       - caddy-config:/config
     logging:
