@@ -1,3 +1,4 @@
+import CharlesCore
 import SwiftUI
 
 struct SettingsView: View {
@@ -15,6 +16,16 @@ struct SettingsView: View {
                 Toggle("Proposer de signaler un site", isOn: $model.reportsEnabled)
             } header: { Text("Signalements").foregroundStyle(Palette.secondaryText) } footer: {
                 Text("Un signalement n'est jamais envoyé automatiquement : vous confirmez à chaque fois.").foregroundStyle(Palette.secondaryText)
+            }
+            Section {
+                Picker("Charle", selection: Binding(get: { model.charle.mode }, set: { model.charle.mode = $0 })) {
+                    Text("Normal").tag(CharleMode.normal)
+                    Text("Charle discret").tag(CharleMode.discreet)
+                    Text("Cacher Charle").tag(CharleMode.hidden)
+                }
+                .pickerStyle(.menu)
+            } header: { Text("Charle").foregroundStyle(Palette.secondaryText) } footer: {
+                Text("Discret : seulement les alertes importantes. Les verdicts restent toujours écrits.").foregroundStyle(Palette.secondaryText)
             }
             Section { 
                 NavigationLink("Ce qu'on fait de vos données") { PrivacyView() }

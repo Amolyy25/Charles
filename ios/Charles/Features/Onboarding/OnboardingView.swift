@@ -1,3 +1,4 @@
+import CharlesCore
 import SwiftUI
 
 struct OnboardingView: View {
@@ -9,6 +10,9 @@ struct OnboardingView: View {
 
     var body: some View {
         VStack(spacing: 0) {
+            // Charle accompagne les 3 étapes : il reste en place, seule son humeur change.
+            CharleCompanion(mood: charleMood, spot: .onboarding, size: 112)
+                .padding(.top, 8)
             TabView(selection: $page) {
                 WhyPage().tag(0)
                 ActivatePage().tag(1)
@@ -34,6 +38,7 @@ struct OnboardingView: View {
         }
         .background(Palette.background)
         .task(id: page) {
+            speak(page: page)
             // Détecte l'activation tant qu'on est sur l'étape 2, et à chaque retour des Réglages.
             guard page == 1 else { return }
             while !Task.isCancelled {
@@ -43,6 +48,20 @@ struct OnboardingView: View {
             }
         }
         .onChange(of: scenePhase) { _, phase in if phase == .active { Task { await model.refreshExtensionState() } } }
+    }
+
+    private var charleMood: CharleMood {
+        if model.extensionState == .enabled && page > 0 { return .celebrating }
+        return page == 1 ? .idle : .happy
+    }
+
+    private func speak(page: Int) {
+        let context: DialogueContext = switch page {
+        case 0: .onboardingWhy
+        case 1: .onboardingActivate
+        default: .onboardingReady
+        }
+        model.charle.say(context, in: .onboarding)
     }
 
     private func finish() {
@@ -56,12 +75,16 @@ private struct PageLayout<Content: View>: View {
     let title: LocalizedStringKey
     @ViewBuilder var content: Content
     @State private var appeared = false
+    @Environment(AppModel.self) private var model
     var body: some View {
         ScrollView {
             VStack(spacing: 20) {
-                Image(systemName: symbol).font(.system(size: 64)).foregroundStyle(Palette.accent)
-                    .symbolEffect(.bounce, options: .nonRepeating, value: appeared).accessibilityHidden(true)
-                    .padding(.top, 24)
+                // Sans Charle (« Cacher Charle »), on garde le pictogramme d'origine.
+                if model.charle.isHidden {
+                    Image(systemName: symbol).font(.system(size: 64)).foregroundStyle(Palette.accent)
+                        .symbolEffect(.bounce, options: .nonRepeating, value: appeared).accessibilityHidden(true)
+                        .padding(.top, 24)
+                }
                 Text(title).charlesDisplay(.largeTitle).multilineTextAlignment(.center)
                     .accessibilityAddTraits(.isHeader)
                 content
