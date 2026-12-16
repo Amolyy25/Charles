@@ -1,5 +1,6 @@
 import io
 import logging
+import os
 import zipfile
 from datetime import timedelta
 from pathlib import Path
@@ -14,8 +15,8 @@ from app.db import make_engine, utcnow
 from app.ingest import allowlist, base, openphish, phishing_database, urlhaus
 from app.ingest.policy import classify
 from app.ingest.runner import run_once as _run_once
-from app.ingest.runner import score_for
-from app.models import AllowlistDomain, Entry, SourceRun
+from app.ingest.runner import purge_visual_reports, score_for
+from app.models import AllowlistDomain, Entry, SourceRun, VisualReport
 from app.normalize import hash8, normalize_domain
 
 FIX = Path(__file__).parent / "fixtures"
@@ -425,3 +426,41 @@ def test_no_write_lock_held_during_downloads(factory, snap_path):
     routes = {**default_routes(), OPENPHISH: during_download, PDB_DOMAINS: during_download}
     run_once(factory, make_client(routes), utcnow(), snap_path)
     assert outcomes and set(outcomes) == {"written"}
+
+
+def test_old_visual_reports_and_screenshots_are_deleted(factory, tmp_path):
+    now = utcnow()
+    reports = tmp_path / "reports"
+    reports.mkdir()
+    for name in ("old.jpg", "new.jpg", "orphan.jpg", "orphan-fresh.jpg"):
+        (reports / name).write_bytes(b"x")
+    two_hours_ago = (now - timedelta(hours=2)).timestamp()
+    os.utime(reports / "orphan.jpg", (two_hours_ago, two_hours_ago))
+    with factory() as s:
+        s.add_all([
+            VisualReport(url="a.example", created_at=now - timedelta(days=31), screenshot="old.jpg"),
+            VisualReport(url="b.example", created_at=now - timedelta(days=31), screenshot=None),
+            VisualReport(url="c.example", created_at=now - timedelta(days=2), screenshot="new.jpg"),
+        ])
+        s.commit()
+    assert purge_visual_reports(factory, reports, now) == 2
+    with factory() as s:
+        assert [r.url for r in s.scalars(select(VisualReport))] == ["c.example"]
+    # Orphelin récent gardé (envoi peut-être en cours de commit), orphelin ancien effacé.
+    assert sorted(p.name for p in reports.iterdir()) == ["new.jpg", "orphan-fresh.jpg"]
+
+
+def test_visual_report_purge_runs_even_if_ingestion_fails(monkeypatch, factory, tmp_path):
+    from app.ingest import runner
+    calls = []
+    monkeypatch.setattr(runner, "get_settings", lambda: type("S", (), {
+        "data_dir": tmp_path, "reports_dir": tmp_path / "reports", "snapshot_path": tmp_path / "s.bin",
+        "abusech_auth_key": ""})())
+    monkeypatch.setattr(runner, "get_session_factory", lambda: factory)
+    monkeypatch.setattr(runner, "purge_visual_reports", lambda *a: calls.append(a) or 0)
+    def boom(*a, **k):
+        raise RuntimeError("feed down")
+    monkeypatch.setattr(runner, "run_once", boom)
+    with pytest.raises(RuntimeError):
+        runner._once()
+    assert len(calls) == 1

@@ -39,6 +39,17 @@ public struct APIClient: Sendable {
         _ = try await send(req)
     }
 
+    /// Signalement à revoir par un humain (Safari, mode accompagné) : l'adresse part en clair (le serveur ne garde
+    /// ni paramètres ni fragment), la capture JPEG seulement si la personne l'a acceptée.
+    /// `siteIsSafe` : la personne affirme que l'alerte est fausse (revue humaine avant toute levée côté serveur).
+    public func reportForReview(url: String, screenshotJPEG: Data?, siteIsSafe: Bool = false) async throws {
+        var req = request("v1/report/visual", method: "POST")
+        req.timeoutInterval = 30  // la capture pèse quelques centaines de Ko
+        req.httpBody = try JSONEncoder().encode(VisualReportRequest(
+            url: url, screenshot: screenshotJPEG?.base64EncodedString(), claim: siteIsSafe ? "safe" : "dangerous"))
+        _ = try await send(req)
+    }
+
     /// Télécharge le snapshot dans un fichier temporaire (jamais en RAM). `nil` si 304.
     public func downloadSnapshot(etag: String?) async throws -> (file: URL, etag: String?)? {
         var req = request("v1/snapshot")

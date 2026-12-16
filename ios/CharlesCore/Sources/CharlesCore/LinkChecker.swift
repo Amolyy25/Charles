@@ -56,7 +56,19 @@ public struct LinkChecker: Sendable {
     /// Chemin de l'extension Safari : pas de hit local → rien n'est envoyé.
     /// Hit local → confirmation serveur (hashs) ; hors-ligne → "suspect" (jamais de blocage dur non confirmé).
     public func verdictForNavigation(_ input: String) async -> LinkResult? {
-        guard let link = try? lookupLocally(input), link.listedLocally else { return nil }
+        guard let link = listedForNavigation(input) else { return nil }
+        return await confirm(link)
+    }
+
+    /// 1re étape de l'extension, instantanée et sans réseau : le lien n'est retenu que s'il figure dans la liste locale.
+    public func listedForNavigation(_ input: String) -> CheckedLink? {
+        guard let link = try? link(for: input), link.listedLocally else { return nil }
+        return link
+    }
+
+    /// 2e étape : confirmation serveur d'un lien listé localement (seuls les hashs partent).
+    /// `nil` = le serveur ne le connaît pas (collision de hash8 ou entrée expirée) : pas d'alerte.
+    public func confirm(_ link: CheckedLink) async -> LinkResult? {
         do {
             let response = try await api?.check(domain: link.domainHash, url: link.urlHash)
             guard let response else { return LinkResult(link: link, verdict: .suspicious, source: .offlineFallback) }

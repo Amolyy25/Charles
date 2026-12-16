@@ -71,12 +71,15 @@ Pour tester : ouvre dans Safari une URL présente dans ta base (ex. une ligne de
 - [ ] Tester sur un vrai iPhone (extension, tâche de fond, haptique).
 - [ ] Traduction anglaise : `Charles/Localizable.xcstrings` (entrées `en` à relire, actuellement copie du français).
 - [ ] Captures App Store, fiche de confidentialité App Store (« données non collectées » : seuls des hashs partent).
+- [ ] Fiche App Store « données collectées » : les signalements avec capture (contenu utilisateur, non lié à l'identité) sont désormais envoyés. À déclarer.
+- [ ] Revue des signalements avec capture : aucune interface d'administration ; les lignes `visual_reports` et les fichiers `data/reports/*.jpg` se consultent à la main sur le serveur.
+- [ ] `tabs.captureVisibleTab` et `scripting.executeScript` dans Safari iOS : à valider sur iPhone (si la capture échoue, l'adresse part seule et Charle le dit).
 - [ ] Politique de confidentialité : servie par le backend sur `https://api.persn.me/confidentialite` (source : `../site/confidentialite.html`). **Renseigner l'e-mail de contact et l'éditeur** avant publication.
 
 ## Ce qui n'a PAS pu être testé ici
 
 - **L'extension Safari de bout en bout** : le simulateur compile et embarque l'extension, mais l'activation, `webNavigation`, `sendNativeMessage` et la redirection vers `blocked.html` doivent être validés sur un iPhone réel. Le code est écrit selon l'API WebExtensions de Safari mais jamais exécuté dans Safari.
-- `blocked.html` n'a pas été vérifié visuellement (seulement `node --check` sur les JS).
+- `blocked.html` : vérifié dans un navigateur avec un faux pont natif (états vérification, dangereux, suspect, fausse alerte, analyse), pas encore dans Safari iOS. L'analyse approfondie (≈ 30 s) passe par `sendNativeMessage` : à valider sur iPhone que Safari laisse l'extension répondre aussi longtemps.
 - La tâche de fond (`BGAppRefreshTask`) : iOS décide du moment, impossible à déclencher de façon fiable hors appareil.
 - Les appels réseau réels (backend fictif) : couverts uniquement par les tests de parsing. Téléchargement atomique + sha256 écrits mais non exécutés contre un vrai serveur.
 - Détection d'activation : API officielle `SFSafariExtensionManager` seulement à partir d'iOS 26.2 ; avant, repli sur un « heartbeat » écrit par l'extension à chaque navigation (fiable seulement après une première navigation).
@@ -85,7 +88,8 @@ Pour tester : ouvre dans Safari une URL présente dans ta base (ex. une ligne de
 ## Décisions de conception à connaître
 
 - Le snapshot ne contient que des hashs : le verdict `malicious`/`suspicious` vient de `POST /v1/check` (hashs uniquement).
-  Extension : pas de hit local → rien n'est envoyé ; hit local → confirmation serveur ; serveur injoignable → **suspect** avec « Continuer quand même » (jamais de blocage dur non confirmé) ; serveur « inconnu » → collision de hash : pas d'alerte.
+  Extension, site **louche** (ni dangereux ni sûr) : on laisse y aller ; Charle propose d'accompagner. Accepté → `escort.js` est injecté sur ce site seulement (permission `scripting`) : Charle en haut à droite ; s'il repère un champ carte bancaire, code SMS, RIB ou mot de passe (attributs, libellés, `autocomplete`, y compris ajoutés plus tard), il s'inquiète et le dit, sans rien lire ni envoyer ; appui → signalement à un humain ; « Ce site est sûr » → avec l'accord de la personne, signalement `claim: "safe"` pour revue humaine, et le site rejoint la liste locale `trusted` (plus d'alerte sur cet iPhone) (`POST /v1/report/visual` : adresse sans paramètres + capture JPEG si la personne l'accepte, supprimés au bout de 30 jours par l'ingestion).
+  Extension : pas de hit local → rien n'est envoyé (et l'adresse est mémorisée propre 10 min, sans rappel natif) ; hit local → la page est remplacée **aussitôt** par `blocked.html`, qui montre la confirmation serveur en direct avec Charle ; serveur injoignable → **suspect** avec « Continuer quand même » (jamais de blocage dur non confirmé) ; serveur « inconnu » → collision de hash : pas d'alerte.
 - App, vérification manuelle : pas dans la base → **Inconnu** + bouton explicite « Demander au serveur » ; réponse serveur « inconnu » → **Sûr** (« aucune menace connue »).
 - Historique : seuls l'hôte normalisé et le verdict sont gardés (jamais chemin ni query), 200 entrées max, local uniquement.
 - IDNA : implémentation maison minimale (NFKC + minuscules + punycode RFC 3492) validée par les vecteurs ; les cas UTS46 exotiques (mapping de caractères rares) ne sont pas couverts.

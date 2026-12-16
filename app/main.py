@@ -22,17 +22,20 @@ from app.ratelimit import RateLimiter
 from app.snapshot_cache import SnapshotCache
 
 MAX_BODY_BYTES = 4096
+# Seule route qui reçoit plus : une capture d'écran JPEG en base64 (+ marge pour le JSON).
+LARGE_BODY_ROUTES = {"/v1/report/visual": v1.SCREENSHOT_MAX_B64 + 8192}
 
 
 class MaxBodySize:
     """Middleware ASGI : refuse (413) tout corps > max_bytes, annoncé ou envoyé en chunked."""
 
-    def __init__(self, app, max_bytes: int):
-        self.app, self.max_bytes = app, max_bytes
+    def __init__(self, app, max_bytes: int, overrides: dict[str, int] | None = None):
+        self.app, self.default_max, self.overrides = app, max_bytes, overrides or {}
 
     async def __call__(self, scope, receive, send):
         if scope["type"] != "http":
             return await self.app(scope, receive, send)
+        max_bytes = self.overrides.get(scope["path"], self.default_max)
 
         async def reject():
             await send({"type": "http.response.start", "status": 413,
@@ -40,7 +43,7 @@ class MaxBodySize:
             await send({"type": "http.response.body", "body": b'{"detail":"request too large"}'})
 
         length = dict(scope["headers"]).get(b"content-length")
-        if length is not None and (not length.isdigit() or int(length) > self.max_bytes):
+        if length is not None and (not length.isdigit() or int(length) > max_bytes):
             return await reject()
 
         received, too_large, rejected = 0, False, False
@@ -50,7 +53,7 @@ class MaxBodySize:
             message = await receive()
             if message["type"] == "http.request":
                 received += len(message.get("body", b""))
-                if received > self.max_bytes:
+                if received > max_bytes:
                     too_large = True  # l'appli aval voit une déconnexion ; sa réponse est remplacée
                     return {"type": "http.disconnect"}
             return message
@@ -116,5 +119,5 @@ def create_app(
             raise HTTPException(503, "ingestion stale")
         return {"status": "ok", "ingest": "recent"}
 
-    app.add_middleware(MaxBodySize, max_bytes=MAX_BODY_BYTES)
+    app.add_middleware(MaxBodySize, max_bytes=MAX_BODY_BYTES, overrides=LARGE_BODY_ROUTES)
     return app

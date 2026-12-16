@@ -30,6 +30,11 @@ class Settings(BaseSettings):
     def snapshot_path(self) -> Path:
         return self.data_dir / "snapshot.bin"
 
+    @property
+    def reports_dir(self) -> Path:
+        """Captures d'écran des signalements (supprimées avec leur signalement)."""
+        return self.data_dir / "reports"
+
 
 @lru_cache
 def get_settings() -> Settings:
