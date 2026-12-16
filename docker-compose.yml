@@ -1,0 +1,54 @@
+x-backend: &backend
+  build: .
+  image: charles-backend
+  env_file: .env
+  volumes:
+    - charles-data:/data
+  restart: unless-stopped
+  logging:
+    driver: json-file
+    options: { max-size: "10m", max-file: "3" }
+
+services:
+  # API : jamais publiée directement, seul Caddy y accède.
+  api:
+    <<: *backend
+    environment:
+      DATA_DIR: /data
+      TRUST_PROXY_HEADERS: "true"  # l'API n'est joignable que via Caddy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://127.0.0.1:8000/healthz', timeout=3)"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+
+  # Ingestion : une fois au démarrage, puis toutes les INGEST_INTERVAL_SECONDS (1 h par défaut).
+  ingest:
+    <<: *backend
+    command: ["python", "-m", "app.ingest.runner", "--loop"]
+    environment:
+      DATA_DIR: /data
+
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    depends_on: [api]
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    environment:
+      DOMAIN: ${DOMAIN:-localhost}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data      # certificats : à conserver
+      - caddy-config:/config
+    logging:
+      driver: json-file
+      options: { max-size: "10m", max-file: "3" }
+
+volumes:
+  charles-data:
+  caddy-data:
+  caddy-config:

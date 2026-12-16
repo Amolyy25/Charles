@@ -1,0 +1,9 @@
+# Phishing.Database domains (fixture)
+phish-one.example
+www.phish-three.example
+google.com
+evil-sub.google.com
+bad.blogspot.com
+blogspot.com
+bücher-phish.example
+both.example

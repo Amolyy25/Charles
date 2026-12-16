@@ -1,0 +1,5 @@
+https://both.example/login/index.php?x=2
+https://phish-one.example/account/verify
+https://secure.paypal.com.attack.example/signin
+https://Phish-Two.EXAMPLE:8443/a/b/?q=1
+https://sites.google.com/view/fake

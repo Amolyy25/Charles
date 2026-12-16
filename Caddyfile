@@ -1,0 +1,30 @@
+# HTTPS automatique (Let's Encrypt) pour le domaine défini dans .env (DOMAIN).
+# Avec DOMAIN=localhost, Caddy utilise un certificat local auto-signé.
+#
+# Vie privée : aucune directive `log` => pas d'access log (donc ni IP ni chemins journalisés).
+{$DOMAIN:localhost} {
+	encode zstd gzip
+
+	header {
+		X-Content-Type-Options nosniff
+		Referrer-Policy no-referrer
+		Strict-Transport-Security "max-age=31536000"
+		-Server
+	}
+
+	# Défense en profondeur (l'API limite aussi à 4 Ko).
+	request_body {
+		max_size 8KB
+	}
+
+	# Seules ces routes sont exposées ; tout le reste = 404.
+	handle /v1/* {
+		reverse_proxy api:8000
+	}
+	handle /healthz {
+		reverse_proxy api:8000
+	}
+	handle {
+		respond "Not found" 404
+	}
+}

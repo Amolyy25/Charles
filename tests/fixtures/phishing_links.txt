@@ -1,0 +1,3 @@
+https://phish-three.example/wp-login.php
+https://both.example/login/index.php
+https://bad.blogspot.com/2024/post.html

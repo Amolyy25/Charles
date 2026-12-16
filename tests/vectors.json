@@ -1,0 +1,269 @@
+{
+  "spec": "kind, input -> normalized -> hash8 (hex) = sha256(utf8(normalized))[:8]. See app/normalize.py docstring for the rules.",
+  "vectors": [
+    {
+      "kind": "domain",
+      "input": "Example.COM",
+      "normalized": "example.com",
+      "hash8": "a379a6f6eeafb9a5"
+    },
+    {
+      "kind": "domain",
+      "input": "www.example.com",
+      "normalized": "example.com",
+      "hash8": "a379a6f6eeafb9a5"
+    },
+    {
+      "kind": "domain",
+      "input": "WWW.Example.com",
+      "normalized": "example.com",
+      "hash8": "a379a6f6eeafb9a5"
+    },
+    {
+      "kind": "domain",
+      "input": "example.com:8080",
+      "normalized": "example.com",
+      "hash8": "a379a6f6eeafb9a5"
+    },
+    {
+      "kind": "domain",
+      "input": "www.example.com:443",
+      "normalized": "example.com",
+      "hash8": "a379a6f6eeafb9a5"
+    },
+    {
+      "kind": "domain",
+      "input": "sub.example.com",
+      "normalized": "sub.example.com",
+      "hash8": "005c4a974d8b94af"
+    },
+    {
+      "kind": "domain",
+      "input": "www.sub.example.com",
+      "normalized": "sub.example.com",
+      "hash8": "005c4a974d8b94af"
+    },
+    {
+      "kind": "domain",
+      "input": "a.b.c.example.co.uk",
+      "normalized": "a.b.c.example.co.uk",
+      "hash8": "8b32d1315117b575"
+    },
+    {
+      "kind": "domain",
+      "input": "münchen.de",
+      "normalized": "xn--mnchen-3ya.de",
+      "hash8": "dc2c4828470884f5"
+    },
+    {
+      "kind": "domain",
+      "input": "MÜNCHEN.DE",
+      "normalized": "xn--mnchen-3ya.de",
+      "hash8": "dc2c4828470884f5"
+    },
+    {
+      "kind": "domain",
+      "input": "café.fr",
+      "normalized": "xn--caf-dma.fr",
+      "hash8": "f5722fc464026a44"
+    },
+    {
+      "kind": "domain",
+      "input": "例え.jp",
+      "normalized": "xn--r8jz45g.jp",
+      "hash8": "d06516b97ecf66c4"
+    },
+    {
+      "kind": "domain",
+      "input": "пример.рф",
+      "normalized": "xn--e1afmkfd.xn--p1ai",
+      "hash8": "a68c911480bb63ae"
+    },
+    {
+      "kind": "domain",
+      "input": "日本語.jp",
+      "normalized": "xn--wgv71a119e.jp",
+      "hash8": "cccf40644ec39859"
+    },
+    {
+      "kind": "domain",
+      "input": "xn--mnchen-3ya.de",
+      "normalized": "xn--mnchen-3ya.de",
+      "hash8": "dc2c4828470884f5"
+    },
+    {
+      "kind": "domain",
+      "input": "example.com.",
+      "normalized": "example.com",
+      "hash8": "a379a6f6eeafb9a5"
+    },
+    {
+      "kind": "domain",
+      "input": "www.www.example.com",
+      "normalized": "www.example.com",
+      "hash8": "80fc0fb9266db7b8"
+    },
+    {
+      "kind": "domain",
+      "input": "192.168.0.1:80",
+      "normalized": "192.168.0.1",
+      "hash8": "37d7a80604871e57"
+    },
+    {
+      "kind": "domain",
+      "input": "wwwexample.com",
+      "normalized": "wwwexample.com",
+      "hash8": "f066759e9e828798"
+    },
+    {
+      "kind": "domain",
+      "input": "www2.example.com",
+      "normalized": "www2.example.com",
+      "hash8": "494c31143bf67dd5"
+    },
+    {
+      "kind": "domain",
+      "input": "[2001:DB8::1]:8080",
+      "normalized": "[2001:db8::1]",
+      "hash8": "ecda91ca4e05f8c7"
+    },
+    {
+      "kind": "domain",
+      "input": "  Example.com  ",
+      "normalized": "example.com",
+      "hash8": "a379a6f6eeafb9a5"
+    },
+    {
+      "kind": "url",
+      "input": "https://www.example.com/path/to/page?x=1#frag",
+      "normalized": "example.com/path/to/page",
+      "hash8": "0cb25a9e571d105c"
+    },
+    {
+      "kind": "url",
+      "input": "http://Example.com/",
+      "normalized": "example.com",
+      "hash8": "a379a6f6eeafb9a5"
+    },
+    {
+      "kind": "url",
+      "input": "example.com/Path/CaseKept",
+      "normalized": "example.com/Path/CaseKept",
+      "hash8": "e4f80e0f02ebd63c"
+    },
+    {
+      "kind": "url",
+      "input": "https://example.com:8443/a/b/",
+      "normalized": "example.com/a/b",
+      "hash8": "6a3add9cff27c586"
+    },
+    {
+      "kind": "url",
+      "input": "https://user:pass@example.com/login",
+      "normalized": "example.com/login",
+      "hash8": "8369f9b309cb8d36"
+    },
+    {
+      "kind": "url",
+      "input": "https://example.com?x=1",
+      "normalized": "example.com",
+      "hash8": "a379a6f6eeafb9a5"
+    },
+    {
+      "kind": "url",
+      "input": "https://example.com#top",
+      "normalized": "example.com",
+      "hash8": "a379a6f6eeafb9a5"
+    },
+    {
+      "kind": "url",
+      "input": "https://sub.example.com/a//b",
+      "normalized": "sub.example.com/a//b",
+      "hash8": "03feb683c45f1417"
+    },
+    {
+      "kind": "url",
+      "input": "https://münchen.de/straße?q=1",
+      "normalized": "xn--mnchen-3ya.de/straße",
+      "hash8": "c3d358d30f54d860"
+    },
+    {
+      "kind": "url",
+      "input": "HTTP://EXAMPLE.COM/A",
+      "normalized": "example.com/A",
+      "hash8": "683c27aeee33fbd5"
+    },
+    {
+      "kind": "url",
+      "input": "//example.com/x",
+      "normalized": "example.com/x",
+      "hash8": "1c7dadca7c696084"
+    },
+    {
+      "kind": "url",
+      "input": "example.com/a/b/c.php?id=3&x=y",
+      "normalized": "example.com/a/b/c.php",
+      "hash8": "f0a377b0ed7906e4"
+    },
+    {
+      "kind": "url",
+      "input": "https://example.com/a%20b/",
+      "normalized": "example.com/a%20b",
+      "hash8": "b6f46edcfc58fdcc"
+    },
+    {
+      "kind": "url",
+      "input": "https://evil.github.io/login/index.html?u=1",
+      "normalized": "evil.github.io/login/index.html",
+      "hash8": "c9a98a4f5bf51a28"
+    },
+    {
+      "kind": "url",
+      "input": "ftp://example.com/file.txt",
+      "normalized": "example.com/file.txt",
+      "hash8": "073b2e616ccb3b50"
+    },
+    {
+      "kind": "url",
+      "input": "https://example.com/a///",
+      "normalized": "example.com/a",
+      "hash8": "036cbe16b0015b0a"
+    },
+    {
+      "kind": "url",
+      "input": "https://www.example.com:80/",
+      "normalized": "example.com",
+      "hash8": "a379a6f6eeafb9a5"
+    },
+    {
+      "kind": "url",
+      "input": "https://example.com/path;params?x",
+      "normalized": "example.com/path;params",
+      "hash8": "3e9523334844a9dc"
+    },
+    {
+      "kind": "url",
+      "input": "https://example.com./x",
+      "normalized": "example.com/x",
+      "hash8": "1c7dadca7c696084"
+    },
+    {
+      "kind": "url",
+      "input": "https://example.com?redirect=/a/b",
+      "normalized": "example.com",
+      "hash8": "a379a6f6eeafb9a5"
+    },
+    {
+      "kind": "url",
+      "input": "https://example.com/a?b=c/d#e/f",
+      "normalized": "example.com/a",
+      "hash8": "036cbe16b0015b0a"
+    },
+    {
+      "kind": "url",
+      "input": "https://[2001:db8::1]:8080/p?q",
+      "normalized": "[2001:db8::1]/p",
+      "hash8": "ba1a47351178b20d"
+    }
+  ]
+}

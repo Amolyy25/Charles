@@ -1,0 +1,9 @@
+################################################################
+# abuse.ch URLhaus export (CSV) - fixture, données fictives
+# id,dateadded,url,url_status,last_online,threat,tags,urlhaus_link,reporter
+################################################################
+"1","2026-12-01 10:00:00","http://198.51.100.7/bins/mal.sh","online","2026-12-01 10:00:00","malware_download","elf","https://urlhaus.example/url/1/","anon"
+"2","2026-12-01 10:01:00","http://malware-host.example/dl/payload.exe","online","2026-12-01 10:01:00","malware_download","exe,emotet","https://urlhaus.example/url/2/","anon"
+"3","2026-12-01 10:02:00","https://both.example/login/index.php?id=1","online","2026-12-01 10:02:00","malware_download","","https://urlhaus.example/url/3/","anon"
+"4","2026-12-01 10:03:00","https://victim.github.io/dropper.zip","online","2026-12-01 10:03:00","malware_download","zip","https://urlhaus.example/url/4/","anon"
+"5","2026-12-01 10:04:00","https://www.google.com/redirect/evil","online","2026-12-01 10:04:00","malware_download","","https://urlhaus.example/url/5/","anon"
