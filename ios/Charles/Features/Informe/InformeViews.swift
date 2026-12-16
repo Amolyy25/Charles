@@ -13,7 +13,7 @@ struct InformeSection: View {
             }
             ForEach(Article.all) { article in
                 NavigationLink { ArticleView(article: article) } label: { ArticleCard(article: article) }
-                    .buttonStyle(.plain)
+                    .buttonStyle(BouncyButtonStyle())
             }
         }
     }

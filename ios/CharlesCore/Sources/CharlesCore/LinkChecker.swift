@@ -26,18 +26,31 @@ public struct LinkChecker: Sendable {
 
     /// Instantané, 100 % local. Lève `.noSnapshot` si aucune base n'est installée.
     public func lookupLocally(_ input: String) throws -> CheckedLink {
-        let (host, url) = try Self.normalize(input)
-        guard let snapshot = store.open() else { throw CharlesError.noSnapshot }
-        let d = Normalizer.hash8(of: host), u = Normalizer.hash8(of: url)
-        return CheckedLink(host: host, domainHash: d, urlHash: u,
-                           listedLocally: snapshot.containsDomain(d) || snapshot.containsURL(u))
+        guard store.open() != nil else {
+            _ = try Self.normalize(input)  // une saisie invalide reste signalée comme telle
+            throw CharlesError.noSnapshot
+        }
+        return try link(for: input)
     }
 
-    /// Demande explicite au serveur (hashs uniquement).
-    public func askServer(_ link: CheckedLink) async throws -> Verdict {
+    /// Comme `lookupLocally`, mais sans base installée le lien est simplement « non listé ».
+    public func link(for input: String) throws -> CheckedLink {
+        let (host, url) = try Self.normalize(input)
+        let d = Normalizer.hash8(of: host), u = Normalizer.hash8(of: url)
+        let listed = store.open().map { $0.containsDomain(d) || $0.containsURL(u) } ?? false
+        return CheckedLink(host: host, domainHash: d, urlHash: u, listedLocally: listed)
+    }
+
+    /// Analyse approfondie côté serveur (adresse envoyée en clair, non conservée) : score de confiance + raisons.
+    public func analyze(_ input: String) async throws -> LinkAnalysis {
         guard let api else { throw CharlesError.notConfigured }
-        let response = try await api.check(domain: link.domainHash, url: link.urlHash)
-        return response.verdict == .unknown ? .safe : response.asVerdict
+        let trimmed = input.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !trimmed.isEmpty else { throw CharlesError.invalidInput }
+        do {
+            return try await api.analyze(url: trimmed)
+        } catch CharlesError.server(status: 422) {
+            throw CharlesError.invalidInput
+        }
     }
 
     /// Chemin de l'extension Safari : pas de hit local → rien n'est envoyé.

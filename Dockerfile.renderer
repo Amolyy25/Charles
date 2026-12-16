@@ -1,0 +1,15 @@
+# Service de rendu (Chromium via Playwright). Image séparée : l'API reste légère.
+# La version de l'image DOIT correspondre à celle du paquet playwright (navigateurs inclus).
+FROM mcr.microsoft.com/playwright/python:v1.66.0-noble
+
+ENV PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1 PIP_NO_CACHE_DIR=1
+
+WORKDIR /srv
+COPY requirements.txt requirements-renderer.txt ./
+RUN pip install -r requirements-renderer.txt
+COPY app app
+
+# Utilisateur non-root fourni par l'image Playwright.
+USER pwuser
+EXPOSE 8001
+CMD ["uvicorn", "app.renderer:app", "--host", "0.0.0.0", "--port", "8001", "--no-access-log"]

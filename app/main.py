@@ -7,10 +7,13 @@ Pas de CORS : aucun en-tête CORS n'est émis, donc les navigateurs bloquent les
 import os
 from collections.abc import Awaitable, Callable
 
+import httpx
 from fastapi import FastAPI, HTTPException
+from starlette.concurrency import run_in_threadpool
 from sqlalchemy import func, select, text
 from sqlalchemy.orm import Session, sessionmaker
 
+from app.analyze.engine import Engine
 from app.api import v1
 from app.config import Settings, get_settings
 from app.db import make_engine, utcnow
@@ -70,7 +73,8 @@ class MaxBodySize:
 
 
 def create_app(
-    settings: Settings | None = None, session_factory: sessionmaker[Session] | None = None
+    settings: Settings | None = None, session_factory: sessionmaker[Session] | None = None,
+    engine: Engine | None = None,
 ) -> FastAPI:
     settings = settings or get_settings()
     app = FastAPI(title="Charles", docs_url=None, redoc_url=None, openapi_url=None)
@@ -82,7 +86,18 @@ def create_app(
         "global": RateLimiter(settings.rate_limit_per_minute, 60),
         "report": RateLimiter(settings.report_limit_per_hour, 3600),
         "snapshot": RateLimiter(settings.snapshot_limit_per_hour, 3600),
+        "analyze": RateLimiter(settings.analyze_limit_per_hour, 3600),
     }
+    factory = app.state.session_factory
+
+    async def lists(hosts, urls, final_host):
+        return await run_in_threadpool(v1.lookup_lists, factory, hosts, urls, final_host)
+
+    # UA générique, pas de cookies conservés : les requêtes RDAP ne portent que le nom de domaine.
+    app.state.engine = engine or Engine(
+        httpx.AsyncClient(follow_redirects=True, headers={"User-Agent": "Charles-Analyze/1.0"}),
+        settings.renderer_url.rstrip("/") or None, lists,
+    )
     app.include_router(v1.router)
 
     @app.get("/healthz")

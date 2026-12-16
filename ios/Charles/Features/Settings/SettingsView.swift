@@ -34,6 +34,7 @@ struct SettingsView: View {
                 LabeledContent("Version") { Text(Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "1.0").foregroundStyle(Palette.secondaryText) }
                 NavigationLink("Informations techniques") { TechnicalView() }
                 Button("Revoir l'introduction") { model.onboardingDone = false }
+                    .buttonStyle(BouncyButtonStyle()).foregroundStyle(Palette.accent)
             } header: { Text("À propos").foregroundStyle(Palette.secondaryText) }
         }
         .navigationTitle("Réglages")

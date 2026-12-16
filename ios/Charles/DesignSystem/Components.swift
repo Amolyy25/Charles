@@ -150,8 +150,9 @@ struct AdaptiveStack<Content: View>: View {
 // MARK: - Toast
 
 enum ToastKind { case success, error, info
-    var symbol: String { switch self { case .success: "checkmark.circle.fill"; case .error: "exclamationmark.triangle.fill"; case .info: "info.circle.fill" } }
     var tint: Color { switch self { case .success: Palette.safe; case .error: Palette.danger; case .info: Palette.accent } }
+    var mood: CharleMood { switch self { case .success: .celebrating; case .error: .sad; case .info: .idle } }
+    var badge: String { switch self { case .success: "checkmark"; case .error: "xmark"; case .info: "info" } }
 }
 struct Toast: Identifiable, Equatable {
     let id = UUID()
@@ -159,19 +160,47 @@ struct Toast: Identifiable, Equatable {
     let kind: ToastKind
 }
 
+/// Notification en haut d'écran : grande, colorée, avec la tête de Charle et une pastille animée.
 struct ToastBanner: View {
     let toast: Toast
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @State private var appeared = false
+
     var body: some View {
-        HStack(spacing: 10) {
-            Image(systemName: toast.kind.symbol).foregroundStyle(toast.kind.tint).accessibilityHidden(true)
-            Text(toast.message).font(.subheadline.weight(.semibold)).foregroundStyle(.primary)
+        HStack(spacing: 14) {
+            NativeCharleAvatar(mood: toast.kind.mood)
+                .environment(\.charleForceStatic, true)
+                .frame(width: 52, height: 52)
+                .overlay(alignment: .bottomTrailing) {
+                    Image(systemName: toast.kind.badge)
+                        .font(.caption.weight(.heavy))
+                        .foregroundStyle(.white)
+                        .frame(width: 22, height: 22)
+                        .background(Circle().fill(toast.kind.tint))
+                        .overlay(Circle().strokeBorder(Palette.card, lineWidth: 2))
+                        .scaleEffect(appeared || reduceMotion ? 1 : 0.1)
+                        .offset(x: 4, y: 4)
+                }
+                .accessibilityHidden(true)
+            Text(toast.message)
+                .font(.body.weight(.semibold))
+                .foregroundStyle(.primary)
                 .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: .infinity, alignment: .leading)
         }
-        .padding(.horizontal, 16).padding(.vertical, 12)
-        .background(Capsule().fill(Palette.card))
-        .overlay(Capsule().strokeBorder(toast.kind.tint.opacity(0.6), lineWidth: 1.5))
-        .shadow(color: .black.opacity(0.15), radius: 8, y: 3)
-        .padding(.horizontal, 16)
+        .padding(.horizontal, 16).padding(.vertical, 14)
+        .background(
+            RoundedRectangle(cornerRadius: 22)
+                .fill(Palette.card)
+                .overlay(RoundedRectangle(cornerRadius: 22).fill(toast.kind.tint.opacity(0.12)))
+        )
+        .overlay(RoundedRectangle(cornerRadius: 22).strokeBorder(toast.kind.tint, lineWidth: 2))
+        .shadow(color: toast.kind.tint.opacity(0.25), radius: 16, y: 6)
+        .padding(.horizontal, 12)
+        .onAppear {
+            guard !reduceMotion else { return }
+            withAnimation(.spring(duration: 0.5, bounce: 0.6).delay(0.15)) { appeared = true }
+        }
         .accessibilityElement(children: .combine)
     }
 }
@@ -183,13 +212,14 @@ struct ToastHost: ViewModifier {
         content.overlay(alignment: .top) {
             if let toast {
                 ToastBanner(toast: toast)
-                    .padding(.top, 8)
-                    .transition(reduceMotion ? .opacity : .move(edge: .top).combined(with: .opacity))
+                    .padding(.top, 4)
+                    .transition(reduceMotion ? .opacity
+                                : .move(edge: .top).combined(with: .scale(scale: 0.85, anchor: .top)).combined(with: .opacity))
                     .id(toast.id)
                     .zIndex(1)
             }
         }
-        .animation(reduceMotion ? .easeInOut(duration: 0.15) : .charles, value: toast)
+        .animation(reduceMotion ? .easeInOut(duration: 0.15) : .spring(duration: 0.5, bounce: 0.4), value: toast)
     }
 }
 extension View { func toastHost(_ toast: Toast?) -> some View { modifier(ToastHost(toast: toast)) } }

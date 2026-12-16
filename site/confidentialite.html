@@ -31,6 +31,7 @@
 <ul>
   <li><strong>Mise à jour de la liste :</strong> l'app télécharge la liste. Aucune donnée personnelle n'est envoyée.</li>
   <li><strong>Confirmation d'un lien listé :</strong> si un lien correspond à la liste locale, l'app envoie à notre serveur deux empreintes de 8 octets (une du domaine, une de l'adresse). Ce sont des codes à sens unique : nous ne recevons jamais l'adresse elle-même.</li>
+  <li><strong>Vérification d'un lien (onglet « Vérifier ») :</strong> uniquement quand vous demandez à vérifier un lien, son adresse complète est envoyée à notre serveur pour être analysée. Le serveur ouvre la page dans un navigateur isolé, contrôle son certificat de sécurité et demande la date de création du nom de domaine au registre officiel de ce domaine (protocole RDAP : seul le nom de domaine lui est transmis). L'adresse n'est ni enregistrée ni journalisée, n'est associée à aucun identifiant et est oubliée dès la fin de l'analyse. La protection dans Safari, elle, n'envoie jamais les adresses que vous visitez.</li>
   <li><strong>Signalement :</strong> uniquement si vous appuyez sur « Signaler ». Seule l'empreinte du lien et la date sont enregistrées.</li>
 </ul>
 
