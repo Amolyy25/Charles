@@ -1,5 +1,9 @@
 import asyncio
+import base64
+import binascii
+import os
 import re
+import secrets
 from typing import Annotated, Literal
 
 from fastapi import APIRouter, Depends, HTTPException, Request, Response
@@ -12,11 +16,15 @@ from app.analyze import lexical, net
 from app.analyze.engine import ANALYZE_BUDGET_S
 from app.db import utcnow
 from app.ingest.policy import allowlist_candidates
-from app.models import AllowlistDomain, Entry, Report
+from app.models import AllowlistDomain, Entry, Report, VisualReport
 from app.normalize import InvalidInput, normalize_url
 from app.ratelimit import RateLimiter, client_key
 
 MAX_PENDING_PER_HASH = 20  # au-delà, le signalement est accepté mais pas stocké (anti-gonflement)
+MAX_PENDING_PER_URL = 5  # idem pour les signalements avec capture : quelques-uns suffisent à un humain
+SCREENSHOT_MAX_BYTES = 300 * 1024  # JPEG décodé ; l'extension vise ~120 Ko (640 px, qualité 55 %)
+SCREENSHOT_MAX_B64 = (SCREENSHOT_MAX_BYTES + 2) // 3 * 4
+JPEG_MAGIC = b"\xff\xd8\xff"
 
 Hex16 = Annotated[str, StringConstraints(pattern=r"^[0-9a-fA-F]{16}$", to_lower=True)]
 Comment = Annotated[
@@ -62,6 +70,14 @@ class ReportRequest(BaseModel):
     model_config = ConfigDict(extra="forbid", strict=True)
     urlHash: Hex16
     comment: Comment | None = None
+
+
+class VisualReportRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid", strict=True)
+    url: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=2048)]
+    screenshot: Annotated[str, StringConstraints(max_length=SCREENSHOT_MAX_B64)] | None = None  # JPEG en base64
+    comment: Comment | None = None
+    claim: Literal["dangerous", "safe"] = "dangerous"  # « safe » : la personne pense que l'alerte est fausse
 
 
 # --- dépendances -------------------------------------------------------------
@@ -231,4 +247,55 @@ def report(body: ReportRequest, response: Response, db: Session = Depends(get_db
             db.commit()
         except OperationalError:  # base verrouillée trop longtemps (ingestion) : l'app réessaiera
             raise HTTPException(503, "database busy", headers={"Retry-After": "30"})
+    return {"status": "accepted"}
+
+
+@router.post("/report/visual", status_code=202, dependencies=[Depends(limit_report)])
+def report_visual(body: VisualReportRequest, request: Request, response: Response, db: Session = Depends(get_db)):
+    """Signalement à revoir par un humain : adresse normalisée (sans paramètres) + capture facultative.
+    `claim` dit ce que la personne affirme : site dangereux, ou site sûr (alerte à lever après revue).
+
+    Envoyé uniquement quand la personne appuie sur « Signaler » ; la capture seulement si elle l'accepte.
+    """
+    response.headers["Cache-Control"] = "no-store"
+    if not re.match(r"(?i)https?://[^/?#]", body.url):  # seulement des pages web, jamais javascript:, data:…
+        raise HTTPException(422, "invalid url")
+    try:
+        url = normalize_url(body.url)  # retire paramètres, fragment et identifiants : souvent des données perso
+    except InvalidInput:
+        raise HTTPException(422, "invalid url")
+    image = None
+    if body.screenshot is not None:
+        try:
+            image = base64.b64decode(body.screenshot, validate=True)
+        except binascii.Error:
+            raise HTTPException(422, "invalid screenshot")
+        if not image.startswith(JPEG_MAGIC) or len(image) > SCREENSHOT_MAX_BYTES:
+            raise HTTPException(422, "invalid screenshot")
+
+    pending = db.scalar(
+        select(func.count()).select_from(VisualReport)
+        .where(VisualReport.url == url, VisualReport.claim == body.claim, VisualReport.status == "pending")
+    )
+    if pending >= MAX_PENDING_PER_URL:
+        return {"status": "accepted"}
+
+    name = None
+    if image is not None:
+        folder = request.app.state.settings.reports_dir
+        folder.mkdir(parents=True, exist_ok=True)
+        name = secrets.token_hex(16) + ".jpg"  # nom aléatoire : rien ne relie le fichier à la personne
+        fd = os.open(folder / name, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+        with os.fdopen(fd, "wb") as f:
+            f.write(image)
+    db.add(VisualReport(url=url, claim=body.claim, created_at=utcnow(), status="pending", screenshot=name,
+                        comment=body.comment or None))
+    try:
+        db.commit()
+    except Exception as e:  # quelle que soit l'erreur, pas de capture sans ligne qui la référence
+        if name:
+            (request.app.state.settings.reports_dir / name).unlink(missing_ok=True)
+        if isinstance(e, OperationalError):
+            raise HTTPException(503, "database busy", headers={"Retry-After": "30"})
+        raise
     return {"status": "accepted"}

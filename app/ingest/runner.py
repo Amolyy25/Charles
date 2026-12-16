@@ -24,7 +24,7 @@ from app.db import get_session_factory, utcnow
 from app.ingest import allowlist, openphish, phishing_database, urlhaus
 from app.ingest.base import CLIENT_KWARGS, Source
 from app.ingest.policy import classify
-from app.models import Entry, SourceRun
+from app.models import Entry, SourceRun, VisualReport
 from app.normalize import hash8
 
 log = logging.getLogger("charles.ingest")
@@ -35,6 +35,7 @@ MAX_DROP_PERCENT = 80  # un flux qui perd 80 % ou plus par rapport au précéden
 BONUS_PER_EXTRA_SOURCE = 15
 MALICIOUS_FROM = 70
 CHUNK = 5000
+VISUAL_REPORT_TTL = timedelta(days=30)  # signalements avec capture : supprimés ensuite, revus ou non
 
 
 def score_for(sources: set[str], base: dict[str, int]) -> int:
@@ -125,6 +126,32 @@ def _upsert(session: Session, seen, now: datetime, base: dict[str, int]) -> None
         session.execute(stmt, rows[i : i + CHUNK])
 
 
+def purge_visual_reports(factory: sessionmaker[Session], reports_dir: Path, now: datetime) -> int:
+    """Supprime les signalements de plus de VISUAL_REPORT_TTL et leurs captures.
+
+    Transaction à part, appelée même si l'ingestion échoue : la suppression à 30 jours est une promesse faite
+    aux utilisateurs, elle ne doit pas dépendre des flux de listes. Les fichiers sont effacés APRÈS le commit
+    (la base ne pointe plus vers eux), puis les captures orphelines (sans ligne) sont effacées aussi.
+    """
+    with factory() as session, session.begin():
+        old = session.execute(
+            select(VisualReport.id, VisualReport.screenshot).where(VisualReport.created_at <= now - VISUAL_REPORT_TTL)
+        ).all()
+        if old:
+            session.execute(delete(VisualReport).where(VisualReport.id.in_([r.id for r in old])))
+    for r in old:
+        if r.screenshot:
+            (reports_dir / r.screenshot).unlink(missing_ok=True)
+    if reports_dir.is_dir():
+        with factory() as session:
+            known = set(session.scalars(select(VisualReport.screenshot).where(VisualReport.screenshot.is_not(None))))
+        cutoff = (now - timedelta(hours=1)).timestamp()  # laisse le temps au commit d'un envoi en cours
+        for f in reports_dir.glob("*.jpg"):
+            if f.name not in known and f.stat().st_mtime < cutoff:
+                f.unlink(missing_ok=True)
+    return len(old)
+
+
 def run_once(
     factory: sessionmaker[Session],
     client: httpx.Client,
@@ -178,6 +205,11 @@ def _once(accept_drop: frozenset[str] = frozenset()) -> None:
         if not acquired:
             log.warning("another ingestion is running, skipping")
             return
+        try:  # d'abord, et indépendamment du succès de l'ingestion
+            deleted = purge_visual_reports(get_session_factory(), s.reports_dir, utcnow())
+            log.info("visual reports deleted: %d", deleted)
+        except Exception:
+            log.exception("ALERT visual report purge failed")
         with httpx.Client(**CLIENT_KWARGS) as client:
             run_once(get_session_factory(), client, utcnow(), s.snapshot_path,
                      auth_key=s.abusech_auth_key, accept_drop=accept_drop)

@@ -1,47 +1,95 @@
+/* Un écran = une humeur de Charle. Le roux reste à Charle ; le fond dit l'humeur. */
 :root {
   color-scheme: light dark;
-  --bg: #f4f6fb; --card: #ffffff; --text: #14181f; --muted: #4a5260; --border: #c7cdd9;
-  --danger: #a4161a; --danger-bg: #fdeceb; --warn: #8a4b00; --warn-bg: #fff3e0;
-  --primary: #0b57d0; --primary-text: #ffffff;
+  --surface: #eef2f6; --ink: #17202b; --muted: #475466; --accent: #2a5db0; --bubble: #ffffff;
 }
+[data-state="danger"] { --surface: #fbe2df; --ink: #2b1110; --muted: #6b3a35; --accent: #b3261e; }
+[data-state="warn"]   { --surface: #fdf0d5; --ink: #2a1d05; --muted: #6a4f1a; --accent: #8a5300; }
+[data-state="clear"]  { --surface: #e2f3e6; --ink: #0f2716; --muted: #3c5f45; --accent: #1e7a3c; }
 @media (prefers-color-scheme: dark) {
-  :root { --bg: #0e1116; --card: #181d26; --text: #f2f4f8; --muted: #b6bdcb; --border: #3a4252;
-    --danger: #ff8a85; --danger-bg: #3a1a1b; --warn: #ffc470; --warn-bg: #3a2a10; --primary: #8ab4ff; --primary-text: #0b1220; }
+  :root { --surface: #161c24; --ink: #eef2f7; --muted: #aeb8c6; --accent: #8fb4ff; --bubble: #232b36; }
+  [data-state="danger"] { --surface: #2a1513; --ink: #fbe9e7; --muted: #d6a9a3; --accent: #ff8a80; --bubble: #3a201d; }
+  [data-state="warn"]   { --surface: #26200f; --ink: #fbf1dc; --muted: #d5bf8f; --accent: #ffc56b; --bubble: #352c16; }
+  [data-state="clear"]  { --surface: #11241a; --ink: #e5f6ea; --muted: #9fcbac; --accent: #7dda97; --bubble: #1b3426; }
 }
-@media (prefers-contrast: more) { :root { --border: currentColor; --muted: var(--text); } }
-* { box-sizing: border-box; }
-html { font-size: 100%; -webkit-text-size-adjust: 100%; }
-body { margin: 0; background: var(--bg); color: var(--text);
-  font: 1.0625rem/1.5 -apple-system, system-ui, sans-serif; min-height: 100vh; display: grid; place-items: center; padding: 1rem; }
-.card { background: var(--card); border: 1px solid var(--border); border-radius: 1.25rem; padding: 1.5rem; width: 100%; max-width: 34rem; }
-.icon { width: 4.5rem; height: 4.5rem; border-radius: 50%; display: grid; place-items: center; margin-bottom: 1rem;
-  background: var(--danger-bg); color: var(--danger); }
-.icon svg { width: 2.5rem; height: 2.5rem; }
-[data-verdict="suspicious"] .icon { background: var(--warn-bg); color: var(--warn); }
-h1 { font-size: 1.75rem; line-height: 1.2; margin: 0 0 .75rem; }
-h1:focus { outline: none; }
-h2 { font-size: 1.25rem; margin: 0 0 .5rem; }
-.lead { margin: 0 0 1rem; }
-.host { background: var(--bg); border: 1px solid var(--border); border-radius: .75rem; padding: .75rem; overflow-wrap: anywhere; }
-.label { color: var(--muted); }
-.actions { display: flex; flex-direction: column; gap: .75rem; margin: 1.25rem 0; }
-.btn { font: inherit; font-weight: 600; min-height: 3.25rem; padding: .75rem 1rem; border-radius: .875rem; border: 2px solid transparent; cursor: pointer; width: 100%; }
-.btn:focus-visible { outline: 3px solid var(--primary); outline-offset: 3px; }
-.btn:active { transform: scale(.98); }
-.primary { background: var(--primary); color: var(--primary-text); font-size: 1.1875rem; }
-.secondary { background: transparent; color: var(--text); border-color: var(--border); }
-.danger { background: transparent; color: var(--danger); border-color: var(--danger); }
-.link { background: none; color: var(--primary); text-decoration: underline; min-height: 2.75rem; }
-.confirm { border: 2px solid var(--danger); border-radius: 1rem; padding: 1rem; background: var(--danger-bg); }
-.confirm[hidden] { display: none; }
-.report { text-align: center; }
-#report-status { min-height: 1.5rem; margin: .25rem 0 0; color: var(--muted); }
-.privacy { color: var(--muted); font-size: .9375rem; margin: 1rem 0 0; }
-@media (prefers-reduced-motion: no-preference) { .btn { transition: transform .12s ease; } }
-@media (min-width: 30rem) { .actions { flex-direction: column; } }
 
-/* Charle (panda roux), humeur « protecting » : décoratif, aucune information n'y passe. */
-.charle { display: block; margin: 0 auto .5rem; width: 7.5rem; height: auto; max-width: 40%; overflow: visible; }
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+/* Taille de texte de l'iPhone (Dynamic Type) dans Safari ; police système ailleurs. */
+html { font: 1.0625rem/1.45 -apple-system, system-ui, sans-serif; -webkit-text-size-adjust: 100%; }
+@supports (font: -apple-system-body) { html { font: -apple-system-body; } }
+body { margin: 0; }
+main {
+  min-height: 100vh; min-height: 100dvh; max-width: 30rem; margin: 0 auto;
+  padding: max(2rem, env(safe-area-inset-top)) 1.25rem max(1.5rem, env(safe-area-inset-bottom));
+  display: flex; flex-direction: column; align-items: center;
+  color: var(--ink);
+}
+html, main { background: var(--surface); transition: background-color .4s ease; }
+
+/* Charle */
+.charle-wrap { width: 9.5rem; margin-top: 1rem; }
+.charle { display: block; width: 100%; height: auto; overflow: visible; }
+
+/* La bulle : c'est Charle qui parle, en police arrondie. */
+.bubble {
+  position: relative; width: 100%; margin-top: .75rem; padding: 1.125rem 1.25rem 1.25rem;
+  background: var(--bubble); border-radius: 1.75rem; text-align: center;
+  box-shadow: 0 1px 0 color-mix(in srgb, var(--ink) 8%, transparent);
+}
+.bubble::before {
+  content: ""; position: absolute; top: -.6rem; left: 50%; width: 1.25rem; height: 1.25rem;
+  background: inherit; border-radius: .25rem; transform: translateX(-50%) rotate(45deg);
+}
+h1, h2 { font-family: ui-rounded, -apple-system, system-ui, sans-serif; letter-spacing: -.01em; }
+h1 { position: relative; margin: 0; font-size: 1.6em; line-height: 1.15; font-weight: 800; }
+h1:focus { outline: none; }
+#sub { position: relative; margin: .5rem 0 0; color: var(--muted); }
+
+/* Trois petits points : Charle réfléchit. */
+.typing { display: none; gap: .3rem; justify-content: center; margin-top: .75rem; }
+.typing i { width: .5rem; height: .5rem; border-radius: 50%; background: var(--muted); opacity: .5; }
+[data-state="checking"] .typing, [data-busy] .typing { display: flex; }
+
+.site {
+  margin: 1rem 0 0; padding: .375rem .875rem; border-radius: 99rem; max-width: 100%;
+  background: color-mix(in srgb, var(--ink) 7%, transparent); color: var(--muted);
+  font-weight: 600; overflow-wrap: anywhere; text-align: center;
+}
+
+.findings { width: 100%; margin-top: 1rem; }
+.score { margin: 0 0 .5rem; color: var(--muted); text-align: center; }
+.score strong { color: var(--accent); font-size: 1.25em; }
+.findings ul { list-style: none; margin: 0; padding: 0; display: grid; gap: .375rem; }
+.findings li { display: flex; gap: .5rem; align-items: baseline; }
+.findings li::before { flex: none; width: 1.25rem; text-align: center; font-weight: 800; }
+[data-tone="bad"]::before { content: "✕"; color: var(--accent); }
+[data-tone="good"]::before { content: "✓"; color: #1e7a3c; }
+[data-tone="info"]::before { content: "•"; color: var(--muted); }
+@media (prefers-color-scheme: dark) { [data-tone="good"]::before { color: #7dda97; } }
+
+/* Boutons en bas, à portée de pouce. */
+.actions, .confirm { width: 100%; margin-top: auto; padding-top: 1.75rem; display: flex; flex-direction: column; gap: .5rem; }
+.confirm h2 { margin: 0; font-size: 1.3em; text-align: center; }
+.confirm p { margin: .25rem 0 .75rem; text-align: center; color: var(--muted); }
+.btn {
+  font: inherit; font-weight: 600; min-height: 3.25rem; width: 100%; padding: .75rem 1.25rem;
+  border: 0; border-radius: 99rem; cursor: pointer; -webkit-tap-highlight-color: transparent;
+}
+.btn:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+.primary { background: var(--ink); color: var(--surface); font-size: 1.1em; }
+.secondary { background: var(--bubble); color: var(--ink); }
+.plain { background: none; color: var(--muted); min-height: 2.75rem; text-decoration: underline; text-underline-offset: .2em; }
+.plain.danger { color: var(--accent); }
+.small { width: auto; font-weight: 500; font-size: .9em; }
+.note { margin: -.125rem .5rem .25rem; color: var(--muted); font-size: .875em; text-align: center; }
+footer { text-align: center; margin-top: .25rem; }
+#report-status { margin: 0; color: var(--muted); font-size: .9em; }
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+
+@media (prefers-contrast: more) { :root, [data-state] { --muted: var(--ink); } .bubble { outline: 2px solid var(--ink); } }
+
+/* Charle (panda roux) : décoratif, l'information passe par la bulle (role=status). */
 :root { --charle-outline: #2a1414; --charle-body: #3d2020; }
 @media (prefers-color-scheme: dark) { :root { --charle-outline: #fbe6cc; --charle-body: #5a3636; } }
 .charle .ol { stroke: var(--charle-outline); stroke-width: 3; stroke-linejoin: round; }
@@ -51,9 +99,29 @@ h2 { font-size: 1.25rem; margin: 0 0 .5rem; }
 .charle .brow { fill: none; stroke: #4a1d12; stroke-width: 4; stroke-linecap: round; }
 .charle .mouth { fill: none; stroke: #231111; stroke-width: 3; stroke-linecap: round; }
 /* Animations seulement si la personne ne demande pas de les réduire ; sinon la pose reste statique. */
+
+/* Humeurs : sourcils doux par défaut, froncés quand il protège. */
+.charle .brow-stern, .charle .mouth-smile { display: none; }
+[data-state="danger"] .charle .brow-stern, [data-state="warn"] .charle .brow-stern { display: inline; }
+[data-state="danger"] .charle .brow-soft, [data-state="warn"] .charle .brow-soft { display: none; }
+[data-state="clear"] .charle .mouth-smile { display: inline; }
+[data-state="clear"] .charle .mouth-flat { display: none; }
+
 @media (prefers-reduced-motion: no-preference) {
-  .charle-fig { transform-origin: 100px 200px; animation: charle-breathe 3.8s ease-in-out infinite; }
-  .charle-eyes { transform-box: fill-box; transform-origin: center; animation: charle-blink 5.3s infinite; }
+  .charle-fig { transform-origin: 100px 200px; animation: breathe 3.8s ease-in-out infinite; }
+  .charle-eyes { transform-box: fill-box; transform-origin: center; animation: blink 5.3s infinite; }
+  [data-state="checking"] .charle-eyes, [data-busy] .charle-eyes { animation: look 1.6s ease-in-out infinite; }
+  [data-state="checking"] .head, [data-busy] .head { transform-origin: 100px 150px; animation: tilt 3.2s ease-in-out infinite; }
+  [data-state="danger"] .charle-fig { animation: halt .45s ease-out; }
+  [data-state="clear"] .charle-fig { animation: hop .5s ease-out 2; }
+  .typing i { animation: dot 1.2s ease-in-out infinite; }
+  .typing i:nth-child(2) { animation-delay: .15s; } .typing i:nth-child(3) { animation-delay: .3s; }
+  .btn:active { transform: scale(.98); }
 }
-@keyframes charle-breathe { 50% { transform: scale(.994, 1.016); } }
-@keyframes charle-blink { 0%, 93%, 100% { transform: scaleY(1); } 95.5% { transform: scaleY(.08); } }
+@keyframes breathe { 50% { transform: scale(.994, 1.016); } }
+@keyframes blink { 0%, 93%, 100% { transform: scaleY(1); } 95.5% { transform: scaleY(.08); } }
+@keyframes look { 0%, 100% { transform: translateX(0); } 30% { transform: translateX(-5px); } 70% { transform: translateX(5px); } }
+@keyframes tilt { 50% { transform: rotate(-4deg); } }
+@keyframes halt { 30% { transform: translateY(-6px) scale(1.03); } }
+@keyframes hop { 40% { transform: translateY(-10px); } }
+@keyframes dot { 0%, 60%, 100% { transform: translateY(0); opacity: .4; } 30% { transform: translateY(-.25rem); opacity: 1; } }

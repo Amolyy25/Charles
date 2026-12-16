@@ -1,3 +1,4 @@
+import base64
 import gzip
 import hashlib
 from datetime import timedelta
@@ -11,7 +12,7 @@ from app import snapshot
 from app.config import Settings
 from app.db import make_engine, utcnow
 from app.main import create_app
-from app.models import Entry, Report
+from app.models import Entry, Report, VisualReport
 from app.normalize import hash8
 
 
@@ -242,6 +243,95 @@ def test_report_cap_per_hash(tmp_path):
         assert post_report(e, urlHash=NONE).status_code == 202
     with e.factory() as s:
         assert s.scalar(select(func.count()).select_from(Report)) == 20
+
+
+# --- signalement avec capture (revue humaine) ------------------------------------
+
+JPEG = b"\xff\xd8\xff\xe0" + b"\x00" * 2000
+
+
+def post_visual(env, **body):
+    return env.client.post("/v1/report/visual", json=body)
+
+
+def test_visual_report_stores_normalized_url_and_screenshot(env):
+    big = b"\xff\xd8\xff\xe0" + b"\x01" * 200_000  # > 4 Ko : la route a sa propre limite
+    r = post_visual(env, url="https://Jean:pw@Shop.example/pay?email=jean@example.com#x",
+                    screenshot=base64.b64encode(big).decode(), comment=" bizarre ")
+    assert r.status_code == 202
+    with env.factory() as s:
+        rep = s.scalars(select(VisualReport)).one()
+    # Ni paramètres, ni fragment, ni identifiants : seule l'adresse du site est gardée.
+    assert (rep.url, rep.status, rep.comment) == ("shop.example/pay", "pending", "bizarre")
+    path = env.settings.reports_dir / rep.screenshot
+    assert path.read_bytes() == big and (path.stat().st_mode & 0o777) == 0o600
+
+
+def test_visual_report_without_screenshot(env):
+    assert post_visual(env, url="https://shop.example/").status_code == 202
+    with env.factory() as s:
+        rep = s.scalars(select(VisualReport)).one()
+    assert (rep.screenshot, rep.claim) == (None, "dangerous")
+
+
+def test_visual_report_site_claimed_safe(env):
+    assert post_visual(env, url="https://ma-banque.example/compte?id=42", claim="safe").status_code == 202
+    with env.factory() as s:
+        rep = s.scalars(select(VisualReport)).one()
+    assert (rep.url, rep.claim) == ("ma-banque.example/compte", "safe")
+
+
+def test_visual_report_safe_and_dangerous_have_separate_caps(tmp_path):
+    e = Env(tmp_path, report_limit_per_hour=1000, rate_limit_per_minute=1000)
+    for _ in range(6):
+        post_visual(e, url="https://shop.example/", claim="safe")
+    assert post_visual(e, url="https://shop.example/").status_code == 202
+    with e.factory() as s:
+        claims = sorted(s.scalars(select(VisualReport.claim)))
+    assert claims == ["dangerous"] + ["safe"] * 5
+
+
+@pytest.mark.parametrize("screenshot", [
+    "pas du base64 !", base64.b64encode(b"\x89PNG....").decode(),
+    base64.b64encode(b"\xff\xd8\xff" + b"\x00" * 300 * 1024).decode(),
+])
+def test_visual_report_rejects_bad_screenshots(env, screenshot):
+    assert post_visual(env, url="https://shop.example/", screenshot=screenshot).status_code in (413, 422)
+    with env.factory() as s:
+        assert s.scalar(select(func.count()).select_from(VisualReport)) == 0
+    assert not env.settings.reports_dir.exists() or not any(env.settings.reports_dir.iterdir())
+
+
+@pytest.mark.parametrize("body", [{}, {"url": ""}, {"url": "https://x.example", "extra": 1}, {"url": "javascript:"},
+                                  {"url": "https://x.example", "claim": "maybe"}])
+def test_visual_report_validation(env, body):
+    assert post_visual(env, **body).status_code == 422
+
+
+def test_visual_report_cap_per_url(tmp_path):
+    e = Env(tmp_path, report_limit_per_hour=1000, rate_limit_per_minute=1000)
+    jpeg = base64.b64encode(JPEG).decode()
+    for _ in range(8):
+        assert post_visual(e, url="https://shop.example/a?x=1", screenshot=jpeg).status_code == 202
+    with e.factory() as s:
+        assert s.scalar(select(func.count()).select_from(VisualReport)) == 5
+    assert len(list(e.settings.reports_dir.iterdir())) == 5
+
+
+def test_visual_report_removes_screenshot_if_commit_fails(env, monkeypatch):
+    from sqlalchemy.orm import Session
+    def fail(self):
+        raise RuntimeError("disk full")
+    monkeypatch.setattr(Session, "commit", fail)
+    client = TestClient(env.app, raise_server_exceptions=False)
+    jpeg = base64.b64encode(JPEG).decode()
+    assert client.post("/v1/report/visual", json={"url": "https://shop.example/", "screenshot": jpeg}).status_code == 500
+    assert not any(env.settings.reports_dir.iterdir())
+
+
+def test_other_routes_keep_small_body_limit(env):
+    r = env.client.post("/v1/report", content=b"x" * 5000, headers={"content-type": "application/json"})
+    assert r.status_code == 413
 
 
 # --- rate limit global + identité client ------------------------------------------

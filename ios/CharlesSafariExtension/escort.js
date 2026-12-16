@@ -1,0 +1,263 @@
+// Charle en haut à droite d'un site « louche » que la personne visite accompagnée.
+// Injecté uniquement sur ce site (voir background.js). Tout vit dans un shadow DOM : le site ne peut ni le
+// restyler ni lire ce qu'il affiche. Appui → signaler à un humain, avec capture d'écran si la personne veut bien.
+(() => {
+  if (document.getElementById("charle-escort")) return; // déjà là (navigation dans la même page)
+  const api = typeof browser !== "undefined" ? browser : chrome;
+
+  const host = document.createElement("div");
+  host.id = "charle-escort";
+  host.style.cssText = "all: initial; position: fixed; z-index: 2147483647; top: 0; right: 0;";
+  const root = host.attachShadow({ mode: "closed" });
+  root.innerHTML = `
+<style>
+  :host { all: initial; }
+  * { box-sizing: border-box; }
+  .wrap { position: fixed; top: max(.75rem, env(safe-area-inset-top)); right: max(.75rem, env(safe-area-inset-right));
+    font: 16px/1.4 -apple-system, system-ui, sans-serif; color: #17202b; -webkit-text-size-adjust: 100%; }
+  .me { width: 3.5rem; height: 3.5rem; padding: .2rem; border: 0; border-radius: 50%; cursor: pointer;
+    background: #fff; box-shadow: 0 2px 10px rgba(23, 32, 43, .25); display: grid; place-items: center; }
+  .me:focus-visible, button:focus-visible { outline: 3px solid #2a5db0; outline-offset: 2px; }
+  .me svg { width: 100%; height: 100%; overflow: visible; }
+  .panel { position: absolute; top: 4.25rem; right: 0; width: min(19rem, calc(100vw - 1.5rem));
+    background: #fff; border-radius: 1.5rem; padding: 1.125rem 1.125rem 1rem; box-shadow: 0 8px 30px rgba(23, 32, 43, .25); }
+  .panel::before { content: ""; position: absolute; top: -.5rem; right: 1.25rem; width: 1rem; height: 1rem;
+    background: inherit; border-radius: .2rem; transform: rotate(45deg); }
+  h2 { position: relative; margin: 0 2rem .375rem 0; font: 800 1.2rem/1.2 ui-rounded, -apple-system, system-ui, sans-serif; }
+  p { position: relative; margin: 0 0 .875rem; color: #475466; }
+  .btn { display: block; width: 100%; min-height: 2.875rem; margin-top: .5rem; padding: .625rem 1rem; border: 0;
+    border-radius: 99rem; font: 600 1rem/1.2 -apple-system, system-ui, sans-serif; cursor: pointer; }
+  .primary { background: #17202b; color: #fff; }
+  .secondary { background: #eef2f6; color: #17202b; }
+  .plain { background: none; color: #475466; text-decoration: underline; text-underline-offset: .2em; min-height: 2.5rem; }
+  .close { position: absolute; top: .5rem; right: .5rem; width: 2.75rem; height: 2.75rem; border: 0; border-radius: 50%;
+    background: none; color: #475466; font-size: 1.4rem; cursor: pointer; }
+  [hidden] { display: none !important; }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .worried .brow-stern, .worried .mouth-flat { display: inline; }
+  .worried .brow-soft, .worried .mouth-smile { display: none; }
+  .worried { box-shadow: 0 0 0 3px #e8a33d, 0 2px 10px rgba(23, 32, 43, .25); }
+  .or { fill: #d9622b; } .cream { fill: #fbe6cc; } .ol { stroke: #2a1414; stroke-width: 3; stroke-linejoin: round; }
+  .ink { fill: #231111; } .white { fill: #fff; } .earin { fill: #5b2a1e; }
+  .brow { fill: none; stroke: #4a1d12; stroke-width: 4; stroke-linecap: round; } .brow-stern, .mouth-flat { display: none; }
+  .mouth { fill: none; stroke: #231111; stroke-width: 3; stroke-linecap: round; }
+  @media (prefers-color-scheme: dark) {
+    .wrap { color: #eef2f7; } .me, .panel { background: #232b36; } p, .plain, .close { color: #aeb8c6; }
+    .primary { background: #eef2f7; color: #161c24; } .secondary { background: #161c24; color: #eef2f7; }
+    .ol { stroke: #fbe6cc; }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .me { animation: hello .5s ease-out; } .panel { animation: pop .18s ease-out; transform-origin: top right; }
+    .me:active { transform: scale(.94); }
+    .me.shake { animation: shake .6s ease-in-out 2; }
+  }
+  @keyframes hello { 0% { transform: scale(.4); } 70% { transform: scale(1.08); } }
+  @keyframes pop { from { transform: scale(.92); } }
+  @keyframes shake { 0%, 100% { transform: rotate(0); } 20% { transform: rotate(-12deg); } 40% { transform: rotate(10deg); }
+    60% { transform: rotate(-6deg); } 80% { transform: rotate(4deg); } }
+</style>
+<div class="wrap">
+  <button class="me" type="button" aria-label="Charle : signaler ce site" aria-expanded="false">
+    <svg viewBox="22 24 156 112" aria-hidden="true"><g class="head"> <ellipse class="cream ol" cx="38" cy="118" rx="15" ry="11" transform="rotate(18 38 118)"/> <ellipse class="cream ol" cx="162" cy="118" rx="15" ry="11" transform="rotate(-18 162 118)"/> <g transform="rotate(-22 54 78) translate(0 78) scale(1 1.06) translate(0 -78)"> <path class="cream ol" d="M34.64 78 Q32 46.8 54 30 Q76 46.8 73.36 78 Z"/> <path class="earin" d="M45.2 74 Q44 58.4 54 50 Q64 58.4 62.8 74 Z"/> </g> <g transform="rotate(22 146 78) translate(0 78) scale(1 1.06) translate(0 -78)"> <path class="cream ol" d="M126.64 78 Q124 46.8 146 30 Q168 46.8 165.36 78 Z"/> <path class="earin" d="M137.2 74 Q136 58.4 146 50 Q156 58.4 154.8 74 Z"/> </g> <ellipse class="or ol" cx="100" cy="100" rx="66" ry="52"/> <ellipse class="cream" cx="70" cy="101" rx="23" ry="18" transform="rotate(-14 70 101)"/> <ellipse class="cream" cx="130" cy="101" rx="23" ry="18" transform="rotate(14 130 101)"/> <ellipse class="cream" cx="100" cy="120" rx="29" ry="20"/> <path class="brow brow-stern" d="M56 72.4 Q70 69.4 84 85.6"/><path class="brow brow-stern" d="M144 72.4 Q130 69.4 116 85.6"/><path class="brow brow-soft" d="M58 76 Q70 66 82 72"/><path class="brow brow-soft" d="M142 76 Q130 66 118 72"/> <g class="charle-eyes"> <ellipse class="ink" cx="71" cy="100" rx="13" ry="15"/><circle class="white" cx="75" cy="94" r="4.5"/><circle class="white" cx="67" cy="106" r="2"/> <ellipse class="ink" cx="129" cy="100" rx="13" ry="15"/><circle class="white" cx="133" cy="94" r="4.5"/><circle class="white" cx="125" cy="106" r="2"/> </g> <ellipse class="ink" cx="100" cy="111" rx="6.5" ry="4.5"/><rect class="ink" x="98.75" y="115.5" width="2.5" height="5"/> <path class="mouth mouth-flat" d="M87 122.5 Q100 122.2 113 122.5"/><path class="mouth mouth-smile" d="M87 121 Q100 133 113 121"/> </g></svg>
+  </button>
+  <div class="panel" role="dialog" aria-labelledby="t" hidden>
+    <button class="close" type="button" aria-label="Fermer">×</button>
+    <h2 id="t" tabindex="-1"></h2>
+    <p id="s"></p>
+    <div id="b"></div>
+  </div>
+  <p class="sr" id="live" aria-live="assertive"></p>
+</div>`;
+
+  const me = root.querySelector(".me");
+  const panel = root.querySelector(".panel");
+  const title = root.getElementById("t");
+  const sub = root.getElementById("s");
+  const buttons = root.getElementById("b");
+  const send = async (message) => { try { return await api.runtime.sendMessage(message); } catch (e) { return null; } };
+  const frames = () => new Promise((ok) => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(ok, 120))));
+
+  // Une « vue » = ce que dit Charle + les boutons qui y répondent.
+  function view(t, s, actions, { focus = true } = {}) {
+    title.textContent = t;
+    sub.textContent = s;
+    sub.hidden = !s;
+    buttons.textContent = "";
+    for (const [label, style, run] of actions) {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "btn " + style;
+      b.textContent = label;
+      b.addEventListener("click", run);
+      buttons.append(b);
+    }
+    panel.hidden = false;
+    me.setAttribute("aria-expanded", "true");
+    if (focus) title.focus();
+    else root.getElementById("live").textContent = t + " " + s; // annoncé sans déplacer le curseur
+  }
+  let reporting = false; // de « Signaler ce site » jusqu'à la fermeture
+  function close() {
+    reporting = false;
+    panel.hidden = true;
+    me.setAttribute("aria-expanded", "false");
+    me.focus();
+  }
+
+  const menu = () => view("Je suis là !", "Un truc te paraît bizarre sur ce site ?", [
+    ["Signaler ce site", "primary", ask],
+    ["Ce site est sûr", "secondary", trust],
+    ["Plus besoin de moi", "plain", bye],
+  ]);
+
+  // « Ce site est sûr » : on demande l'accord avant d'envoyer quoi que ce soit.
+  const trust = () => (reporting = true) && view("D'accord\u00a0!",
+    "Tu m'autorises à l'enregistrer pour qu'un humain le vérifie\u00a0? Comme ça, je ne te dirai plus que ce site n'est pas sûr.", [
+      ["Oui, vas-y", "primary", sendTrust],
+      ["Non, laisse tomber", "plain", close],
+    ]);
+
+  let trustReported = false; // en cas de nouvel essai, le signalement déjà parti n'est pas renvoyé
+  async function sendTrust() {
+    view("J'enregistre…", "", []);
+    if (!trustReported) trustReported = (await send({ type: "reportForReview", claim: "safe" }))?.ok === true;
+    if (trustReported && (await send({ type: "trust" }))?.ok) {
+      trusted = true;
+      observer.disconnect();
+      me.classList.remove("worried");
+      view("C'est noté\u00a0!", "Je ne te dirai plus rien sur ce site. Un humain va quand même vérifier.",
+        [["Fermer", "secondary", () => host.remove()]]);
+    } else {
+      view("Ça n'a pas marché.", "Je n'ai pas réussi à l'enregistrer. Réessaie dans un moment.", [
+        ["Réessayer", "primary", sendTrust],
+        ["Fermer", "plain", close],
+      ]);
+    }
+  }
+  const ask = () => (reporting = true) && view("Je peux prendre une capture de l'écran ?",
+    "Un humain de l'équipe regardera le site. Cache d'abord tes infos perso.", [
+      ["Oui, prends-la", "primary", () => report(true)],
+      ["Non, envoie juste l'adresse", "secondary", () => report(false)],
+    ]);
+
+  async function report(withScreenshot) {
+    let screenshot;
+    if (withScreenshot) {
+      host.style.visibility = "hidden"; // Charle ne doit pas être sur la photo
+      await frames();
+      screenshot = (await send({ type: "capture" }))?.screenshot;
+      host.style.visibility = "";
+    }
+    view("J'envoie…", "", []);
+    const reply = await send({ type: "reportForReview", screenshot });
+    if (reply?.ok) {
+      view("Merci !", withScreenshot && reply.screenshot !== true
+        ? "Je n'ai pas pu prendre la capture, mais j'ai envoyé l'adresse. Un humain va regarder ce site."
+        : "Un humain va regarder ce site.", [["Fermer", "secondary", close]]);
+    } else {
+      view("Ça n'a pas marché.", "Je n'ai pas réussi à l'envoyer. Réessaie dans un moment.", [
+        ["Réessayer", "primary", () => report(withScreenshot)],
+        ["Fermer", "plain", close],
+      ]);
+    }
+  }
+
+  async function bye() {
+    await send({ type: "unescort" });
+    host.remove();
+  }
+
+  // --- Charle flaire les champs sensibles ----------------------------------------------------
+  // Sur un site douteux, demander d'emblée la carte bancaire, le code reçu par SMS ou le RIB est le signe
+  // classique de l'arnaque. Rien n'est lu ni envoyé : on regarde seulement à quoi servent les champs.
+  const started = Date.now();
+  // Sans accents, en minuscules, séparateurs (card_number, cc-num, d'expiration) changés en espaces.
+  const plain = (t) => (t || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase()
+    .replace(/[_\-.'’]/g, " ");
+  // Mots entiers seulement : « discard », « cardiologie » ou « expiration du passeport » ne déclenchent rien.
+  const CARD = /\b(card ?(number|num|no|code|holder)|cardnumber|ccnum|cc ?(num|number|csc|cvv|cvc)|carte (bancaire|de credit|bleue)|numero de (la )?carte|n ?(°|o) de carte|cvv2?|cvc2?|cvn|cryptogramme|security ?code|code de securite)\b/;
+  const NOT_BANK = /\b(vitale|identite|fidelite|cadeau|gift|loyalty)\b/;
+  // Une date d'expiration seule ne suffit pas (passeport, abonnement…) : il faut un contexte de carte.
+  const EXPIRY = /(\bmm ?\/ ?(aa|yy)\b|\bexp(iry|iration)? ?(date|mm|yy)\b|\bdate d ?expiration\b)/;
+  const formAsksCard = (el) => [...(el.form || document).querySelectorAll("input")]
+    .some((o) => o !== el && (/^cc-(number|csc)/.test(o.autocomplete || "") || CARD.test(describe(o))));
+  const KINDS = [ // du plus grave au moins grave
+    ["card", (el, t) => /^cc-(number|csc|exp)/.test(el.autocomplete || "") ||
+      (CARD.test(t) && !NOT_BANK.test(t)) ||
+      (EXPIRY.test(t) && (/\b(card|carte)\b/.test(t) || formAsksCard(el)))],
+    ["code", (el, t) => el.autocomplete === "one-time-code" ||
+      /(code (sms|recu|de validation|de confirmation|de verification)|\botp\b|one.?time)/.test(t)],
+    ["iban", (el, t) => /\b(iban|bic|rib|swift)\b/.test(t)],
+    ["password", (el) => el.type === "password"],
+  ];
+  const SAY = {
+    card: ["Ouh, ça sent pas bon…", "ta carte bancaire", "Ne la donne pas si tu as un doute."],
+    code: ["Ouh, attention…", "le code reçu par SMS", ""], // on ne sait pas à quoi il sert : on n'invente rien
+    iban: ["Ouh, ça sent pas bon…", "ton RIB", "Ne le donne pas si tu as un doute."],
+    password: ["Hmm, prudence…", "ton mot de passe", "Vérifie bien l'adresse du site avant de le taper."],
+  };
+  const warned = new Set();
+
+  function describe(el) {
+    const labels = el.labels ? [...el.labels].map((l) => l.textContent) : [];
+    return plain([el.name, el.id, el.placeholder, el.getAttribute("aria-label"), el.title, el.autocomplete, ...labels].join(" "));
+  }
+  function kindOf(el) {
+    if (el.type === "hidden" || el.disabled || !el.getClientRects().length) return null; // invisible : ignoré
+    const t = describe(el);
+    const hit = KINDS.find(([, test]) => test(el, t));
+    return hit ? hit[0] : null;
+  }
+  function scan() {
+    const found = new Set();
+    for (const el of document.querySelectorAll("input, select, textarea")) {
+      const k = kindOf(el);
+      if (k) found.add(k);
+    }
+    const kind = KINDS.map(([k]) => k).find((k) => found.has(k) && !warned.has(k));
+    if (kind) worry(kind);
+  }
+  let trusted = false; // « Ce site est sûr » accepté : Charle ne dit plus rien ici
+  function worry(kind) {
+    if (trusted) return;
+    warned.add(kind);
+    me.classList.add("worried");
+    me.classList.remove("shake");
+    void me.offsetWidth; // relance la secousse
+    me.classList.add("shake");
+    if (reporting) return; // ne coupe pas un signalement en cours
+    const [t, what, tip] = SAY[kind];
+    const when = Date.now() - started < 8000 ? "tout de suite " : "";
+    view(t, ("Il demande " + when + what + ". " + tip).trim(), [
+      ["Signaler ce site", "primary", ask],
+      ["OK, je fais attention", "secondary", close],
+      ["Ce site est sûr", "plain", trust],
+    ], { focus: false });
+  }
+
+  // Champs ajoutés ensuite (les arnaques affichent souvent le code SMS après coup). On ne suit que les ajouts
+  // d'éléments et les changements de type : pas les animations. Au plus un passage toutes les 300 ms, et on
+  // arrête au bout d'une minute ; ensuite, le contrôle au toucher d'un champ (focusin) prend le relais.
+  let pending = 0;
+  const observer = new MutationObserver(() => {
+    if (pending) return;
+    pending = setTimeout(() => {
+      pending = 0;
+      scan();
+      if (warned.size === KINDS.length) observer.disconnect();
+    }, 300);
+  });
+  observer.observe(document.documentElement, { childList: true, subtree: true, attributes: true, attributeFilter: ["type", "hidden"] });
+  setTimeout(() => observer.disconnect(), 60000);
+  // Un champ peut n'être reconnu qu'au moment où on le touche (libellé ajouté tard, etc.).
+  document.addEventListener("focusin", (e) => {
+    const k = e.target instanceof Element && e.target.matches("input, select, textarea") ? kindOf(e.target) : null;
+    if (k && !warned.has(k)) worry(k);
+  }, true);
+
+  me.addEventListener("click", () => (panel.hidden ? menu() : close()));
+  root.querySelector(".close").addEventListener("click", close);
+  root.addEventListener("keydown", (e) => { if (e.key === "Escape" && !panel.hidden) close(); });
+  document.documentElement.append(host);
+  scan();
+})();

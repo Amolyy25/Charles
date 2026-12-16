@@ -53,6 +53,29 @@ class Report(Base):
     comment: Mapped[str | None] = mapped_column(String(280), nullable=True)
 
 
+class VisualReport(Base):
+    """Signalement à revoir par un humain, envoyé depuis Safari quand Charle accompagne la personne.
+
+    Adresse normalisée uniquement (sans paramètres ni fragment), capture d'écran facultative (fichier JPEG
+    dans data/reports/), aucune IP. Supprimé au bout de VISUAL_REPORT_TTL par l'ingestion.
+    """
+
+    __tablename__ = "visual_reports"
+    __table_args__ = (
+        CheckConstraint("status IN ('pending','reviewed')"),
+        CheckConstraint("claim IN ('dangerous','safe')"),
+    )
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    url: Mapped[str] = mapped_column(String(2048), index=True)
+    # Ce que dit la personne : « dangereux » (Signaler ce site) ou « sûr » (fausse alerte à revoir).
+    claim: Mapped[str] = mapped_column(String(9), default="dangerous")
+    created_at: Mapped[datetime] = mapped_column(DateTime, index=True)
+    status: Mapped[str] = mapped_column(String(8), default="pending")
+    screenshot: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    comment: Mapped[str | None] = mapped_column(String(280), nullable=True)
+
+
 class AllowlistDomain(Base):
     """Domaines (normalisés) à ne JAMAIS bloquer."""
 

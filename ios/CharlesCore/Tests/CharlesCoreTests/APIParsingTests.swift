@@ -66,6 +66,10 @@ final class APIParsingTests: XCTestCase {
         XCTAssertTrue(try checker.link(for: "evil.example").listedLocally)
         // L'hôte n'est normalisé qu'une fois (pas de 2e « www. » retiré).
         XCTAssertEqual(try checker.lookupLocally("https://www.www.exemple.fr/").host, "www.exemple.fr")
+        // Tri de l'extension : seul un lien listé est retenu, une saisie invalide n'est jamais bloquée.
+        XCTAssertEqual(checker.listedForNavigation("https://evil.example/x")?.host, "evil.example")
+        XCTAssertNil(checker.listedForNavigation("https://ok.example"))
+        XCTAssertNil(checker.listedForNavigation("   "))
     }
 
     func testLinkWithoutSnapshotIsNotListed() throws {

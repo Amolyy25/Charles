@@ -24,6 +24,7 @@ public struct CheckResponse: Codable, Equatable, Sendable {
 
 struct CheckRequest: Encodable { let domainHash: String; let urlHash: String }
 struct ReportRequest: Encodable { let urlHash: String; let comment: String? }
+struct VisualReportRequest: Encodable { let url: String; let screenshot: String?; let claim: String }
 
 /// Résultat de l'analyse approfondie (`POST /v1/analyze`).
 public struct LinkAnalysis: Codable, Equatable, Sendable {

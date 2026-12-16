@@ -12,13 +12,19 @@
 		-Server
 	}
 
-	# Défense en profondeur (l'API limite aussi à 4 Ko).
-	request_body {
-		max_size 8KB
-	}
-
 	# Seules ces routes sont exposées ; tout le reste = 404.
+	# Taille des requêtes : défense en profondeur (l'API applique les mêmes limites).
+	# Signalement avec capture d'écran : seule route qui accepte plus de 8 Ko.
+	handle /v1/report/visual {
+		request_body {
+			max_size 450KB
+		}
+		reverse_proxy api:8000
+	}
 	handle /v1/* {
+		request_body {
+			max_size 8KB
+		}
 		reverse_proxy api:8000
 	}
 	# Politique de confidentialité (URL exigée par l'App Store).
@@ -36,6 +42,9 @@
 		file_server
 	}
 	handle /healthz {
+		request_body {
+			max_size 8KB
+		}
 		reverse_proxy api:8000
 	}
 	handle {
