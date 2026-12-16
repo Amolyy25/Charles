@@ -27,6 +27,13 @@ struct HomeView: View {
         .navigationTitle("Charles")
         .navigationBarTitleDisplayMode(.inline)
         .refreshable { await model.reload(); await model.updateNow(userInitiated: true) }
+        .task(id: model.extensionState) {
+            switch model.extensionState {
+            case .enabled: model.charle.say(.welcome, in: .home)
+            case .disabled: model.charle.say(.protectionOff, in: .home)
+            case .checking: break
+            }
+        }
     }
 }
 
@@ -64,15 +71,34 @@ struct Seal: View {
 }
 
 struct SealHeader: View {
+    @Environment(AppModel.self) private var model
     let state: ExtensionState
     let blocked: Int
     let onActivate: () -> Void
 
+    /// Humeur de Charle selon le statut de protection (le texte, lui, porte toujours l'information).
+    private var charleMood: CharleMood {
+        if model.update == .running { return .thinking }
+        if model.isCelebratingUpdate { return .celebrating }
+        if case .failed(.offline) = model.update { return .sleeping }
+        switch state {
+        case .enabled: return .happy
+        case .disabled: return .alert
+        case .checking: return .idle
+        }
+    }
+
     var body: some View {
         let active = state == .enabled
         VStack(spacing: 16) {
-            Seal(state: state, blocked: blocked)
-                .skeleton(state == .checking)
+            Group {
+                if model.charle.isHidden {
+                    Seal(state: state, blocked: blocked)
+                } else {
+                    CharleCompanion(mood: charleMood, spot: .home)
+                }
+            }
+            .skeleton(state == .checking)
             VStack(spacing: 8) {
                 Text(active ? "Vous êtes protégé" : "Protection à activer")
                     .charlesDisplay(.largeTitle)

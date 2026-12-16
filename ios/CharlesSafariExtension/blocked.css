@@ -39,3 +39,21 @@ h2 { font-size: 1.25rem; margin: 0 0 .5rem; }
 .privacy { color: var(--muted); font-size: .9375rem; margin: 1rem 0 0; }
 @media (prefers-reduced-motion: no-preference) { .btn { transition: transform .12s ease; } }
 @media (min-width: 30rem) { .actions { flex-direction: column; } }
+
+/* Charle (panda roux), humeur « protecting » : décoratif, aucune information n'y passe. */
+.charle { display: block; margin: 0 auto .5rem; width: 7.5rem; height: auto; max-width: 40%; overflow: visible; }
+:root { --charle-outline: #2a1414; --charle-body: #3d2020; }
+@media (prefers-color-scheme: dark) { :root { --charle-outline: #fbe6cc; --charle-body: #5a3636; } }
+.charle .ol { stroke: var(--charle-outline); stroke-width: 3; stroke-linejoin: round; }
+.charle .or { fill: #d9622b; } .charle .deep { fill: #a8481a; } .charle .cream { fill: #fbe6cc; }
+.charle .body { fill: var(--charle-body); } .charle .ink { fill: #231111; } .charle .white { fill: #fff; }
+.charle .earin { fill: #5b2a1e; } .charle .shield { fill: #3c6bc4; }
+.charle .brow { fill: none; stroke: #4a1d12; stroke-width: 4; stroke-linecap: round; }
+.charle .mouth { fill: none; stroke: #231111; stroke-width: 3; stroke-linecap: round; }
+/* Animations seulement si la personne ne demande pas de les réduire ; sinon la pose reste statique. */
+@media (prefers-reduced-motion: no-preference) {
+  .charle-fig { transform-origin: 100px 200px; animation: charle-breathe 3.8s ease-in-out infinite; }
+  .charle-eyes { transform-box: fill-box; transform-origin: center; animation: charle-blink 5.3s infinite; }
+}
+@keyframes charle-breathe { 50% { transform: scale(.994, 1.016); } }
+@keyframes charle-blink { 0%, 93%, 100% { transform: scaleY(1); } 95.5% { transform: scaleY(.08); } }

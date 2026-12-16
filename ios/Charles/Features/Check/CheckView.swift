@@ -12,6 +12,7 @@ struct CheckView: View {
         let vm = vm ?? CheckViewModel(model: model)
         ScrollView {
             VStack(spacing: 16) {
+                CharleCompanion(mood: vm.charleMood, spot: .check, size: 96)
                 inputCard(vm)
                 resultArea(vm)
             }

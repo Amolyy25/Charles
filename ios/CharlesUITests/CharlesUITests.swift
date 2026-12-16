@@ -62,6 +62,11 @@ final class CharlesUITests: XCTestCase {
                 // sur des libellés de lignes natives (ex. « Informations techniques ») qui utilisent le style de texte système :
                 // faux positif, non corrigeable côté app. AX5 est vérifié visuellement (cf. README).
                 if tab == "Réglages", issue.auditType == .dynamicType { return true }
+                // Autre exception étroite : sur Réglages, la liste dépasse l'écran et sa dernière ligne passe sous la barre
+                // d'onglets flottante (verre) tant qu'on n'a pas défilé. L'audit mesure alors le contraste sur le verre, pas sur
+                // le texte. On n'ignore que les éléments qui chevauchent réellement la barre d'onglets.
+                if tab == "Réglages", issue.auditType == .contrast,
+                   let frame = issue.element?.frame, frame.intersects(app.tabBars.firstMatch.frame) { return true }
                 XCTFail("[\(tab)] \(issue.auditType) \(issue.compactDescription) — \(issue.element?.debugDescription.prefix(200) ?? "?")")
                 return true
             }

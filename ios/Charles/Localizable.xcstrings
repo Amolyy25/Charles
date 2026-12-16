@@ -3077,6 +3077,578 @@
           }
         }
       }
+    },
+    "charle.welcome.1": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Salut ! Je veille sur tes liens."
+          }
+        }
+      }
+    },
+    "charle.welcome.2": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Content de te revoir !"
+          }
+        }
+      }
+    },
+    "charle.welcome.3": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Coucou. Tout va bien par ici."
+          }
+        }
+      }
+    },
+    "charle.welcome.4": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Je suis là si tu as un doute."
+          }
+        }
+      }
+    },
+    "charle.protectionOff.1": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Active-moi dans Safari, je m'occupe du reste."
+          }
+        }
+      }
+    },
+    "charle.protectionOff.2": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sans activation, je ne peux pas te protéger."
+          }
+        }
+      }
+    },
+    "charle.protectionOff.3": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Une petite étape, et tu seras tranquille."
+          }
+        }
+      }
+    },
+    "charle.offline.1": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pas de réseau. Je garde ta dernière liste."
+          }
+        }
+      }
+    },
+    "charle.offline.2": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hors ligne, mais je veille toujours."
+          }
+        }
+      }
+    },
+    "charle.offline.3": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Je somnole, mais ta dernière liste reste en place."
+          }
+        }
+      }
+    },
+    "charle.safe.1": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aucune menace connue. Reste quand même attentif."
+          }
+        }
+      }
+    },
+    "charle.safe.2": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rien de louche ici. Bien vu d'avoir vérifié !"
+          }
+        }
+      }
+    },
+    "charle.safe.3": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ce lien a l'air calme. Ça me rassure."
+          }
+        }
+      }
+    },
+    "charle.unknown.1": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Je ne connais pas ce lien. Reste prudent."
+          }
+        }
+      }
+    },
+    "charle.unknown.2": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lien inconnu. Ça ne veut pas dire sûr."
+          }
+        }
+      }
+    },
+    "charle.unknown.3": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pas dans ma liste, mais méfie-toi quand même."
+          }
+        }
+      }
+    },
+    "charle.suspicious.1": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ce lien est louche. Mieux vaut ne pas l'ouvrir."
+          }
+        }
+      }
+    },
+    "charle.suspicious.2": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Je me méfie de ce lien. N'y saisis rien."
+          }
+        }
+      }
+    },
+    "charle.suspicious.3": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prudence : ce lien est douteux."
+          }
+        }
+      }
+    },
+    "charle.blocked.1": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stop. Ce lien est dangereux. Ne l'ouvre pas."
+          }
+        }
+      }
+    },
+    "charle.blocked.2": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ce site est un piège. Reste à l'écart."
+          }
+        }
+      }
+    },
+    "charle.blocked.3": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Danger confirmé. Je te garde à l'abri."
+          }
+        }
+      }
+    },
+    "charle.updateDone.1": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mise à jour faite ! Je suis au top."
+          }
+        }
+      }
+    },
+    "charle.updateDone.2": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Liste à jour. Les arnaques n'ont qu'à bien se tenir !"
+          }
+        }
+      }
+    },
+    "charle.updateDone.3": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hop, c'est à jour !"
+          }
+        }
+      }
+    },
+    "charle.error.1": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aïe, ça n'a pas marché. Tu peux réessayer."
+          }
+        }
+      }
+    },
+    "charle.error.2": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un souci, mais rien n'est cassé."
+          }
+        }
+      }
+    },
+    "charle.error.3": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Oups. Réessaie dans un instant."
+          }
+        }
+      }
+    },
+    "charle.onboardingWhy.1": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Salut, moi c'est Charle ! Je veille sur tes liens."
+          }
+        }
+      }
+    },
+    "charle.onboardingWhy.2": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Je repère les faux sites avant toi."
+          }
+        }
+      }
+    },
+    "charle.onboardingWhy.3": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pas de panique, je t'explique en trois étapes."
+          }
+        }
+      }
+    },
+    "charle.onboardingActivate.1": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Active-moi dans les réglages de Safari."
+          }
+        }
+      }
+    },
+    "charle.onboardingActivate.2": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il faut juste m'autoriser dans Safari."
+          }
+        }
+      }
+    },
+    "charle.onboardingActivate.3": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Je t'attends ici, pas de stress."
+          }
+        }
+      }
+    },
+    "charle.onboardingReady.1": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Prêt ! Je m'occupe du reste."
+          }
+        }
+      }
+    },
+    "charle.onboardingReady.2": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "On est parés. Bonne navigation !"
+          }
+        }
+      }
+    },
+    "charle.onboardingReady.3": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "C'est tout bon. Je veille sur toi."
+          }
+        }
+      }
+    },
+    "charle.extensionEnabled.1": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yes, me voilà activé ! Merci !"
+          }
+        }
+      }
+    },
+    "charle.extensionEnabled.2": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ça y est, je peux te protéger !"
+          }
+        }
+      }
+    },
+    "charle.extensionEnabled.3": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bravo ! On forme une super équipe."
+          }
+        }
+      }
+    },
+    "charle.tap.1": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hé ! Ça chatouille."
+          }
+        }
+      }
+    },
+    "charle.tap.2": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Coucou toi !"
+          }
+        }
+      }
+    },
+    "charle.tap.3": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Je suis là, je suis là."
+          }
+        }
+      }
+    },
+    "charle.tap.4": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tu me cherchais ?"
+          }
+        }
+      }
+    },
+    "charle.shaken.1": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ouh, ça tourne !"
+          }
+        }
+      }
+    },
+    "charle.shaken.2": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Doucement, j'ai la tête qui valse."
+          }
+        }
+      }
+    },
+    "charle.shaken.3": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Je vois des étoiles… et des liens."
+          }
+        }
+      }
+    },
+    "Charle": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Charle"
+          }
+        }
+      }
+    },
+    "Charle discret": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Charle discret"
+          }
+        }
+      }
+    },
+    "Cacher Charle": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cacher Charle"
+          }
+        }
+      }
+    },
+    "Normal": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Normal"
+          }
+        }
+      }
+    },
+    "Discret : seulement les alertes importantes. Les verdicts restent toujours écrits.": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Discret : seulement les alertes importantes. Les verdicts restent toujours écrits."
+          }
+        }
+      }
     }
   },
   "version": "1.0"

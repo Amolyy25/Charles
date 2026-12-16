@@ -21,6 +21,7 @@ final class AppModel {
     let checker: LinkChecker
     let api: APIClient?
     let isUITesting: Bool
+    let charle = CharleCoach()
 
     private(set) var snapshotInfo: SnapshotInfo?
     private(set) var update: UpdateState = .idle
@@ -29,11 +30,14 @@ final class AppModel {
     /// nil = en cours de lecture (skeleton).
     private(set) var blocks: [BlockEvent]?
     private(set) var toast: Toast?
+    /// Vrai ~3,5 s après une mise à jour réussie : Charle fête ça (humeur seulement, le toast porte l'info).
+    private(set) var isCelebratingUpdate = false
     var onboardingDone: Bool { didSet { settings.onboardingDone = onboardingDone } }
     var autoUpdate: Bool { didSet { settings.autoUpdate = autoUpdate } }
     var reportsEnabled: Bool { didSet { UserDefaults.standard.set(reportsEnabled, forKey: "reportsEnabled") } }
 
     private var toastTask: Task<Void, Never>?
+    private var celebrateTask: Task<Void, Never>?
     private let bgTaskID: String
 
     init() {
@@ -98,10 +102,12 @@ final class AppModel {
             case .updated:
                 Haptics.success()
                 showToast(String(localized: "Protection mise à jour ✓"), kind: .success)
+                celebrateUpdate()
             case .alreadyUpToDate:
                 if userInitiated {
                     Haptics.success()
                     showToast(String(localized: "Votre protection est à jour ✓"), kind: .success)
+                    celebrateUpdate()
                 }
             }
         } catch is CancellationError {
@@ -112,9 +118,21 @@ final class AppModel {
             if userInitiated || !hadSnapshot {
                 Haptics.error()
                 showToast(error.humanMessage, kind: .error)
+                charle.say(error == .offline ? .offline : .error, in: .home)
             }
         } catch {
             update = .failed(.badResponse)
+        }
+    }
+
+    private func celebrateUpdate() {
+        isCelebratingUpdate = true
+        charle.say(.updateDone, in: .home)
+        celebrateTask?.cancel()
+        celebrateTask = Task { [weak self] in
+            try? await Task.sleep(for: .seconds(3.5))
+            guard !Task.isCancelled else { return }
+            self?.isCelebratingUpdate = false
         }
     }
 
@@ -150,14 +168,22 @@ final class AppModel {
         extensionState = .enabled
         Haptics.success()
         announce(String(localized: "Extension activée"))
+        charle.say(.extensionEnabled, in: .onboarding)
     }
 
     func openExtensionSettings() {
         if #available(iOS 26.2, *), !config.extensionBundleID.isEmpty {
-            Task { try? await SFSafariSettings.openExtensionsSettings(forIdentifiers: [config.extensionBundleID]) }
-        } else if let url = URL(string: UIApplication.openSettingsURLString) {
-            UIApplication.shared.open(url)
+            Task {
+                do { try await SFSafariSettings.openExtensionsSettings(forIdentifiers: [config.extensionBundleID]) }
+                catch { openAppSettings() }
+            }
+        } else {
+            openAppSettings()
         }
+    }
+
+    private func openAppSettings() {
+        if let url = URL(string: UIApplication.openSettingsURLString) { UIApplication.shared.open(url) }
     }
 
     // MARK: Signalement
