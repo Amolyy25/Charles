@@ -1,0 +1,3083 @@
+{
+  "sourceLanguage": "fr",
+  "strings": {
+    "%@ · %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ · %2$@"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "%1$@ · %2$@"
+          }
+        }
+      }
+    },
+    "%@ adresses connues": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ adresses connues"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "%@ adresses connues"
+          }
+        }
+      }
+    },
+    "À propos": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "À propos"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "À propos"
+          }
+        }
+      }
+    },
+    "Accueil": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Accueil"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Accueil"
+          }
+        }
+      }
+    },
+    "Activer la protection": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Activer la protection"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Activer la protection"
+          }
+        }
+      }
+    },
+    "Activez l'extension": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Activez l'extension"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Activez l'extension"
+          }
+        }
+      }
+    },
+    "Activez l'extension Charles dans les réglages de Safari pour être protégé.": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Activez l'extension Charles dans les réglages de Safari pour être protégé."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Activez l'extension Charles dans les réglages de Safari pour être protégé."
+          }
+        }
+      }
+    },
+    "Adresse du lien à vérifier": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Adresse du lien à vérifier"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Adresse du lien à vérifier"
+          }
+        }
+      }
+    },
+    "Adresses connues": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Adresses connues"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Adresses connues"
+          }
+        }
+      }
+    },
+    "Annuler": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Annuler"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Annuler"
+          }
+        }
+      }
+    },
+    "Arnaques, faux sites de banque, hameçonnage : Charles vous prévient avant que vous ouvriez une page dangereuse dans Safari.": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Arnaques, faux sites de banque, hameçonnage : Charles vous prévient avant que vous ouvriez une page dangereuse dans Safari."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Arnaques, faux sites de banque, hameçonnage : Charles vous prévient avant que vous ouvriez une page dangereuse dans Safari."
+          }
+        }
+      }
+    },
+    "Aucun blocage": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aucun blocage"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Aucun blocage"
+          }
+        }
+      }
+    },
+    "Aucun historique de navigation envoyé": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aucun historique de navigation envoyé"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Aucun historique de navigation envoyé"
+          }
+        }
+      }
+    },
+    "Aucun lien dangereux n'a été rencontré. Charles veille.": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aucun lien dangereux n'a été rencontré. Charles veille."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Aucun lien dangereux n'a été rencontré. Charles veille."
+          }
+        }
+      }
+    },
+    "Aucun lien dangereux rencontré pour l'instant.": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aucun lien dangereux rencontré pour l'instant."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Aucun lien dangereux rencontré pour l'instant."
+          }
+        }
+      }
+    },
+    "Aucune": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aucune"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Aucune"
+          }
+        }
+      }
+    },
+    "Aucune base installée pour l'instant.": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aucune base installée pour l'instant."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Aucune base installée pour l'instant."
+          }
+        }
+      }
+    },
+    "Aucune base n'est installée. Mettez à jour d'abord.": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aucune base n'est installée. Mettez à jour d'abord."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Aucune base n'est installée. Mettez à jour d'abord."
+          }
+        }
+      }
+    },
+    "Aucune liste installée.": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aucune liste installée."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Aucune liste installée."
+          }
+        }
+      }
+    },
+    "Aucune menace connue": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aucune menace connue"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Aucune menace connue"
+          }
+        }
+      }
+    },
+    "Aucune menace connue à ce jour. Restez tout de même prudent.": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aucune menace connue à ce jour. Restez tout de même prudent."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Aucune menace connue à ce jour. Restez tout de même prudent."
+          }
+        }
+      }
+    },
+    "Autoriser sur tous les sites": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Autoriser sur tous les sites"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Autoriser sur tous les sites"
+          }
+        }
+      }
+    },
+    "Base": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Base"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Base"
+          }
+        }
+      }
+    },
+    "Base de protection": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Base de protection"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Base de protection"
+          }
+        }
+      }
+    },
+    "Base de protection installée ✓": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Base de protection installée ✓"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Base de protection installée ✓"
+          }
+        }
+      }
+    },
+    "Base mise à jour ✓": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Base mise à jour ✓"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Base mise à jour ✓"
+          }
+        }
+      }
+    },
+    "C'est activé !": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "C'est activé !"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "C'est activé !"
+          }
+        }
+      }
+    },
+    "C'est prêt !": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "C'est prêt !"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "C'est prêt !"
+          }
+        }
+      }
+    },
+    "C'est vous qui décidez, toujours": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "C'est vous qui décidez, toujours"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "C'est vous qui décidez, toujours"
+          }
+        }
+      }
+    },
+    "Ce lien est connu pour être dangereux. Ne l'ouvrez pas.": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ce lien est connu pour être dangereux. Ne l'ouvrez pas."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ce lien est connu pour être dangereux. Ne l'ouvrez pas."
+          }
+        }
+      }
+    },
+    "Ce lien est connu pour être une arnaque ou un piège. Ne l'ouvrez pas.": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ce lien est connu pour être une arnaque ou un piège. Ne l'ouvrez pas."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ce lien est connu pour être une arnaque ou un piège. Ne l'ouvrez pas."
+          }
+        }
+      }
+    },
+    "Ce lien est douteux. Mieux vaut ne pas l'ouvrir ni saisir d'informations.": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ce lien est douteux. Mieux vaut ne pas l'ouvrir ni saisir d'informations."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ce lien est douteux. Mieux vaut ne pas l'ouvrir ni saisir d'informations."
+          }
+        }
+      }
+    },
+    "Ce lien est douteux. Mieux vaut ne pas l'ouvrir, ni y saisir vos informations.": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ce lien est douteux. Mieux vaut ne pas l'ouvrir, ni y saisir vos informations."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ce lien est douteux. Mieux vaut ne pas l'ouvrir, ni y saisir vos informations."
+          }
+        }
+      }
+    },
+    "Ce lien n'est pas dans notre base. Cela ne prouve pas qu'il est sûr.": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ce lien n'est pas dans notre base. Cela ne prouve pas qu'il est sûr."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ce lien n'est pas dans notre base. Cela ne prouve pas qu'il est sûr."
+          }
+        }
+      }
+    },
+    "Ce lien n'est pas valide. Vérifiez l'adresse.": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ce lien n'est pas valide. Vérifiez l'adresse."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ce lien n'est pas valide. Vérifiez l'adresse."
+          }
+        }
+      }
+    },
+    "Ce lien n'est signalé nulle part. Restez tout de même prudent.": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ce lien n'est signalé nulle part. Restez tout de même prudent."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ce lien n'est signalé nulle part. Restez tout de même prudent."
+          }
+        }
+      }
+    },
+    "Ce qu'on fait de vos données": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ce qu'on fait de vos données"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ce qu'on fait de vos données"
+          }
+        }
+      }
+    },
+    "Cette action est définitive.": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cette action est définitive."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Cette action est définitive."
+          }
+        }
+      }
+    },
+    "Chargement en cours": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chargement en cours"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Chargement en cours"
+          }
+        }
+      }
+    },
+    "Charles": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Charles"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Charles"
+          }
+        }
+      }
+    },
+    "Charles a bloqué %@ liens dangereux.": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Charles a bloqué %@ liens dangereux."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Charles a bloqué %@ liens dangereux."
+          }
+        }
+      }
+    },
+    "Charles a bloqué 1 lien dangereux.": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Charles a bloqué 1 lien dangereux."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Charles a bloqué 1 lien dangereux."
+          }
+        }
+      }
+    },
+    "Charles met à jour sa base en arrière-plan et à l'ouverture. Sans cela, utilisez le bouton de l'accueil.": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Charles met à jour sa base en arrière-plan et à l'ouverture. Sans cela, utilisez le bouton de l'accueil."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Charles met à jour sa base en arrière-plan et à l'ouverture. Sans cela, utilisez le bouton de l'accueil."
+          }
+        }
+      }
+    },
+    "Charles n'a pas encore sa liste de protection. Faites une mise à jour d'abord.": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Charles n'a pas encore sa liste de protection. Faites une mise à jour d'abord."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Charles n'a pas encore sa liste de protection. Faites une mise à jour d'abord."
+          }
+        }
+      }
+    },
+    "Charles ne connaît pas ce lien. Cela ne veut pas dire qu'il est sans danger.": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Charles ne connaît pas ce lien. Cela ne veut pas dire qu'il est sans danger."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Charles ne connaît pas ce lien. Cela ne veut pas dire qu'il est sans danger."
+          }
+        }
+      }
+    },
+    "Charles ne crée aucun profil, n'utilise aucun traceur et ne vend aucune donnée.": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Charles ne crée aucun profil, n'utilise aucun traceur et ne vend aucune donnée."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Charles ne crée aucun profil, n'utilise aucun traceur et ne vend aucune donnée."
+          }
+        }
+      }
+    },
+    "Charles se met à jour tout seul pour reconnaître les nouvelles arnaques. Sans cela, utilisez le bouton de l'accueil.": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Charles se met à jour tout seul pour reconnaître les nouvelles arnaques. Sans cela, utilisez le bouton de l'accueil."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Charles se met à jour tout seul pour reconnaître les nouvelles arnaques. Sans cela, utilisez le bouton de l'accueil."
+          }
+        }
+      }
+    },
+    "Charles surveille les liens que vous ouvrez dans Safari.": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Charles surveille les liens que vous ouvrez dans Safari."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Charles surveille les liens que vous ouvrez dans Safari."
+          }
+        }
+      }
+    },
+    "Charles veille sur vos liens dans Safari.": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Charles veille sur vos liens dans Safari."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Charles veille sur vos liens dans Safari."
+          }
+        }
+      }
+    },
+    "Charles vérifie vos liens dans Safari.": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Charles vérifie vos liens dans Safari."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Charles vérifie vos liens dans Safari."
+          }
+        }
+      }
+    },
+    "Charles vous protège des liens dangereux": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Charles vous protège des liens dangereux"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Charles vous protège des liens dangereux"
+          }
+        }
+      }
+    },
+    "Choisissez « Autoriser » pour que Charles vérifie tous vos liens.": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Choisissez « Autoriser » pour que Charles vérifie tous vos liens."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Choisissez « Autoriser » pour que Charles vérifie tous vos liens."
+          }
+        }
+      }
+    },
+    "Colle le lien copié et lance la vérification": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Colle le lien copié et lance la vérification"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Colle le lien copié et lance la vérification"
+          }
+        }
+      }
+    },
+    "Coller": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Coller"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Coller"
+          }
+        }
+      }
+    },
+    "Collez ou tapez une adresse": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Collez ou tapez une adresse"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Collez ou tapez une adresse"
+          }
+        }
+      }
+    },
+    "Collez-le ici. La vérification se fait sur votre iPhone, instantanément, sans rien envoyer.": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Collez-le ici. La vérification se fait sur votre iPhone, instantanément, sans rien envoyer."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Collez-le ici. La vérification se fait sur votre iPhone, instantanément, sans rien envoyer."
+          }
+        }
+      }
+    },
+    "Collez-le ici. La vérification se fait sur votre iPhone, tout de suite, sans rien envoyer.": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Collez-le ici. La vérification se fait sur votre iPhone, tout de suite, sans rien envoyer."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Collez-le ici. La vérification se fait sur votre iPhone, tout de suite, sans rien envoyer."
+          }
+        }
+      }
+    },
+    "Commencer": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Commencer"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Commencer"
+          }
+        }
+      }
+    },
+    "Configuré": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Configuré"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Configuré"
+          }
+        }
+      }
+    },
+    "Dangereux": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dangereux"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Dangereux"
+          }
+        }
+      }
+    },
+    "Déjà à jour ✓": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Déjà à jour ✓"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Déjà à jour ✓"
+          }
+        }
+      }
+    },
+    "Demander au serveur": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Demander au serveur"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Demander au serveur"
+          }
+        }
+      }
+    },
+    "Dernière vérification": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dernière vérification"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Dernière vérification"
+          }
+        }
+      }
+    },
+    "Derniers blocages": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Derniers blocages"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Derniers blocages"
+          }
+        }
+      }
+    },
+    "Derniers liens bloqués": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Derniers liens bloqués"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Derniers liens bloqués"
+          }
+        }
+      }
+    },
+    "Effacer tout l'historique ?": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Effacer tout l'historique ?"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Effacer tout l'historique ?"
+          }
+        }
+      }
+    },
+    "Envoie un code anonyme du lien, jamais l'adresse elle-même": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Envoie un code anonyme du lien, jamais l'adresse elle-même"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Envoie un code anonyme du lien, jamais l'adresse elle-même"
+          }
+        }
+      }
+    },
+    "Envoie uniquement l'empreinte du lien, jamais l'adresse elle-même": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Envoie uniquement l'empreinte du lien, jamais l'adresse elle-même"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Envoie uniquement l'empreinte du lien, jamais l'adresse elle-même"
+          }
+        }
+      }
+    },
+    "Envoyer le signalement": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Envoyer le signalement"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Envoyer le signalement"
+          }
+        }
+      }
+    },
+    "Étape %lld": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Étape %lld"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Étape %lld"
+          }
+        }
+      }
+    },
+    "Étape %lld sur %lld": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Étape %1$lld sur %2$lld"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Étape %1$lld sur %2$lld"
+          }
+        }
+      }
+    },
+    "Extension activée": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Extension activée"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Extension activée"
+          }
+        }
+      }
+    },
+    "Faux site de banque, colis frauduleux, arnaque au faux conseiller… Charles vous prévient avant que vous ouvriez une page dangereuse dans Safari.": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Faux site de banque, colis frauduleux, arnaque au faux conseiller… Charles vous prévient avant que vous ouvriez une page dangereuse dans Safari."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Faux site de banque, colis frauduleux, arnaque au faux conseiller… Charles vous prévient avant que vous ouvriez une page dangereuse dans Safari."
+          }
+        }
+      }
+    },
+    "Historique": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Historique"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Historique"
+          }
+        }
+      }
+    },
+    "Historique effacé ✓": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Historique effacé ✓"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Historique effacé ✓"
+          }
+        }
+      }
+    },
+    "Historique local": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Historique local"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Historique local"
+          }
+        }
+      }
+    },
+    "https://…": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "https://…"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "https://…"
+          }
+        }
+      }
+    },
+    "Inconnu": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inconnu"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Inconnu"
+          }
+        }
+      }
+    },
+    "Informations techniques": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Informations techniques"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Informations techniques"
+          }
+        }
+      }
+    },
+    "Je le ferai plus tard": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Je le ferai plus tard"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Je le ferai plus tard"
+          }
+        }
+      }
+    },
+    "L'adresse du serveur n'est pas configurée dans cette version.": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "L'adresse du serveur n'est pas configurée dans cette version."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "L'adresse du serveur n'est pas configurée dans cette version."
+          }
+        }
+      }
+    },
+    "La base sera téléchargée au premier lancement.": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La base sera téléchargée au premier lancement."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "La base sera téléchargée au premier lancement."
+          }
+        }
+      }
+    },
+    "La liste des liens bloqués est enregistrée uniquement sur votre iPhone. Vous pouvez l'effacer à tout moment.": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La liste des liens bloqués est enregistrée uniquement sur votre iPhone. Vous pouvez l'effacer à tout moment."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "La liste des liens bloqués est enregistrée uniquement sur votre iPhone. Vous pouvez l'effacer à tout moment."
+          }
+        }
+      }
+    },
+    "La mise à jour a échoué. Rien n'a été modifié, vous restez protégé.": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La mise à jour a échoué. Rien n'a été modifié, vous restez protégé."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "La mise à jour a échoué. Rien n'a été modifié, vous restez protégé."
+          }
+        }
+      }
+    },
+    "La mise à jour n'est pas disponible dans cette version.": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La mise à jour n'est pas disponible dans cette version."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "La mise à jour n'est pas disponible dans cette version."
+          }
+        }
+      }
+    },
+    "La mise à jour ne fonctionne pas pour le moment. Réessayez plus tard.": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La mise à jour ne fonctionne pas pour le moment. Réessayez plus tard."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "La mise à jour ne fonctionne pas pour le moment. Réessayez plus tard."
+          }
+        }
+      }
+    },
+    "La protection n'a pas encore été mise à jour.": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La protection n'a pas encore été mise à jour."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "La protection n'a pas encore été mise à jour."
+          }
+        }
+      }
+    },
+    "La protection se téléchargera à l'ouverture.": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La protection se téléchargera à l'ouverture."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "La protection se téléchargera à l'ouverture."
+          }
+        }
+      }
+    },
+    "La vérification se fait sur votre iPhone": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La vérification se fait sur votre iPhone"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "La vérification se fait sur votre iPhone"
+          }
+        }
+      }
+    },
+    "Le serveur ne répond pas correctement. Réessayez plus tard.": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le serveur ne répond pas correctement. Réessayez plus tard."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Le serveur ne répond pas correctement. Réessayez plus tard."
+          }
+        }
+      }
+    },
+    "Les liens dangereux que Charles bloque apparaîtront ici, uniquement sur votre iPhone.": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les liens dangereux que Charles bloque apparaîtront ici, uniquement sur votre iPhone."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Les liens dangereux que Charles bloque apparaîtront ici, uniquement sur votre iPhone."
+          }
+        }
+      }
+    },
+    "Les signalements sont votre choix": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les signalements sont votre choix"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Les signalements sont votre choix"
+          }
+        }
+      }
+    },
+    "lien bloqué": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "lien bloqué"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "lien bloqué"
+          }
+        }
+      }
+    },
+    "liens bloqués": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "liens bloqués"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "liens bloqués"
+          }
+        }
+      }
+    },
+    "Liste de protection installée ✓": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Liste de protection installée ✓"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Liste de protection installée ✓"
+          }
+        }
+      }
+    },
+    "Liste du": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Liste du"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Liste du"
+          }
+        }
+      }
+    },
+    "Merci, signalement envoyé ✓": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Merci, signalement envoyé ✓"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Merci, signalement envoyé ✓"
+          }
+        }
+      }
+    },
+    "Mettez l'interrupteur sur activé.": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mettez l'interrupteur sur activé."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Mettez l'interrupteur sur activé."
+          }
+        }
+      }
+    },
+    "Mettre à jour": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mettre à jour"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Mettre à jour"
+          }
+        }
+      }
+    },
+    "Mettre à jour automatiquement": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mettre à jour automatiquement"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Mettre à jour automatiquement"
+          }
+        }
+      }
+    },
+    "Mettre à jour maintenant": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mettre à jour maintenant"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Mettre à jour maintenant"
+          }
+        }
+      }
+    },
+    "Mise à jour automatique": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mise à jour automatique"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Mise à jour automatique"
+          }
+        }
+      }
+    },
+    "Mise à jour en cours": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mise à jour en cours"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Mise à jour en cours"
+          }
+        }
+      }
+    },
+    "Mode hors-ligne : Charles utilise la dernière base téléchargée.": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mode hors-ligne : Charles utilise la dernière base téléchargée."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Mode hors-ligne : Charles utilise la dernière base téléchargée."
+          }
+        }
+      }
+    },
+    "Non configuré": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Non configuré"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Non configuré"
+          }
+        }
+      }
+    },
+    "Ouvre les réglages de Safari": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ouvre les réglages de Safari"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ouvre les réglages de Safari"
+          }
+        }
+      }
+    },
+    "Ouvrez les Réglages": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ouvrez les Réglages"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ouvrez les Réglages"
+          }
+        }
+      }
+    },
+    "Ouvrir les Réglages": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ouvrir les Réglages"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Ouvrir les Réglages"
+          }
+        }
+      }
+    },
+    "Pas de compte, pas de publicité": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pas de compte, pas de publicité"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Pas de compte, pas de publicité"
+          }
+        }
+      }
+    },
+    "Pas de connexion. Charles continue de vous protéger avec la dernière base.": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pas de connexion. Charles continue de vous protéger avec la dernière base."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Pas de connexion. Charles continue de vous protéger avec la dernière base."
+          }
+        }
+      }
+    },
+    "Pas de connexion. Charles continue de vous protéger avec la dernière liste.": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pas de connexion. Charles continue de vous protéger avec la dernière liste."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Pas de connexion. Charles continue de vous protéger avec la dernière liste."
+          }
+        }
+      }
+    },
+    "Pas de connexion. Vous restez protégé avec la dernière liste.": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pas de connexion. Vous restez protégé avec la dernière liste."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Pas de connexion. Vous restez protégé avec la dernière liste."
+          }
+        }
+      }
+    },
+    "Passer l'introduction": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Passer l'introduction"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Passer l'introduction"
+          }
+        }
+      }
+    },
+    "Pour confirmer le danger, Charles peut interroger notre serveur avec un code anonyme du lien, jamais l'adresse elle-même, et sans vous identifier.": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pour confirmer le danger, Charles peut interroger notre serveur avec un code anonyme du lien, jamais l'adresse elle-même, et sans vous identifier."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Pour confirmer le danger, Charles peut interroger notre serveur avec un code anonyme du lien, jamais l'adresse elle-même, et sans vous identifier."
+          }
+        }
+      }
+    },
+    "Pour confirmer le danger, Charles peut interroger notre serveur avec une empreinte chiffrée du lien, jamais l'adresse elle-même, et sans vous identifier.": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pour confirmer le danger, Charles peut interroger notre serveur avec une empreinte chiffrée du lien, jamais l'adresse elle-même, et sans vous identifier."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Pour confirmer le danger, Charles peut interroger notre serveur avec une empreinte chiffrée du lien, jamais l'adresse elle-même, et sans vous identifier."
+          }
+        }
+      }
+    },
+    "Proposer de signaler un site": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Proposer de signaler un site"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Proposer de signaler un site"
+          }
+        }
+      }
+    },
+    "Protection": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Protection"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Protection"
+          }
+        }
+      }
+    },
+    "Protection à activer": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Protection à activer"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Protection à activer"
+          }
+        }
+      }
+    },
+    "Protection active": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Protection active"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Protection active"
+          }
+        }
+      }
+    },
+    "Protection mise à jour %@.": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Protection mise à jour %@."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Protection mise à jour %@."
+          }
+        }
+      }
+    },
+    "Protection mise à jour ✓": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Protection mise à jour ✓"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Protection mise à jour ✓"
+          }
+        }
+      }
+    },
+    "Quand vous ouvrez un lien, Charles le compare à une liste enregistrée sur votre iPhone. L'adresse ne quitte pas votre téléphone.": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quand vous ouvrez un lien, Charles le compare à une liste enregistrée sur votre iPhone. L'adresse ne quitte pas votre téléphone."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Quand vous ouvrez un lien, Charles le compare à une liste enregistrée sur votre iPhone. L'adresse ne quitte pas votre téléphone."
+          }
+        }
+      }
+    },
+    "Quand vous ouvrez un lien, Charles le compare à une liste stockée sur votre iPhone. L'adresse ne quitte pas votre téléphone.": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quand vous ouvrez un lien, Charles le compare à une liste stockée sur votre iPhone. L'adresse ne quitte pas votre téléphone."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Quand vous ouvrez un lien, Charles le compare à une liste stockée sur votre iPhone. L'adresse ne quitte pas votre téléphone."
+          }
+        }
+      }
+    },
+    "Quel lien voulez-vous vérifier ?": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quel lien voulez-vous vérifier ?"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Quel lien voulez-vous vérifier ?"
+          }
+        }
+      }
+    },
+    "Réessayer": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Réessayer"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Réessayer"
+          }
+        }
+      }
+    },
+    "Réglages": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Réglages"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Réglages"
+          }
+        }
+      }
+    },
+    "Réglages › Safari › Extensions": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Réglages › Safari › Extensions"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Réglages › Safari › Extensions"
+          }
+        }
+      }
+    },
+    "Réponse du serveur : %@.": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Réponse du serveur : %@."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Réponse du serveur : %@."
+          }
+        }
+      }
+    },
+    "Réponse inattendue du serveur. Rien n'a été modifié.": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Réponse inattendue du serveur. Rien n'a été modifié."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Réponse inattendue du serveur. Rien n'a été modifié."
+          }
+        }
+      }
+    },
+    "Revoir l'introduction": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Revoir l'introduction"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Revoir l'introduction"
+          }
+        }
+      }
+    },
+    "Rien à coller : copiez d'abord un lien.": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rien à coller : copiez d'abord un lien."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Rien à coller : copiez d'abord un lien."
+          }
+        }
+      }
+    },
+    "Rien à signaler": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rien à signaler"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Rien à signaler"
+          }
+        }
+      }
+    },
+    "Rien n'est envoyé sans que vous appuyiez sur « Signaler ». Seul un code anonyme du lien est transmis.": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rien n'est envoyé sans que vous appuyiez sur « Signaler ». Seul un code anonyme du lien est transmis."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Rien n'est envoyé sans que vous appuyiez sur « Signaler ». Seul un code anonyme du lien est transmis."
+          }
+        }
+      }
+    },
+    "Rien n'est envoyé sans que vous appuyiez sur « Signaler ». Seule l'empreinte du lien est transmise.": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rien n'est envoyé sans que vous appuyiez sur « Signaler ». Seule l'empreinte du lien est transmise."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Rien n'est envoyé sans que vous appuyiez sur « Signaler ». Seule l'empreinte du lien est transmise."
+          }
+        }
+      }
+    },
+    "Selon votre version d'iOS : Réglages › Apps › Safari › Extensions.": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Selon votre version d'iOS : Réglages › Apps › Safari › Extensions."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Selon votre version d'iOS : Réglages › Apps › Safari › Extensions."
+          }
+        }
+      }
+    },
+    "Serveur": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Serveur"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Serveur"
+          }
+        }
+      }
+    },
+    "Serveur non configuré (voir README).": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Serveur non configuré (voir README)."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Serveur non configuré (voir README)."
+          }
+        }
+      }
+    },
+    "Seul un code anonyme du lien est envoyé, jamais l'adresse.": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Seul un code anonyme du lien est envoyé, jamais l'adresse."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Seul un code anonyme du lien est envoyé, jamais l'adresse."
+          }
+        }
+      }
+    },
+    "Seul un code anonyme du lien est transmis, pour aider à protéger d'autres personnes.": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Seul un code anonyme du lien est transmis, pour aider à protéger d'autres personnes."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Seul un code anonyme du lien est transmis, pour aider à protéger d'autres personnes."
+          }
+        }
+      }
+    },
+    "Seule l'empreinte du lien est transmise, pour aider à protéger d'autres personnes.": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Seule l'empreinte du lien est transmise, pour aider à protéger d'autres personnes."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Seule l'empreinte du lien est transmise, pour aider à protéger d'autres personnes."
+          }
+        }
+      }
+    },
+    "Seule une empreinte chiffrée du lien est envoyée, jamais l'adresse.": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Seule une empreinte chiffrée du lien est envoyée, jamais l'adresse."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Seule une empreinte chiffrée du lien est envoyée, jamais l'adresse."
+          }
+        }
+      }
+    },
+    "Si un lien est dans la liste": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Si un lien est dans la liste"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Si un lien est dans la liste"
+          }
+        }
+      }
+    },
+    "Signalé, merci": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Signalé, merci"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Signalé, merci"
+          }
+        }
+      }
+    },
+    "Signalements": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Signalements"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Signalements"
+          }
+        }
+      }
+    },
+    "Signaler ce site": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Signaler ce site"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Signaler ce site"
+          }
+        }
+      }
+    },
+    "Signaler ce site ?": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Signaler ce site ?"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Signaler ce site ?"
+          }
+        }
+      }
+    },
+    "Stocké uniquement sur cet iPhone. Jamais envoyé.": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stocké uniquement sur cet iPhone. Jamais envoyé."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Stocké uniquement sur cet iPhone. Jamais envoyé."
+          }
+        }
+      }
+    },
+    "Suivant": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Suivant"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Suivant"
+          }
+        }
+      }
+    },
+    "Sûr": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sûr"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Sûr"
+          }
+        }
+      }
+    },
+    "Suspect": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Suspect"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Suspect"
+          }
+        }
+      }
+    },
+    "Téléchargement de la base…": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Téléchargement de la base…"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Téléchargement de la base…"
+          }
+        }
+      }
+    },
+    "Téléchargement de la protection…": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Téléchargement de la protection…"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Téléchargement de la protection…"
+          }
+        }
+      }
+    },
+    "Touchez « Charles » et activez-la": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Touchez « Charles » et activez-la"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Touchez « Charles » et activez-la"
+          }
+        }
+      }
+    },
+    "Touchez le bouton « Ouvrir les Réglages » ci-dessous.": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Touchez le bouton « Ouvrir les Réglages » ci-dessous."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Touchez le bouton « Ouvrir les Réglages » ci-dessous."
+          }
+        }
+      }
+    },
+    "Touchez le bouton ci-dessous.": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Touchez le bouton ci-dessous."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Touchez le bouton ci-dessous."
+          }
+        }
+      }
+    },
+    "Tout effacer": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tout effacer"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Tout effacer"
+          }
+        }
+      }
+    },
+    "Tout se passe sur votre iPhone": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tout se passe sur votre iPhone"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Tout se passe sur votre iPhone"
+          }
+        }
+      }
+    },
+    "Trop de demandes. Réessayez dans quelques minutes.": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trop de demandes. Réessayez dans quelques minutes."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Trop de demandes. Réessayez dans quelques minutes."
+          }
+        }
+      }
+    },
+    "Un doute sur un lien ?": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un doute sur un lien ?"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Un doute sur un lien ?"
+          }
+        }
+      }
+    },
+    "Un signalement n'est jamais envoyé automatiquement : vous confirmez à chaque fois.": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un signalement n'est jamais envoyé automatiquement : vous confirmez à chaque fois."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Un signalement n'est jamais envoyé automatiquement : vous confirmez à chaque fois."
+          }
+        }
+      }
+    },
+    "Une dernière étape : activez Charles dans les réglages de Safari.": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Une dernière étape : activez Charles dans les réglages de Safari."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Une dernière étape : activez Charles dans les réglages de Safari."
+          }
+        }
+      }
+    },
+    "Vérification terminée : %@. %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vérification terminée : %1$@. %2$@"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Vérification terminée : %1$@. %2$@"
+          }
+        }
+      }
+    },
+    "Vérifié avec le serveur (empreintes uniquement).": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vérifié avec le serveur (empreintes uniquement)."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Vérifié avec le serveur (empreintes uniquement)."
+          }
+        }
+      }
+    },
+    "Vérifié en ligne (code anonyme uniquement).": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vérifié en ligne (code anonyme uniquement)."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Vérifié en ligne (code anonyme uniquement)."
+          }
+        }
+      }
+    },
+    "Vérifié sur votre iPhone, rien n'a été envoyé.": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vérifié sur votre iPhone, rien n'a été envoyé."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Vérifié sur votre iPhone, rien n'a été envoyé."
+          }
+        }
+      }
+    },
+    "Vérifié sur votre iPhone. Rien n'a été envoyé.": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vérifié sur votre iPhone. Rien n'a été envoyé."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Vérifié sur votre iPhone. Rien n'a été envoyé."
+          }
+        }
+      }
+    },
+    "Vérifiée le %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vérifiée le %@"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Vérifiée le %@"
+          }
+        }
+      }
+    },
+    "Vérifier": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vérifier"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Vérifier"
+          }
+        }
+      }
+    },
+    "Vérifier en ligne": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vérifier en ligne"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Vérifier en ligne"
+          }
+        }
+      }
+    },
+    "Vérifier les mises à jour": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vérifier les mises à jour"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Vérifier les mises à jour"
+          }
+        }
+      }
+    },
+    "Vérifier un lien": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vérifier un lien"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Vérifier un lien"
+          }
+        }
+      }
+    },
+    "Version": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Version"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Version"
+          }
+        }
+      }
+    },
+    "Version du %@": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Version du %@"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Version du %@"
+          }
+        }
+      }
+    },
+    "Vie privée": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vie privée"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Vie privée"
+          }
+        }
+      }
+    },
+    "Vos données": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vos données"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Vos données"
+          }
+        }
+      }
+    },
+    "Vos recherches ne sont jamais envoyées": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vos recherches ne sont jamais envoyées"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Vos recherches ne sont jamais envoyées"
+          }
+        }
+      }
+    },
+    "Votre navigation reste chez vous": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Votre navigation reste chez vous"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Votre navigation reste chez vous"
+          }
+        }
+      }
+    },
+    "Votre protection est à jour ✓": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Votre protection est à jour ✓"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Votre protection est à jour ✓"
+          }
+        }
+      }
+    },
+    "Vous êtes protégé": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vous êtes protégé"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Vous êtes protégé"
+          }
+        }
+      }
+    },
+    "Vous gardez toujours le dernier mot": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vous gardez toujours le dernier mot"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Vous gardez toujours le dernier mot"
+          }
+        }
+      }
+    },
+    "Vous pourrez activer l'extension plus tard depuis l'écran d'accueil.": {
+      "extractionState": "manual",
+      "localizations": {
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vous pourrez activer l'extension plus tard depuis l'écran d'accueil."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "needs_review",
+            "value": "Vous pourrez activer l'extension plus tard depuis l'écran d'accueil."
+          }
+        }
+      }
+    }
+  },
+  "version": "1.0"
+}

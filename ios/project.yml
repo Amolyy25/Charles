@@ -1,0 +1,72 @@
+name: Charles
+options:
+  bundleIdPrefix: com.example.charles
+  deploymentTarget:
+    iOS: "17.0"
+  createIntermediateGroups: true
+  developmentLanguage: fr
+configFiles:
+  Debug: Config.xcconfig
+  Release: Config.xcconfig
+settings:
+  base:
+    SWIFT_VERSION: "5.9"
+    TARGETED_DEVICE_FAMILY: "1"
+    ENABLE_USER_SCRIPT_SANDBOXING: YES
+    DEVELOPMENT_TEAM: $(DEVELOPMENT_TEAM)
+    CODE_SIGN_STYLE: Automatic
+    SWIFT_EMIT_LOC_STRINGS: YES
+packages:
+  CharlesCore:
+    path: CharlesCore
+targets:
+  Charles:
+    type: application
+    platform: iOS
+    sources:
+      - Charles
+    dependencies:
+      - package: CharlesCore
+      - target: CharlesSafariExtension
+        embed: true
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: $(BUNDLE_ID_PREFIX)
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        CODE_SIGN_ENTITLEMENTS: Charles/Charles.entitlements
+        GENERATE_INFOPLIST_FILE: NO
+        INFOPLIST_FILE: Charles/Info.plist
+        STRING_CATALOG_GENERATE_SYMBOLS: NO
+  CharlesSafariExtension:
+    type: app-extension
+    platform: iOS
+    sources:
+      - CharlesSafariExtension
+    dependencies:
+      - package: CharlesCore
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: $(BUNDLE_ID_PREFIX).SafariExtension
+        CODE_SIGN_ENTITLEMENTS: CharlesSafariExtension/CharlesSafariExtension.entitlements
+        GENERATE_INFOPLIST_FILE: NO
+        INFOPLIST_FILE: CharlesSafariExtension/Info.plist
+        SKIP_INSTALL: YES
+  CharlesUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources:
+      - CharlesUITests
+    dependencies:
+      - target: Charles
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: $(BUNDLE_ID_PREFIX).UITests
+        GENERATE_INFOPLIST_FILE: YES
+schemes:
+  Charles:
+    build:
+      targets:
+        Charles: all
+    test:
+      targets:
+        - CharlesUITests
