@@ -86,15 +86,62 @@
   }
   const normHost = (host) => host.toLowerCase().replace(/\.$/, "").replace(/^www\./, "");
   const isIP = (host) => /^\d{1,3}(\.\d{1,3}){3}$/.test(host) || host.startsWith("[");
+  // Box, routeur, NAS, imprimante, serveur de dev : jamais jugés (et jamais envoyés au serveur).
+  function isPrivate(host) {
+    host = normHost(host);
+    if (host === "localhost" || host.endsWith(".localhost") || host.endsWith(".local") || host === "[::1]") return true;
+    if (/^\[(fc|fd|fe80)/.test(host)) return true;
+    const m = host.match(/^(\d+)\.(\d+)\.\d+\.\d+$/);
+    if (!m) return false;
+    const a = +m[1], b = +m[2];
+    return a === 10 || a === 127 || (a === 172 && b >= 16 && b <= 31) || (a === 192 && b === 168) || (a === 169 && b === 254);
+  }
+  // Espaces de stockage en ligne servis par chemin (storage.googleapis.com/<seau>/page.html) : la page est
+  // déposée par n'importe qui, même si l'adresse est celle de Google ou d'Amazon.
+  const BUCKET = /^(s3([.-][a-z0-9-]+)?\.amazonaws\.com|storage\.googleapis\.com|firebasestorage\.googleapis\.com)$/;
+
+  // Punycode (RFC 3492) → Unicode, pour voir les lettres déguisées : « xn--pypal-4ve » est « pаypal » (а cyrillique).
+  function punyDecode(input) {
+    const base = 36, tMin = 1, tMax = 26;
+    let n = 128, i = 0, bias = 72;
+    const b = input.lastIndexOf("-");
+    const out = b > 0 ? [...input.slice(0, b)].map((c) => c.codePointAt(0)) : [];
+    for (let idx = b > 0 ? b + 1 : 0; idx < input.length;) {
+      const oldi = i;
+      for (let w = 1, k = base; ; k += base) {
+        if (idx >= input.length) return null;
+        const c = input.charCodeAt(idx++);
+        const digit = c >= 48 && c <= 57 ? c - 22 : c >= 97 && c <= 122 ? c - 97 : c >= 65 && c <= 90 ? c - 65 : base;
+        if (digit >= base) return null;
+        i += digit * w;
+        const t = k <= bias ? tMin : k >= bias + tMax ? tMax : k - bias;
+        if (digit < t) break;
+        w *= base - t;
+      }
+      const len = out.length + 1;
+      let delta = oldi === 0 ? Math.floor((i - oldi) / 700) : Math.floor((i - oldi) / 2);
+      delta += Math.floor(delta / len);
+      let k = 0;
+      for (; delta > ((base - tMin) * tMax) >> 1; k += base) delta = Math.floor(delta / (base - tMin));
+      bias = k + Math.floor(((base - tMin + 1) * delta) / (delta + 38));
+      n += Math.floor(i / len);
+      i %= len;
+      out.splice(i++, 0, n);
+    }
+    try { return String.fromCodePoint(...out); } catch (e) { return null; }
+  }
+  const unicodeLabel = (label) => (label.startsWith("xn--") && punyDecode(label.slice(4))) || label;
+  const unicodeName = (name) => name.split(".").map(unicodeLabel).join(".");
 
   // Domaine « propriétaire » de l'adresse. Sur un hébergeur partagé, c'est le sous-domaine de la personne.
   function siteOf(host) {
     host = normHost(host);
     if (isIP(host)) return { site: host, sub: [], kind: "ip" };
+    if (BUCKET.test(host)) return { site: host, sub: [], kind: "path", bucket: true };
     const labels = host.split(".");
     for (let i = 1; i < labels.length; i++) {
       const suffix = labels.slice(i).join(".");
-      if (TENANT_HOSTS.has(suffix)) return { site: labels.slice(i - 1).join("."), sub: labels.slice(0, i - 1), kind: "tenant", platform: suffix };
+      if (TENANT_HOSTS.has(suffix) || BUCKET.test(suffix)) return { site: labels.slice(i - 1).join("."), sub: labels.slice(0, i - 1), kind: "tenant", platform: suffix };
     }
     const n = labels.length >= 3 && MULTI_SUFFIXES.has(labels.slice(-2).join(".")) ? 3 : 2;
     const site = labels.slice(-n).join(".");
@@ -170,6 +217,7 @@
     const u = parse(url);
     if (!u) return { score: 0, reasons: [], interrupt: false };
     const host = normHost(u.hostname);
+    if (isPrivate(host)) return { score: 0, reasons: [], interrupt: false };
     const owner = siteOf(host);
     const reasons = [];
     const add = (id, weight, text) => reasons.push({ id, weight, text });
@@ -178,15 +226,20 @@
     // Un site officiel n'est pas soupçonné. Une page perso hébergée chez Google ou Amazon, si : le nom de
     // l'hébergeur ne dit rien de celui qui l'a publiée.
     if (!(owner.kind === "own" && officialBrand(owner.site))) {
-      const sld = owner.site.split(".")[0];
-      const named = [...owner.sub, sld]; // ce que le propriétaire du site a choisi (sans l'hébergeur ni la terminaison)
+      // Libellés en clair (punycode décodé) : c'est ce que la personne voit, et ce que les imitateurs soignent.
+      const sld = unicodeLabel(owner.site.split(".")[0]);
+      const named = [...owner.sub.map(unicodeLabel), sld]; // ce que le propriétaire du site a choisi
       if (u.username || u.password) add("userinfo", 60, "L'adresse cache le vrai site derrière un « @ ».");
       if (owner.kind === "ip") add("ip_host", 30, "Des chiffres au lieu d'un nom : les vrais services ont un nom.");
-      else if (owner.kind !== "path") reasons.push(...brandReasons(owner.kind === "tenant" ? named.join(".") : host, sld, owner));
+      else if (owner.kind !== "path") reasons.push(...brandReasons(owner.kind === "tenant" ? named.join(".") : unicodeName(host), sld, owner));
       if (host.includes("xn--")) add("idn", 15, "Des lettres d'autres alphabets se cachent dans le nom.");
       if (owner.kind !== "ip" && named.some(looksGenerated)) add("generated", 25, "Son nom a l'air fabriqué par un robot (une suite de lettres et de chiffres au hasard).");
       if (owner.kind === "tenant") add("shared", 15, `C'est une page perso sur ${owner.platform} : n'importe qui peut en créer une.`);
-      if (owner.kind === "path" && u.pathname.length > 1) add("shared", 15, `C'est une page publiée sur ${owner.site} : n'importe qui peut en créer une.`);
+      if (owner.kind === "path" && u.pathname.length > 1) {
+        add("shared", owner.bucket ? 25 : 15, owner.bucket
+          ? "Cette page sort directement d'un espace de stockage en ligne : n'importe qui peut en déposer une."
+          : `C'est une page publiée sur ${owner.site} : n'importe qui peut en créer une.`);
+      }
       const tld = host.split(".").pop();
       if (owner.kind !== "ip" && RISKY_TLDS.has(tld)) add("risky_tld", 15, `Son adresse finit en « .${tld} », une terminaison que les arnaqueurs adorent.`);
       if (owner.sub.length >= 4) add("deep_subdomains", 10, "Un nom à rallonge, pour cacher le vrai site au milieu.");
@@ -218,7 +271,7 @@
     return null;
   }
 
-  const api = { urlRisk, brandOnPage, siteOf, looksGenerated, INTERRUPT, ALERT, BRANDS };
+  const api = { urlRisk, brandOnPage, siteOf, looksGenerated, isPrivate, INTERRUPT, ALERT, BRANDS };
   if (typeof module !== "undefined") module.exports = api; // tests (node)
   else globalThis.CharlesRisk = api;
 })();

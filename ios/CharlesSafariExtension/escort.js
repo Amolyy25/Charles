@@ -18,11 +18,14 @@
   const escorting = state.escort === true;
   const hops = Number(state.hops) || 0;
 
-  const host = document.createElement("div");
-  host.id = "charle-escort";
-  host.style.cssText = "all: initial; position: fixed; z-index: 2147483647; top: 0; right: 0;";
-  const root = host.attachShadow({ mode: "closed" });
-  root.innerHTML = `
+  // L'interface n'est construite qu'à sa première apparition : sur la plupart des pages, jamais.
+  let host, root, me, panel, title, sub, buttons;
+  function build() {
+    host = document.createElement("div");
+    host.id = "charle-escort";
+    host.style.cssText = "all: initial; position: fixed; z-index: 2147483647; top: 0; right: 0;";
+    root = host.attachShadow({ mode: "closed" });
+    root.innerHTML = `
 <style>
   :host { all: initial; }
   * { box-sizing: border-box; }
@@ -82,13 +85,20 @@
   <p class="sr" id="live" aria-live="assertive"></p>
 </div>`;
 
-  const me = root.querySelector(".me");
-  const panel = root.querySelector(".panel");
-  const title = root.getElementById("t");
-  const sub = root.getElementById("s");
-  const buttons = root.getElementById("b");
+    me = root.querySelector(".me");
+    panel = root.querySelector(".panel");
+    title = root.getElementById("t");
+    sub = root.getElementById("s");
+    buttons = root.getElementById("b");
+    me.addEventListener("click", () => (panel.hidden ? menu() : close()));
+    root.querySelector(".close").addEventListener("click", close);
+    root.addEventListener("keydown", (e) => { if (e.key === "Escape" && !panel.hidden) close(); });
+  }
   // Affiché seulement quand Charle a quelque chose à dire (tout de suite s'il accompagne).
-  const appear = () => { if (!host.isConnected) document.documentElement.append(host); };
+  const appear = () => {
+    if (!host) build();
+    if (!host.isConnected) document.documentElement.append(host);
+  };
   const frames = () => new Promise((ok) => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(ok, 120))));
 
   // Une « vue » = ce que dit Charle + les boutons qui y répondent.
@@ -182,7 +192,7 @@
     silenced = true;
     observer.disconnect();
     if (escorting) await send({ type: "unescort" });
-    host.remove();
+    host?.remove();
   }
 
   // --- Charle flaire les champs sensibles ----------------------------------------------------
@@ -221,18 +231,24 @@
     return plain([el.name, el.id, el.placeholder, el.getAttribute("aria-label"), el.title, el.autocomplete, ...labels].join(" "));
   }
   function kindOf(el) {
-    if (el.type === "hidden" || el.disabled || !el.getClientRects().length) return null; // invisible : ignoré
+    if (el.type === "hidden" || el.disabled) return null;
     const t = describe(el);
     const hit = KINDS.find(([, test]) => test(el, t));
-    return hit ? hit[0] : null;
+    // La visibilité (qui force la mise en page) n'est vérifiée que pour un champ sensible.
+    return hit && el.getClientRects().length ? hit[0] : null;
   }
   let initial = null; // champs présents dès l'arrivée ; ceux qui apparaissent ensuite sont « tardifs »
   const judged = new Set(); // en surveillance : champs déjà jugés pas assez louches (rejugés au toucher)
-  function scan() {
+  const FIELDS = "input, select, textarea";
+  // roots = parties de la page à regarder : toute la page au départ, puis seulement ce qui a été ajouté ou montré.
+  function scan(roots = [document]) {
     const found = new Map(); // genre -> premier champ trouvé
-    for (const el of document.querySelectorAll("input, select, textarea")) {
-      const k = kindOf(el);
-      if (k && !found.has(k)) found.set(k, el);
+    for (const r of roots) {
+      const fields = r.matches?.(FIELDS) ? [r] : r.querySelectorAll(FIELDS);
+      for (const el of fields) {
+        const k = kindOf(el);
+        if (k && !found.has(k)) found.set(k, el);
+      }
     }
     if (!initial) initial = new Set(found.keys());
     const kind = KINDS.map(([k]) => k).find((k) => found.has(k) && !warned.has(k) && !judged.has(k));
@@ -291,14 +307,22 @@
   }
 
   // Champs ajoutés ensuite (les arnaques affichent souvent le code SMS après coup). On ne suit que les ajouts
-  // d'éléments et les changements de type : pas les animations. Au plus un passage toutes les 300 ms, et on
-  // arrête au bout d'une minute ; ensuite, le contrôle au toucher d'un champ (focusin) prend le relais.
+  // d'éléments et les changements de type : pas les animations. Seuls les éléments touchés sont relus (pas
+  // toute la page), au plus une fois toutes les 300 ms, et on arrête au bout d'une minute ; ensuite, le contrôle
+  // au toucher d'un champ (focusin) prend le relais.
   let pending = 0;
-  const observer = new MutationObserver(() => {
-    if (pending) return;
+  const touched = new Set();
+  const observer = new MutationObserver((records) => {
+    for (const m of records) {
+      if (m.type === "attributes") touched.add(m.target);
+      else for (const n of m.addedNodes) if (n.nodeType === 1 && n !== host) touched.add(n);
+    }
+    if (pending || !touched.size) return;
     pending = setTimeout(() => {
       pending = 0;
-      scan();
+      const roots = [...touched].filter((n) => n.isConnected);
+      touched.clear();
+      if (roots.length) scan(roots);
       if (warned.size === KINDS.length) observer.disconnect();
     }, 300);
   });
@@ -309,14 +333,12 @@
     const k = e.target instanceof Element && e.target.matches("input, select, textarea") ? kindOf(e.target) : null;
     if (k && !warned.has(k)) worry(k, e.target);
   }, true);
+  // Après des redirections, revenir en arrière ramène sur la page qui redirige… vers ici : on sort pour de bon.
   function leave() {
-    if (history.length > 1) history.back();
+    if (hops === 0 && history.length > 1) history.back();
     else location.replace("about:blank");
   }
 
-  me.addEventListener("click", () => (panel.hidden ? menu() : close()));
-  root.querySelector(".close").addEventListener("click", close);
-  root.addEventListener("keydown", (e) => { if (e.key === "Escape" && !panel.hidden) close(); });
   if (escorting) appear();
   scan();
 })();

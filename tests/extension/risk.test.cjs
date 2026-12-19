@@ -57,3 +57,24 @@ test("marque revendiquée par la page", () => {
   assert.equal(brandOnPage("Microsoft 365", "https://abc.web.app/"), "microsoft");
   assert.equal(brandOnPage("Ma boutique", "https://boutique.fr/"), null);
 });
+
+test("lettres déguisées d'un autre alphabet (homographes) : arrêt avant la page", () => {
+  for (const url of ["https://pаypal.com/signin", "https://аmazon.fr/"]) { // « а » cyrillique
+    assert.ok(urlRisk(url).interrupt, url + " → " + ids(url));
+    assert.ok(!ids(url).includes("hyphens"), "le « xn-- » ne compte pas comme des tirets");
+  }
+  assert.equal(urlRisk("https://café.fr/").interrupt, false); // un accent n'est pas une imitation
+});
+
+test("page déposée dans un espace de stockage en ligne : surveillée", () => {
+  for (const url of ["https://storage.googleapis.com/bucket-x7k2/ameli/index.html",
+    "https://firebasestorage.googleapis.com/v0/b/x/o/login.html", "https://s3.eu-west-3.amazonaws.com/b/p.html"]) {
+    assert.ok(urlRisk(url).score >= ALERT, url + " → " + ids(url));
+  }
+});
+
+test("réseau local (box, NAS, imprimante) : jamais jugé", () => {
+  for (const url of ["http://192.168.1.254/login", "http://10.0.0.1/", "http://box.local/", "http://localhost:8080/", "http://[::1]/"]) {
+    assert.equal(urlRisk(url).score, 0, url + " → " + ids(url));
+  }
+});

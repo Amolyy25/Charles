@@ -31,11 +31,12 @@ function markClean(url) {
 }
 
 // Pages à ne plus intercepter (mémoire de session uniquement) : ouvertes malgré l'avertissement,
-// ou fausse alerte levée par le serveur.
+// ou fausse alerte levée par le serveur. Le flair local juge l'hôte, pas la page : une fois le site ouvert
+// malgré lui (allowHosts), il ne l'arrête plus à chaque lien. La liste, elle, reste vérifiée page par page.
 async function allowed() {
   const store = api.storage.session || api.storage.local;
-  const { allow = [] } = await store.get("allow");
-  return { store, allow };
+  const { allow = [], allowHosts = [] } = await store.get(["allow", "allowHosts"]);
+  return { store, allow, allowHosts };
 }
 
 // Sites où Charle accompagne la personne (mémoire de session : oublié à la fermeture de Safari).
@@ -54,9 +55,11 @@ const hostOf = (url) => { try { return new URL(url).hostname; } catch (e) { retu
 
 // Sites que la personne a déclarés sûrs (« Ce site est sûr ») : Charle n'alerte plus dessus, sur cet iPhone.
 // Stockage durable ; un humain revoit aussi le site pour corriger la liste pour tout le monde.
+// Gardée en mémoire comme escortCache : demandée à chaque page, lue une seule fois par réveil.
+let trustedCache = null;
 async function trustedHosts() {
-  const { trusted = [] } = await api.storage.local.get("trusted");
-  return trusted;
+  if (!trustedCache) trustedCache = (await api.storage.local.get("trusted")).trusted || [];
+  return trustedCache;
 }
 
 // Sites traversés automatiquement juste avant la page (pages qui « chargent » puis renvoient ailleurs).
@@ -96,12 +99,12 @@ async function inspect(tabId, url, force) {
   const listed = reply?.listed === true;
   if (!listed && !risk.interrupt) return; // louche sans plus : la page s'ouvre, Charle la surveille (escort.js)
 
-  const { allow } = await allowed();
-  if (allow.includes(url)) return;
+  const host = hostOf(url);
+  const { allow, allowHosts } = await allowed();
+  if (allow.includes(url) || (!listed && allowHosts.includes(host))) return;
 
   // Site accompagné ou déclaré sûr : pas d'écran « louche » de plus, mais un lien CONFIRMÉ dangereux est
   // toujours bloqué (un même nom d'hôte peut héberger des pages piégées, ex. sites.google.com).
-  const host = hostOf(url);
   if ((await escorted()).escort.includes(host) || (await trustedHosts()).includes(host)) {
     if (!listed) return;
     let verdict;
@@ -154,9 +157,12 @@ api.runtime.onMessage.addListener((message, sender, sendResponse) => {
   (async () => {
     switch (message.type) {
       case "allow": {
-        const { store, allow } = await allowed();
+        const { store, allow, allowHosts } = await allowed();
         allow.push(message.url);
-        await store.set({ allow: allow.slice(-50) });
+        const host = hostOf(message.url);
+        const hosts = allowHosts.filter((h) => h !== host);
+        if (host) hosts.push(host);
+        await store.set({ allow: allow.slice(-50), allowHosts: hosts.slice(-50) });
         sendResponse({ ok: true });
         break;
       }
@@ -172,7 +178,9 @@ api.runtime.onMessage.addListener((message, sender, sendResponse) => {
       case "pageState": { // depuis escort.js, sur chaque page : que doit faire Charle ici ?
         const tabId = sender.tab?.id;
         const url = sender.tab?.url || "";
-        if (tabId !== undefined) inspect(tabId, url, false); // filet de sécurité, sans attendre
+        // Filet de sécurité, sans attendre : seulement si le background vient de se réveiller et n'a donc pas
+        // suivi la navigation de cet onglet (sinon onBeforeNavigate/onCommitted l'ont déjà vérifiée).
+        if (tabId !== undefined && !latest.has(tabId)) inspect(tabId, url, false);
         const host = hostOf(url);
         sendResponse({
           escort: (await escorted()).escort.includes(host),
@@ -194,6 +202,8 @@ api.runtime.onMessage.addListener((message, sender, sendResponse) => {
       case "reportForReview": { // l'adresse est celle de l'onglet, jamais celle du message
         const screenshot = typeof message.screenshot === "string" ? message.screenshot : undefined;
         const claim = message.claim === "safe" ? "safe" : "dangerous";
+        // Une adresse du réseau local (box, NAS…) ne quitte jamais l'iPhone.
+        if (CharlesRisk.isPrivate(hostOf(sender.tab?.url || ""))) { sendResponse({ ok: false }); break; }
         try {
           sendResponse(await api.runtime.sendNativeMessage(NATIVE,
             { type: "reportForReview", url: sender.tab?.url || "", screenshot, claim }));
@@ -207,7 +217,8 @@ api.runtime.onMessage.addListener((message, sender, sendResponse) => {
         if (host) {
           const trusted = (await trustedHosts()).filter((h) => h !== host);
           trusted.push(host);
-          await api.storage.local.set({ trusted: trusted.slice(-200) });
+          trustedCache = trusted.slice(-200);
+          await api.storage.local.set({ trusted: trustedCache });
           const { store, escort } = await escorted();
           await saveEscort(store, escort.filter((h) => h !== host));
         }
