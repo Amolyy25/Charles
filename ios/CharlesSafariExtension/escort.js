@@ -1,15 +1,31 @@
-// Charle en haut à droite d'un site « louche » que la personne visite accompagnée.
-// Injecté uniquement sur ce site (voir background.js). Tout vit dans un shadow DOM : le site ne peut ni le
-// restyler ni lire ce qu'il affiche. Appui → signaler à un humain, avec capture d'écran si la personne veut bien.
-(() => {
-  if (document.getElementById("charle-escort")) return; // déjà là (navigation dans la même page)
+// Charle sur les pages web, injecté partout (manifest.json), en deux modes :
+// - « accompagne » : site louche que la personne visite avec lui. Il reste affiché en haut à droite ;
+//   appui → signaler à un humain, avec capture d'écran si la personne veut bien.
+// - « surveille » (tous les autres sites) : invisible. Il n'apparaît que si la page demande la carte, le code
+//   SMS, le RIB ou un mot de passe ET que le site est louche (risk.js) : c'est là que l'arnaque se joue,
+//   souvent après une page qui « charge » ou qui renvoie ailleurs.
+// Tout vit dans un shadow DOM fermé : le site ne peut ni le restyler ni lire ce qu'il affiche.
+// Rien n'est lu ni envoyé : on regarde seulement à quoi servent les champs.
+(async () => {
+  if (globalThis.__charle) return; // déjà là
+  globalThis.__charle = true;
   const api = typeof browser !== "undefined" ? browser : chrome;
+  const Risk = globalThis.CharlesRisk;
+  const send = async (message) => { try { return await api.runtime.sendMessage(message); } catch (e) { return null; } };
 
-  const host = document.createElement("div");
-  host.id = "charle-escort";
-  host.style.cssText = "all: initial; position: fixed; z-index: 2147483647; top: 0; right: 0;";
-  const root = host.attachShadow({ mode: "closed" });
-  root.innerHTML = `
+  const state = (await send({ type: "pageState" })) || {};
+  if (state.trusted) return; // « Ce site est sûr » : Charle ne dit plus rien ici
+  const escorting = state.escort === true;
+  const hops = Number(state.hops) || 0;
+
+  // L'interface n'est construite qu'à sa première apparition : sur la plupart des pages, jamais.
+  let host, root, me, panel, title, sub, buttons;
+  function build() {
+    host = document.createElement("div");
+    host.id = "charle-escort";
+    host.style.cssText = "all: initial; position: fixed; z-index: 2147483647; top: 0; right: 0;";
+    root = host.attachShadow({ mode: "closed" });
+    root.innerHTML = `
 <style>
   :host { all: initial; }
   * { box-sizing: border-box; }
@@ -69,16 +85,25 @@
   <p class="sr" id="live" aria-live="assertive"></p>
 </div>`;
 
-  const me = root.querySelector(".me");
-  const panel = root.querySelector(".panel");
-  const title = root.getElementById("t");
-  const sub = root.getElementById("s");
-  const buttons = root.getElementById("b");
-  const send = async (message) => { try { return await api.runtime.sendMessage(message); } catch (e) { return null; } };
+    me = root.querySelector(".me");
+    panel = root.querySelector(".panel");
+    title = root.getElementById("t");
+    sub = root.getElementById("s");
+    buttons = root.getElementById("b");
+    me.addEventListener("click", () => (panel.hidden ? menu() : close()));
+    root.querySelector(".close").addEventListener("click", close);
+    root.addEventListener("keydown", (e) => { if (e.key === "Escape" && !panel.hidden) close(); });
+  }
+  // Affiché seulement quand Charle a quelque chose à dire (tout de suite s'il accompagne).
+  const appear = () => {
+    if (!host) build();
+    if (!host.isConnected) document.documentElement.append(host);
+  };
   const frames = () => new Promise((ok) => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(ok, 120))));
 
   // Une « vue » = ce que dit Charle + les boutons qui y répondent.
   function view(t, s, actions, { focus = true } = {}) {
+    appear();
     title.textContent = t;
     sub.textContent = s;
     sub.hidden = !s;
@@ -162,14 +187,17 @@
     }
   }
 
+  let silenced = false; // « Plus besoin de moi » : il se tait jusqu'à la prochaine page
   async function bye() {
-    await send({ type: "unescort" });
-    host.remove();
+    silenced = true;
+    observer.disconnect();
+    if (escorting) await send({ type: "unescort" });
+    host?.remove();
   }
 
   // --- Charle flaire les champs sensibles ----------------------------------------------------
-  // Sur un site douteux, demander d'emblée la carte bancaire, le code reçu par SMS ou le RIB est le signe
-  // classique de l'arnaque. Rien n'est lu ni envoyé : on regarde seulement à quoi servent les champs.
+  // Sur un site douteux, demander la carte bancaire, le code reçu par SMS ou le RIB est le signe classique de
+  // l'arnaque.
   const started = Date.now();
   // Sans accents, en minuscules, séparateurs (card_number, cc-num, d'expiration) changés en espaces.
   const plain = (t) => (t || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase()
@@ -203,30 +231,73 @@
     return plain([el.name, el.id, el.placeholder, el.getAttribute("aria-label"), el.title, el.autocomplete, ...labels].join(" "));
   }
   function kindOf(el) {
-    if (el.type === "hidden" || el.disabled || !el.getClientRects().length) return null; // invisible : ignoré
+    if (el.type === "hidden" || el.disabled) return null;
     const t = describe(el);
     const hit = KINDS.find(([, test]) => test(el, t));
-    return hit ? hit[0] : null;
+    // La visibilité (qui force la mise en page) n'est vérifiée que pour un champ sensible.
+    return hit && el.getClientRects().length ? hit[0] : null;
   }
-  function scan() {
-    const found = new Set();
-    for (const el of document.querySelectorAll("input, select, textarea")) {
-      const k = kindOf(el);
-      if (k) found.add(k);
+  let initial = null; // champs présents dès l'arrivée ; ceux qui apparaissent ensuite sont « tardifs »
+  const judged = new Set(); // en surveillance : champs déjà jugés pas assez louches (rejugés au toucher)
+  const FIELDS = "input, select, textarea";
+  // roots = parties de la page à regarder : toute la page au départ, puis seulement ce qui a été ajouté ou montré.
+  function scan(roots = [document]) {
+    const found = new Map(); // genre -> premier champ trouvé
+    for (const r of roots) {
+      const fields = r.matches?.(FIELDS) ? [r] : r.querySelectorAll(FIELDS);
+      for (const el of fields) {
+        const k = kindOf(el);
+        if (k && !found.has(k)) found.set(k, el);
+      }
     }
-    const kind = KINDS.map(([k]) => k).find((k) => found.has(k) && !warned.has(k));
-    if (kind) worry(kind);
+    if (!initial) initial = new Set(found.keys());
+    const kind = KINDS.map(([k]) => k).find((k) => found.has(k) && !warned.has(k) && !judged.has(k));
+    if (kind) worry(kind, found.get(kind));
   }
+
+  // Pourquoi ce site est louche, adresse et page comprises. Rien ne sort de l'iPhone.
+  function suspicion(kind, el) {
+    const risk = Risk ? Risk.urlRisk(location.href, { hops }) : { reasons: [] };
+    const reasons = [...risk.reasons];
+    const heading = document.title + " " + [...document.querySelectorAll("h1")].slice(0, 3).map((h) => h.textContent).join(" ");
+    const brand = Risk && Risk.brandOnPage(heading, location.href);
+    if (brand) reasons.push({ id: "brand_on_page", weight: 40, text: `La page se présente comme « ${brand} », mais ce n'est pas leur site (le vrai, c'est ${Risk.BRANDS[brand][0]}).` });
+    const action = el && el.form && el.form.action;
+    if (Risk && action && /^https?:/.test(action)) {
+      const to = Risk.siteOf(new URL(action).hostname).site;
+      if (to !== Risk.siteOf(location.hostname).site) reasons.push({ id: "form_elsewhere", weight: 15, text: `Ce que tu tapes partirait vers ${to}, pas vers ce site.` });
+    }
+    if (initial && !initial.has(kind)) reasons.push({ id: "late", weight: 5, text: "Il a attendu que tu sois sur la page pour te demander ça." });
+    reasons.sort((a, b) => b.weight - a.weight);
+    return { score: reasons.reduce((n, r) => n + r.weight, 0), reasons };
+  }
+
   let trusted = false; // « Ce site est sûr » accepté : Charle ne dit plus rien ici
-  function worry(kind) {
-    if (trusted) return;
+  function worry(kind, el) {
+    if (trusted || silenced) return;
+    let doubt = null;
+    if (!escorting) { // en surveillance, on ne dérange que sur un site louche
+      doubt = suspicion(kind, el);
+      if (doubt.score < (Risk ? Risk.ALERT : 25)) { judged.add(kind); return; }
+    }
     warned.add(kind);
+    appear();
     me.classList.add("worried");
     me.classList.remove("shake");
     void me.offsetWidth; // relance la secousse
     me.classList.add("shake");
     if (reporting) return; // ne coupe pas un signalement en cours
     const [t, what, tip] = SAY[kind];
+    if (doubt) {
+      const why = doubt.reasons.slice(0, 2).map((r) => r.text).join(" ");
+      view(t, `Ce site demande ${what}, et il me paraît louche. ${why} ${tip}`.trim(), [
+        ["Je pars d'ici", "primary", leave],
+        ["Signaler ce site", "secondary", ask],
+        ["OK, je fais attention", "plain", close],
+        ["Ce site est sûr", "plain", trust],
+      ], { focus: false });
+      return;
+    }
     const when = Date.now() - started < 8000 ? "tout de suite " : "";
     view(t, ("Il demande " + when + what + ". " + tip).trim(), [
       ["Signaler ce site", "primary", ask],
@@ -236,14 +307,22 @@
   }
 
   // Champs ajoutés ensuite (les arnaques affichent souvent le code SMS après coup). On ne suit que les ajouts
-  // d'éléments et les changements de type : pas les animations. Au plus un passage toutes les 300 ms, et on
-  // arrête au bout d'une minute ; ensuite, le contrôle au toucher d'un champ (focusin) prend le relais.
+  // d'éléments et les changements de type : pas les animations. Seuls les éléments touchés sont relus (pas
+  // toute la page), au plus une fois toutes les 300 ms, et on arrête au bout d'une minute ; ensuite, le contrôle
+  // au toucher d'un champ (focusin) prend le relais.
   let pending = 0;
-  const observer = new MutationObserver(() => {
-    if (pending) return;
+  const touched = new Set();
+  const observer = new MutationObserver((records) => {
+    for (const m of records) {
+      if (m.type === "attributes") touched.add(m.target);
+      else for (const n of m.addedNodes) if (n.nodeType === 1 && n !== host) touched.add(n);
+    }
+    if (pending || !touched.size) return;
     pending = setTimeout(() => {
       pending = 0;
-      scan();
+      const roots = [...touched].filter((n) => n.isConnected);
+      touched.clear();
+      if (roots.length) scan(roots);
       if (warned.size === KINDS.length) observer.disconnect();
     }, 300);
   });
@@ -252,12 +331,14 @@
   // Un champ peut n'être reconnu qu'au moment où on le touche (libellé ajouté tard, etc.).
   document.addEventListener("focusin", (e) => {
     const k = e.target instanceof Element && e.target.matches("input, select, textarea") ? kindOf(e.target) : null;
-    if (k && !warned.has(k)) worry(k);
+    if (k && !warned.has(k)) worry(k, e.target);
   }, true);
+  // Après des redirections, revenir en arrière ramène sur la page qui redirige… vers ici : on sort pour de bon.
+  function leave() {
+    if (hops === 0 && history.length > 1) history.back();
+    else location.replace("about:blank");
+  }
 
-  me.addEventListener("click", () => (panel.hidden ? menu() : close()));
-  root.querySelector(".close").addEventListener("click", close);
-  root.addEventListener("keydown", (e) => { if (e.key === "Escape" && !panel.hidden) close(); });
-  document.documentElement.append(host);
+  if (escorting) appear();
   scan();
 })();

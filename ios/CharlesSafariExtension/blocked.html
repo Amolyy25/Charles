@@ -64,6 +64,9 @@
 
     <p id="site" class="site" hidden><span class="visually-hidden">Site : </span><span id="host" dir="ltr"></span></p>
 
+    <!-- Pourquoi Charle trouve ce site louche, d'après son flair local (risk.js). -->
+    <div id="why" class="findings" hidden><ul id="why-list"></ul></div>
+
     <div id="findings" class="findings" hidden>
       <p class="score">Note de confiance : <strong id="score"></strong> sur 100</p>
       <ul id="reasons"></ul>
@@ -97,6 +100,7 @@
       <p id="report-status" role="status"></p>
     </footer>
   </main>
+  <script src="risk.js"></script>
   <script src="blocked.js"></script>
 </body>
 </html>
