@@ -16,6 +16,7 @@ SHARED_HOSTS = frozenset(
     sites.google.com docs.google.com drive.google.com ipfs.io 1drv.ms sharepoint.com
     dropbox.com dropboxusercontent.com github.com githubusercontent.com gitlab.com
     bitbucket.org codeberg.org sourceforge.net huggingface.co supabase.co aliyuncs.com
-    myqcloud.com jsdelivr.net discordapp.com pastebin.com mediafire.com mega.nz archive.org
+    myqcloud.com oraclecloud.com customer-oci.com web.core.windows.net
+    jsdelivr.net discordapp.com pastebin.com mediafire.com mega.nz archive.org
     """.split()
 )

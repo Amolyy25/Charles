@@ -135,6 +135,9 @@ class Engine:
                 host_sigs, host_partial = [Signal(
                     "destination_unchecked", 0, "Destination non vérifiée",
                     f"Je n'ai pas pu examiner {final.host} en détail : prudence.")], True
+        storage = lexical.is_storage(final.host)
+        if storage:  # l'âge du domaine et le cadenas sont ceux de Google, Amazon, Oracle… pas de l'auteur du fichier
+            host_sigs = [s for s in host_sigs if s.weight <= 0]
         signals += host_sigs
         partial = partial or host_partial
         if page is not None and page.ok:
@@ -144,6 +147,7 @@ class Engine:
         hops = list(page.redirects) if page else []
         hosts = _hosts(p) + _hosts(final) + [h for u in hops if (h := lexical.parse_host_safe(u))]
         blocklisted, allowlisted = await self.lists(hosts, [p.url, final.url, *hops], final.host)
+        allowlisted = allowlisted and not storage  # « site très connu » vaut pour l'hébergeur, pas pour ce qu'on y dépose
         if blocklisted:
             signals.insert(0, Signal("blocklist", -60 if blocklisted == "malicious" else -30,
                                      "Déjà signalé comme dangereux" if blocklisted == "malicious" else "Déjà signalé comme suspect",
@@ -162,7 +166,7 @@ async def _none():
 
 # Indices qui confirment qu'un nom proche d'une marque sert bien à tromper.
 _CORROBORATING = {"asks_password", "asks_card", "impersonation", "form_elsewhere", "bait_words", "young_domain",
-                  "recent_domain", "risky_tld", "blocklist", "tls_invalid"}
+                  "recent_domain", "risky_tld", "blocklist", "tls_invalid", "hidden_email", "storage_page"}
 
 
 def _temper_brand_signals(signals: list[Signal]) -> list[Signal]:
