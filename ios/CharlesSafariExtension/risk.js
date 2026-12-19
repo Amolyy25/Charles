@@ -97,8 +97,29 @@
     return a === 10 || a === 127 || (a === 172 && b >= 16 && b <= 31) || (a === 192 && b === 168) || (a === 169 && b === 254);
   }
   // Espaces de stockage en ligne servis par chemin (storage.googleapis.com/<seau>/page.html) : la page est
-  // déposée par n'importe qui, même si l'adresse est celle de Google ou d'Amazon.
-  const BUCKET = /^(s3([.-][a-z0-9-]+)?\.amazonaws\.com|storage\.googleapis\.com|firebasestorage\.googleapis\.com)$/;
+  // déposée par n'importe qui, même si l'adresse est celle de Google, d'Amazon ou d'Oracle.
+  const BUCKET = new RegExp("^(s3([.-][a-z0-9-]+)?\\.amazonaws\\.com|storage\\.googleapis\\.com|firebasestorage\\.googleapis\\.com" +
+    "|objectstorage\\.[a-z0-9-]+\\.oraclecloud\\.com|([a-z0-9-]+\\.)?objectstorage\\.[a-z0-9-]+\\.oci\\.customer-oci\\.com)$");
+  const WEB_PAGE = /\.(s?html?|xhtml|php|svg)$/i;
+
+  // Adresse email glissée dans le lien (en clair, ou encodée en base64) : les kits de phishing ciblé la lisent
+  // pour afficher un faux écran de connexion « à ton nom ».
+  const EMAIL = /[a-z0-9._%+-]+@[a-z0-9-]+(\.[a-z0-9-]+)*\.[a-z]{2,}/i;
+  function hasB64Email(text) {
+    for (const token of text.match(/[A-Za-z0-9+/_-]{12,}={0,2}/g) || []) {
+      try {
+        const b64 = token.replace(/-/g, "+").replace(/_/g, "/").replace(/=+$/, "");
+        if (EMAIL.test(atob(b64 + "=".repeat((4 - (b64.length % 4)) % 4)))) return true;
+      } catch (e) { /* pas du base64 */ }
+    }
+    return false;
+  }
+  const decode = (s) => { try { return decodeURIComponent(s); } catch (e) { return s; } };
+  function hiddenEmail(u) {
+    const fragment = decode(u.hash.slice(1)), query = decode(u.search.slice(1));
+    if (EMAIL.test(fragment) || hasB64Email(fragment)) return "fragment";
+    return hasB64Email(query) ? "query" : null;
+  }
 
   // Punycode (RFC 3492) → Unicode, pour voir les lettres déguisées : « xn--pypal-4ve » est « pаypal » (а cyrillique).
   function punyDecode(input) {
@@ -236,10 +257,17 @@
       if (owner.kind !== "ip" && named.some(looksGenerated)) add("generated", 25, "Son nom a l'air fabriqué par un robot (une suite de lettres et de chiffres au hasard).");
       if (owner.kind === "tenant") add("shared", 15, `C'est une page perso sur ${owner.platform} : n'importe qui peut en créer une.`);
       if (owner.kind === "path" && u.pathname.length > 1) {
-        add("shared", owner.bucket ? 25 : 15, owner.bucket
-          ? "Cette page sort directement d'un espace de stockage en ligne : n'importe qui peut en déposer une."
-          : `C'est une page publiée sur ${owner.site} : n'importe qui peut en créer une.`);
+        if (owner.bucket && WEB_PAGE.test(u.pathname)) {
+          add("storage_page", 35, "Cette page est un fichier déposé dans un espace de stockage en ligne : aucune banque ni messagerie ne te fait te connecter là.");
+        } else {
+          add("shared", owner.bucket ? 25 : 15, owner.bucket
+            ? "Cette page sort directement d'un espace de stockage en ligne : n'importe qui peut en déposer une."
+            : `C'est une page publiée sur ${owner.site} : n'importe qui peut en créer une.`);
+        }
       }
+      const email = hiddenEmail(u);
+      if (email === "fragment") add("hidden_email", 45, "Ton adresse email est cachée dans le lien, pour t'afficher un faux écran de connexion « à ton nom ».");
+      else if (email === "query") add("hidden_email", 20, "Le lien cache une adresse email sous un code illisible.");
       const tld = host.split(".").pop();
       if (owner.kind !== "ip" && RISKY_TLDS.has(tld)) add("risky_tld", 15, `Son adresse finit en « .${tld} », une terminaison que les arnaqueurs adorent.`);
       if (owner.sub.length >= 4) add("deep_subdomains", 10, "Un nom à rallonge, pour cacher le vrai site au milieu.");

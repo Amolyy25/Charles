@@ -78,3 +78,21 @@ test("réseau local (box, NAS, imprimante) : jamais jugé", () => {
     assert.equal(urlRisk(url).score, 0, url + " → " + ids(url));
   }
 });
+
+test("faux webmail déposé chez Oracle, email de la cible dans le « # » : arrêt avant la page", () => {
+  const target = Buffer.from("jean.dupont@example.com").toString("base64");
+  const url = "https://objectstorage.us-ashburn-1.oraclecloud.com/n/abc123/b/bucket-20261130-1539/o/Eindex.html#" + target;
+  const r = urlRisk(url);
+  assert.ok(r.interrupt, JSON.stringify(r));
+  assert.deepEqual(r.reasons.map((x) => x.id).sort(), ["hidden_email", "storage_page"]);
+  assert.ok(ids("https://example.org/connexion#jean.dupont@example.com").includes("hidden_email")); // en clair aussi
+});
+
+test("email dans les paramètres : en clair rien, encodé soupçon léger", () => {
+  assert.equal(urlRisk("https://www.lemonde.fr/desinscription?email=jean.dupont@example.com").score, 0);
+  const coded = Buffer.from("jean.dupont@example.com").toString("base64");
+  const r = urlRisk("https://news.example.org/u?e=" + coded);
+  assert.deepEqual(r.reasons.map((x) => x.id), ["hidden_email"]);
+  assert.equal(r.interrupt, false);
+  assert.ok(!ids("https://www.youtube.com/watch?v=dQw4w9WgXcQ&list=PLx0sYbCqOb8TBPRdmBHs5Iftvv9TPboYG").includes("hidden_email"));
+});

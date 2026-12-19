@@ -1,5 +1,7 @@
 """Signaux tirés de l'adresse seule (aucun accès réseau) : schéma, hôte, marques imitées, mots-appâts."""
 
+import base64
+import binascii
 import ipaddress
 import re
 from dataclasses import dataclass
@@ -35,6 +37,17 @@ BAIT_WORDS = (
 _CONFUSABLES = str.maketrans("аеорсухіјѕԁɡһӏαονρτυ", "aeopcyxijsdghlaovptu")
 _LEET = str.maketrans("013457@$", "oleastas")
 
+# Espaces de stockage en ligne : le fichier est déposé par n'importe qui, sous l'adresse de Google, Amazon, Oracle…
+# L'âge et la réputation de ces domaines ne disent donc rien de l'auteur de la page.
+STORAGE_HOSTS = re.compile(
+    r"(^|\.)(s3([.-][a-z0-9-]+)?\.amazonaws\.com|storage\.googleapis\.com|firebasestorage\.googleapis\.com"
+    r"|objectstorage\.[a-z0-9-]+\.oraclecloud\.com|objectstorage\.[a-z0-9-]+\.oci\.customer-oci\.com"
+    r"|(blob|web)\.core\.windows\.net|r2\.dev|oss-[a-z0-9-]+\.aliyuncs\.com|cos\.[a-z0-9-]+\.myqcloud\.com)$"
+)
+_WEB_PAGE = re.compile(r"\.(s?html?|xhtml|php|svg)$")
+_EMAIL = re.compile(r"[a-z0-9._%+-]+@[a-z0-9-]+(\.[a-z0-9-]+)*\.[a-z]{2,}", re.I)
+_B64_TOKEN = re.compile(r"[A-Za-z0-9+/_-]{12,}={0,2}")
+
 
 class BadURL(ValueError):
     pass
@@ -51,6 +64,8 @@ class ParsedURL:
     had_scheme: bool
     has_userinfo: bool
     path_and_query: str
+    query: str          # brut (casse conservée : le base64 y est sensible)
+    fragment: str       # partie après « # » : jamais envoyée au serveur, seulement lue par le JavaScript de la page
 
 
 def parse(raw: str) -> ParsedURL:
@@ -79,7 +94,53 @@ def parse(raw: str) -> ParsedURL:
         url=url, scheme=parts.scheme.lower(), host=host, registrable=registrable, is_ip=is_ip, port=port,
         had_scheme=had_scheme, has_userinfo="@" in parts.netloc,
         path_and_query=unquote(parts.path + ("?" + parts.query if parts.query else "")).lower(),
+        query=unquote(parts.query), fragment=unquote(parts.fragment),
     )
+
+
+def is_storage(host: str) -> bool:
+    return bool(STORAGE_HOSTS.search(host))
+
+
+def _has_email(text: str) -> bool:
+    return bool(_EMAIL.search(text))
+
+
+def _has_b64_email(text: str) -> bool:
+    for token in _B64_TOKEN.findall(text):
+        try:
+            raw = base64.urlsafe_b64decode(token.replace("+", "-").replace("/", "_") + "=" * (-len(token) % 4))
+        except (binascii.Error, ValueError):
+            continue
+        if _has_email(raw.decode("utf-8", "ignore")):
+            return True
+    return False
+
+
+def hidden_email_signals(p: ParsedURL) -> list[Signal]:
+    """Adresse email glissée dans le lien : les kits de phishing ciblé la lisent pour pré-remplir un faux
+    écran de connexion « personnalisé ». Dans le « # » (en clair ou encodée) c'est leur signature ; encodée dans
+    les paramètres, c'est louche (une désinscription de newsletter la met en clair, sans la cacher)."""
+    if _has_email(p.fragment) or _has_b64_email(p.fragment):
+        return [Signal("hidden_email", -35, "Ton adresse email est cachée dans le lien",
+                       "Le lien transporte une adresse email, que la page lira pour t'afficher un faux écran de "
+                       "connexion « à ton nom ». C'est la ruse des arnaques ciblées : n'y tape surtout pas ton mot de passe.")]
+    if _has_b64_email(p.query):
+        return [Signal("hidden_email", -15, "Une adresse email codée dans le lien",
+                       "Le lien cache une adresse email sous un code illisible. Les vrais services n'ont pas besoin de ça.")]
+    return []
+
+
+def storage_signals(p: ParsedURL) -> list[Signal]:
+    if not is_storage(p.host) or len(p.path_and_query.split("?")[0]) <= 1:
+        return []
+    if _WEB_PAGE.search(p.path_and_query.split("?")[0]):
+        return [Signal("storage_page", -35, "Page déposée dans un espace de stockage",
+                       f"Cette page n'est pas un site : c'est un fichier déposé sur {p.host}, un espace de stockage "
+                       "où n'importe qui peut publier. Le nom de l'hébergeur ne dit rien de celui qui l'a mise là. "
+                       "Aucune banque, messagerie ou administration ne te fait te connecter ici.")]
+    return [Signal("storage_file", -10, "Fichier dans un espace de stockage",
+                   f"Ce fichier est hébergé sur {p.host}, où n'importe qui peut en déposer. Méfie-toi s'il vient d'un inconnu.")]
 
 
 def parse_host_safe(url: str) -> str | None:
@@ -205,6 +266,8 @@ def signals(p: ParsedURL) -> list[Signal]:
         out.append(Signal("idn", -20, "Des lettres déguisées",
                           f"Son vrai nom est « {p.host} » : des lettres d'autres alphabets imitent parfois un site connu."))
     out += brand_signals(p)
+    out += storage_signals(p)
+    out += hidden_email_signals(p)
     if p.registrable in SHORTENERS:
         out.append(Signal("shortener", -10, "Lien raccourci",
                           "La vraie destination est cachée. Je suis allé voir où il mène pour toi. " + OWN_DOMAIN_TIP))

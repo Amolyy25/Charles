@@ -1,6 +1,7 @@
 """Analyse approfondie : signaux, score, moteur (réseau simulé) et route /v1/analyze. Aucun accès réseau."""
 
 import asyncio
+import base64
 import socket
 import time
 from datetime import UTC, datetime, timedelta
@@ -279,6 +280,41 @@ def test_engine_unreachable_page_is_partial_not_penalised(monkeypatch):
 def test_engine_blocklisted(monkeypatch):
     a = run(make_engine(monkeypatch, lists=("malicious", False), ages={"example.com": 9000}), "https://example.com")
     assert a.verdict == "malicious" and a.score <= 5 and a.signals[0].id == "blocklist"
+
+
+TARGET = base64.b64encode(b"jean.dupont@example.com").decode()  # email fictif
+STORED = "https://objectstorage.us-ashburn-1.oraclecloud.com/n/abc123/b/bucket-20261130-1539/o/Eindex.html"
+
+
+@pytest.mark.parametrize("url, expected", [
+    (STORED + "#" + TARGET, {"storage_page", "hidden_email"}),
+    ("https://example.org/connexion#jean.dupont@example.com", {"hidden_email"}),
+    ("https://news.example.org/u?e=" + TARGET, {"hidden_email"}),
+    ("https://example.org/desinscription?email=jean.dupont@example.com", set()),  # en clair, non caché
+    ("https://storage.googleapis.com/mon-seau/rapport.pdf", {"storage_file"}),
+    ("https://storage.googleapis.com/", set()),
+    ("https://www.youtube.com/watch?v=dQw4w9WgXcQ&list=PLx0sYbCqOb8TBPRdmBHs5Iftvv9TPboYG", set()),
+])
+def test_storage_and_hidden_email(url, expected):
+    assert ids(url) == expected
+
+
+def test_hidden_email_weights():
+    sig = {s.id: s.weight for s in lexical.signals(lexical.parse(STORED + "#" + TARGET))}
+    assert sig["hidden_email"] <= -30 and sig["storage_page"] <= -30  # signaux graves : « dangereux » possible
+    assert next(s for s in lexical.signals(lexical.parse("https://x.example/u?e=" + TARGET))).weight > -30
+
+
+def test_engine_storage_page_ignores_host_reputation(monkeypatch):
+    """Le faux webmail chez Oracle : âge, cadenas et « site très connu » sont ceux d'Oracle, pas de l'arnaqueur."""
+    url = STORED + "#" + TARGET
+    page = Page(ok=True, final_url=url, title="Connexion", has_password=True)
+    e = make_engine(monkeypatch, pages={url: page}, ages={"oraclecloud.com": 5000}, lists=(None, True))
+    a = run(e, url)
+    got = {s.id for s in a.signals}
+    assert not got & {"old_domain", "tls_ok", "allowlist"}
+    assert {"storage_page", "hidden_email", "asks_password"} <= got
+    assert a.verdict == "malicious"
 
 
 def test_engine_allowlisted(monkeypatch):
