@@ -1,9 +1,12 @@
-// Charles — background. Tri en deux temps pour ne jamais ralentir la navigation :
+// Charles — background. Tri en trois temps pour ne jamais ralentir la navigation :
 // 1. « lookup » natif : liste locale, instantané, rien ne sort de l'iPhone. 99,9 % des pages s'arrêtent là.
 // 2. Lien listé → la page est remplacée AUSSITÔT par blocked.html, qui montre la confirmation serveur en direct.
 //    (Avant : on attendait le serveur, jusqu'à 15 s, pendant que la page dangereuse continuait de se charger.)
-// Site « louche » (ni dangereux ni sûr) : la personne peut y aller accompagnée. Charle reste alors affiché
-// en haut à droite du site (escort.js, injecté sur ce site uniquement) pour signaler à tout moment.
+// 3. Flair local (risk.js) : adresse fabriquée, imitation de marque, rebonds entre sites… Très louche → on
+//    s'arrête avant la page ; un peu louche → la page s'ouvre et Charle la surveille (escort.js, sur chaque
+//    page) : si elle demande soudain la carte, le code SMS, le RIB ou un mot de passe, il prévient à ce moment-là.
+// Site « louche » : la personne peut y aller accompagnée. Charle reste alors affiché en haut à droite du site
+// pour signaler à tout moment.
 const api = typeof browser !== "undefined" ? browser : chrome;
 const NATIVE = "application.id";
 const CLEAN_TTL = 10 * 60 * 1000; // une adresse vérifiée propre n'est pas revérifiée pendant 10 min
@@ -56,21 +59,42 @@ async function trustedHosts() {
   return trusted;
 }
 
-api.webNavigation.onBeforeNavigate.addListener(async (details) => {
-  if (details.frameId !== 0) return;
-  const url = details.url;
-  if (!url.startsWith("http:") && !url.startsWith("https:")) return;
-  if (isClean(url)) return; // retour arrière, rechargement, lien déjà vu : zéro appel natif
-  latest.set(details.tabId, url);
+// Sites traversés automatiquement juste avant la page (pages qui « chargent » puis renvoient ailleurs).
+// Une navigation lancée moins de HOP_WINDOW après la précédente, dans le même onglet, prolonge la chaîne ;
+// au-delà, c'est la personne qui a cliqué : la chaîne repart de zéro.
+const HOP_WINDOW = 10000;
+const trail = new Map(); // tabId -> [{ site, t }]
+function noteNavigation(tabId, url) {
+  const now = Date.now();
+  const site = CharlesRisk.siteOf(hostOf(url)).site;
+  const list = trail.get(tabId) || [];
+  const last = list[list.length - 1];
+  if (last && now - last.t > HOP_WINDOW) list.length = 0;
+  if (last && last.site === site && list.length) last.t = now;
+  else list.push({ site, t: now });
+  trail.set(tabId, list.slice(-6));
+}
+const hopsBefore = (tabId) => Math.max(0, (trail.get(tabId) || []).length - 1);
 
-  let reply;
-  try {
-    reply = await api.runtime.sendNativeMessage(NATIVE, { type: "lookup", url });
-  } catch (e) {
-    return; // En cas de doute technique, on ne casse jamais la navigation.
+// Vérifie l'adresse d'un onglet : liste locale (natif) + flair local (risk.js). Rien ne sort de l'iPhone.
+// Appelée au départ d'une navigation (force), puis à son arrivée et par le script de page : une redirection
+// serveur change l'adresse sans nouveau départ, et Safari ne signale pas toujours chaque navigation.
+async function inspect(tabId, url, force) {
+  if (!url.startsWith("http:") && !url.startsWith("https:")) return;
+  if (!force && latest.get(tabId) === url) return; // déjà vue pour cette navigation
+  latest.set(tabId, url);
+  noteNavigation(tabId, url);
+  const hops = hopsBefore(tabId);
+  const risk = CharlesRisk.urlRisk(url, { hops });
+
+  let reply = null;
+  if (!isClean(url)) { // retour arrière, rechargement, lien déjà vu : zéro appel natif
+    try { reply = await api.runtime.sendNativeMessage(NATIVE, { type: "lookup", url }); } catch (e) { /* le flair suffit */ }
+    if (latest.get(tabId) !== url) return; // la personne est déjà ailleurs
+    if (reply && reply.listed !== true) markClean(url);
   }
-  if (latest.get(details.tabId) !== url) return; // la personne est déjà ailleurs
-  if (!reply || reply.listed !== true) { markClean(url); return; }
+  const listed = reply?.listed === true;
+  if (!listed && !risk.interrupt) return; // louche sans plus : la page s'ouvre, Charle la surveille (escort.js)
 
   const { allow } = await allowed();
   if (allow.includes(url)) return;
@@ -79,26 +103,28 @@ api.webNavigation.onBeforeNavigate.addListener(async (details) => {
   // toujours bloqué (un même nom d'hôte peut héberger des pages piégées, ex. sites.google.com).
   const host = hostOf(url);
   if ((await escorted()).escort.includes(host) || (await trustedHosts()).includes(host)) {
+    if (!listed) return;
     let verdict;
     try { verdict = (await api.runtime.sendNativeMessage(NATIVE, { type: "confirm", url }))?.verdict; } catch (e) { return; }
-    if (verdict !== "malicious" || latest.get(details.tabId) !== url) return;
+    if (verdict !== "malicious") return;
   }
+  if (latest.get(tabId) !== url) return;
 
-  api.tabs.update(details.tabId, {
-    url: api.runtime.getURL("blocked.html") + "?h=" + encodeURIComponent(reply.host || host) + "&u=" + encodeURIComponent(url),
+  // Listé : blocked.html confirme auprès du serveur. Simple flair (k=risk) : il explique pourquoi, sans serveur.
+  api.tabs.update(tabId, {
+    url: api.runtime.getURL("blocked.html") + "?h=" + encodeURIComponent(reply?.host || host) + "&u=" + encodeURIComponent(url) +
+      (listed ? "" : "&k=risk&n=" + hops),
   });
+}
+
+api.webNavigation.onBeforeNavigate.addListener((details) => {
+  if (details.frameId === 0) inspect(details.tabId, details.url, true);
+});
+api.webNavigation.onCommitted.addListener((details) => {
+  if (details.frameId === 0) inspect(details.tabId, details.url, false); // adresse finale, après redirections
 });
 
-// Charle s'affiche sur chaque page du site accompagné, et nulle part ailleurs (aucun coût pour les autres sites).
-api.webNavigation.onDOMContentLoaded.addListener(async (details) => {
-  if (details.frameId !== 0) return;
-  if (!(await escorted()).escort.includes(hostOf(details.url))) return;
-  try {
-    await api.scripting.executeScript({ target: { tabId: details.tabId }, files: ["escort.js"] });
-  } catch (e) { /* page spéciale ou onglet fermé : rien à faire */ }
-});
-
-api.tabs.onRemoved.addListener((tabId) => latest.delete(tabId));
+api.tabs.onRemoved.addListener((tabId) => { latest.delete(tabId); trail.delete(tabId); });
 
 // Capture de l'écran visible, compressée au plus petit qui reste lisible : on essaie des réglages de plus en
 // plus légers jusqu'à passer sous SCREENSHOT_TARGET. JPEG ré-encodé = aucune métadonnée conservée.
@@ -141,6 +167,18 @@ api.runtime.onMessage.addListener((message, sender, sendResponse) => {
         if (host) next.push(host);
         await saveEscort(store, next.slice(-20));
         sendResponse({ ok: !!host });
+        break;
+      }
+      case "pageState": { // depuis escort.js, sur chaque page : que doit faire Charle ici ?
+        const tabId = sender.tab?.id;
+        const url = sender.tab?.url || "";
+        if (tabId !== undefined) inspect(tabId, url, false); // filet de sécurité, sans attendre
+        const host = hostOf(url);
+        sendResponse({
+          escort: (await escorted()).escort.includes(host),
+          trusted: (await trustedHosts()).includes(host),
+          hops: tabId === undefined ? 0 : hopsBefore(tabId),
+        });
         break;
       }
       case "unescort": { // depuis escort.js : « Plus besoin, merci »

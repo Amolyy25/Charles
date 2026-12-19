@@ -1,4 +1,5 @@
-// Page affichée dès qu'un lien est dans la liste locale. Charle raconte ce qui se passe, puis donne son avis.
+// Page affichée dès qu'un lien est dans la liste locale, ou que le flair local (risk.js) le trouve très louche
+// (k=risk : pas de liste, donc pas de serveur à interroger). Charle raconte ce qui se passe, puis donne son avis.
 const api = typeof browser !== "undefined" ? browser : chrome;
 const $ = (id) => document.getElementById(id);
 const q = new URLSearchParams(location.search);
@@ -8,6 +9,8 @@ function safeHttpURL(raw) {
 }
 const original = safeHttpURL(q.get("u") || "");
 const host = q.get("h") || "";
+const flagged = q.get("k") === "risk";
+const risk = original && globalThis.CharlesRisk ? CharlesRisk.urlRisk(original, { hops: Number(q.get("n")) || 0 }) : null;
 
 const main = document.documentElement; // l'humeur colore tout l'écran
 const send = async (type) => {
@@ -24,6 +27,7 @@ const show = (id, on = true) => { $(id).hidden = !on; };
 async function verify() {
   $("host").textContent = host;
   if (!original) return warn(false);
+  if (flagged) return suspect();
 
   const slow = setTimeout(() => say("Mon serveur traîne un peu…", "Je reste avec toi."), 4000);
   const reply = await send("confirm");
@@ -32,7 +36,7 @@ async function verify() {
   const verdict = reply && reply.verdict;
   if (verdict === "malicious") return danger();
   if (verdict === "suspicious") return warn(reply.confirmed === true);
-  if (verdict === "safe") return clear();
+  if (verdict === "safe") return risk && risk.interrupt ? suspect() : clear();
   warn(false); // réponse inattendue : jamais de feu vert sans confirmation
 }
 
@@ -69,6 +73,22 @@ function mid(on) {
   $("back").className = can ? "btn secondary" : "btn primary";
   $("continue").textContent = can ? "Y aller seul" : "Ouvrir quand même";
   show("footer", !can && !!original); // accompagnée, la personne signale directement depuis Charle sur le site
+}
+
+// Pas dans les listes, mais l'adresse elle-même trahit l'arnaque : on dit pourquoi, et on propose de venir.
+function suspect() {
+  say("Hmm, ce site est louche.", "Tu peux y aller, mais regarde pourquoi. Tu veux que je t'accompagne ?");
+  const list = $("why-list");
+  list.textContent = "";
+  for (const r of (risk ? risk.reasons : []).slice(0, 3)) {
+    const li = document.createElement("li");
+    li.dataset.tone = "bad";
+    li.textContent = r.text;
+    list.append(li);
+  }
+  show("why", list.childElementCount > 0);
+  settle("warn", "Charle : site louche");
+  mid(true);
 }
 
 function clear() {
@@ -129,6 +149,7 @@ $("escort").addEventListener("click", async () => {
   say("Super, je viens avec toi !", "Je serai toujours là, en haut à droite. Appuie sur moi si un truc te paraît bizarre.");
   show("actions", false);
   show("findings", false);
+  show("why", false);
   show("escort-actions");
   $("say").focus();
 });
@@ -191,6 +212,7 @@ $("look").addEventListener("click", async () => {
     li.textContent = s.title;
     list.append(li);
   }
+  show("why", false);
   show("findings");
   $("say").focus();
 });

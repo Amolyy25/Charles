@@ -4,7 +4,10 @@
   "description": "Vous prévient avant d'ouvrir un lien dangereux.",
   "version": "1.0",
   "icons": { "48": "icon-48.png", "96": "icon-96.png", "128": "icon-128.png" },
-  "background": { "scripts": ["background.js"], "persistent": false },
-  "permissions": ["webNavigation", "nativeMessaging", "tabs", "storage", "scripting"],
+  "background": { "scripts": ["risk.js", "background.js"], "persistent": false },
+  "content_scripts": [
+    { "matches": ["http://*/*", "https://*/*"], "js": ["risk.js", "escort.js"], "run_at": "document_idle" }
+  ],
+  "permissions": ["webNavigation", "nativeMessaging", "tabs", "storage"],
   "host_permissions": ["http://*/*", "https://*/*"]
 }
