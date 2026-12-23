@@ -13,6 +13,13 @@ const flagged = q.get("k") === "risk";
 const risk = original && globalThis.CharlesRisk ? CharlesRisk.urlRisk(original, { hops: Number(q.get("n")) || 0 }) : null;
 
 const main = document.documentElement; // l'humeur colore tout l'écran
+const charle = CharlesMascot.create({ mood: "thinking" });
+$("charle").append(charle.svg);
+const MOODS = { danger: "protecting", warn: "alert", clear: "celebrating" };
+function setState(state) {
+  main.dataset.state = state;
+  charle.mood(MOODS[state]);
+}
 const send = async (type) => {
   try { return await api.runtime.sendMessage({ type, url: original }); } catch (e) { return null; }
 };
@@ -41,7 +48,7 @@ async function verify() {
 }
 
 function settle(state, title) {
-  main.dataset.state = state;
+  setState(state);
   document.title = title;
   show("site", !!host);
   show("actions");
@@ -92,7 +99,7 @@ function suspect() {
 }
 
 function clear() {
-  main.dataset.state = "clear";
+  setState("clear");
   document.title = "Charle : tout va bien";
   say("Fausse alerte, tout va bien !", "J'ouvre le site…");
   show("clear-actions");
@@ -148,12 +155,13 @@ $("report").addEventListener("click", async () => {
 
 $("escort").addEventListener("click", async () => {
   if ((await send("escort"))?.ok !== true) { // ne jamais promettre de venir si ça n'a pas marché
+    charle.mood("sad");
     say("Oups, je n'arrive pas à venir avec toi.", "Tu peux faire demi-tour, ou y aller seul en restant prudent.");
     show("escort", false);
     return $("say").focus();
   }
   await send("allow");
-  main.dataset.state = "clear"; // Charle est content de venir
+  setState("clear"); // Charle est content de venir
   say("Super, je viens avec toi !", "Je serai toujours là, en haut à droite. Appuie sur moi si un truc te paraît bizarre.");
   show("actions", false);
   show("findings", false);
@@ -183,6 +191,7 @@ $("look").addEventListener("click", async () => {
   show("look-note", false);
   show("continue", false);
   main.dataset.busy = "true";
+  charle.mood("thinking");
   const started = Date.now();
   const tick = () => {
     const s = Math.round((Date.now() - started) / 1000);
@@ -197,6 +206,7 @@ $("look").addEventListener("click", async () => {
   show("continue", !!original);
 
   if (!result || typeof result.score !== "number") {
+    charle.mood("sad");
     say("Ça n'a pas marché.", FAILED[result && result.error] || "Réessaie plus tard.");
     $("look").textContent = "Réessayer";
     show("look");
@@ -209,7 +219,7 @@ $("look").addEventListener("click", async () => {
   };
   const [title, state] = verdicts[result.verdict] || ["Voilà ce que j'ai vu.", "warn"];
   say(title, result.verdict === "safe" ? "Reste prudent quand même : il était dans ma liste." : "");
-  main.dataset.state = state;
+  setState(state);
   mid(state === "warn");
   $("score").textContent = String(result.score);
   const list = $("reasons");

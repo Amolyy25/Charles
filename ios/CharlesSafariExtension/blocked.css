@@ -31,7 +31,7 @@ main {
 html, main { background: var(--surface); transition: background-color .4s ease; }
 
 /* Charle */
-.charle-wrap { position: relative; width: 9.5rem; margin-top: 1rem; }
+.charle-wrap { position: relative; width: 11rem; margin-top: 1.25rem; }
 
 /* Pastille d'état, la même que dans l'app : elle éclot, puis son signe se dessine. Décorative, la bulle dit tout. */
 .mark { display: none; position: absolute; right: -.25rem; bottom: 0; width: 2.75rem; height: 2.75rem; overflow: visible; }
@@ -40,7 +40,7 @@ html, main { background: var(--surface); transition: background-color .4s ease; 
 .mark .wave { fill: none; stroke: var(--accent); stroke-width: 2; opacity: 0; }
 .mark path { display: none; fill: none; stroke: var(--bubble); stroke-width: 4.5; stroke-linecap: round; stroke-linejoin: round; }
 [data-state="danger"] .mark-danger, [data-state="warn"] .mark-warn, [data-state="clear"] .mark-clear { display: inline; }
-.charle { display: block; width: 100%; height: auto; overflow: visible; }
+#charle { aspect-ratio: 1; } /* dessiné par charle.js */
 
 /* La bulle : c'est Charle qui parle, en police arrondie. */
 .bubble {
@@ -106,31 +106,7 @@ footer { text-align: center; margin-top: .25rem; }
 
 @media (prefers-contrast: more) { :root, [data-state] { --muted: var(--ink); } .bubble { outline: 2px solid var(--ink); } }
 
-/* Charle (panda roux) : décoratif, l'information passe par la bulle (role=status). */
-:root { --charle-outline: #2a1414; --charle-body: #3d2020; }
-@media (prefers-color-scheme: dark) { :root { --charle-outline: #fbe6cc; --charle-body: #5a3636; } }
-.charle .ol { stroke: var(--charle-outline); stroke-width: 3; stroke-linejoin: round; }
-.charle .or { fill: #d9622b; } .charle .deep { fill: #a8481a; } .charle .cream { fill: #fbe6cc; }
-.charle .body { fill: var(--charle-body); } .charle .ink { fill: #231111; } .charle .white { fill: #fff; }
-.charle .earin { fill: #5b2a1e; } .charle .shield { fill: #3c6bc4; }
-.charle .brow { fill: none; stroke: #4a1d12; stroke-width: 4; stroke-linecap: round; }
-.charle .mouth { fill: none; stroke: #231111; stroke-width: 3; stroke-linecap: round; }
-/* Animations seulement si la personne ne demande pas de les réduire ; sinon la pose reste statique. */
-
-/* Humeurs : sourcils doux par défaut, froncés quand il protège. */
-.charle .brow-stern, .charle .mouth-smile { display: none; }
-[data-state="danger"] .charle .brow-stern, [data-state="warn"] .charle .brow-stern { display: inline; }
-[data-state="danger"] .charle .brow-soft, [data-state="warn"] .charle .brow-soft { display: none; }
-[data-state="clear"] .charle .mouth-smile { display: inline; }
-[data-state="clear"] .charle .mouth-flat { display: none; }
-
 @media (prefers-reduced-motion: no-preference) {
-  .charle-fig { transform-origin: 100px 200px; animation: breathe 3.8s ease-in-out infinite; }
-  .charle-eyes { transform-box: fill-box; transform-origin: center; animation: blink 5.3s infinite; }
-  [data-state="checking"] .charle-eyes, [data-busy] .charle-eyes { animation: look 1.6s ease-in-out infinite; }
-  [data-state="checking"] .head, [data-busy] .head { transform-origin: 100px 150px; animation: tilt 3.2s ease-in-out infinite; }
-  [data-state="danger"] .charle-fig { animation: halt .45s ease-out; }
-  [data-state="clear"] .charle-fig { animation: hop .5s ease-out 2; }
   .typing i { animation: dot 1.2s ease-in-out infinite; }
   .typing i:nth-child(2) { animation-delay: .15s; } .typing i:nth-child(3) { animation-delay: .3s; }
   .btn { transition: transform .35s cubic-bezier(.3, 2.2, .5, 1), box-shadow .35s cubic-bezier(.3, 2.2, .5, 1); }
@@ -153,10 +129,4 @@ footer { text-align: center; margin-top: .25rem; }
 @keyframes wave { from { opacity: .8; transform: scale(.9); } to { opacity: 0; transform: scale(1.8); } }
 @keyframes no { 20%, 60% { transform: translateX(-4px); } 40%, 80% { transform: translateX(4px); } }
 @keyframes rise { from { opacity: 0; transform: translateY(14px); } }
-@keyframes breathe { 50% { transform: scale(.994, 1.016); } }
-@keyframes blink { 0%, 93%, 100% { transform: scaleY(1); } 95.5% { transform: scaleY(.08); } }
-@keyframes look { 0%, 100% { transform: translateX(0); } 30% { transform: translateX(-5px); } 70% { transform: translateX(5px); } }
-@keyframes tilt { 50% { transform: rotate(-4deg); } }
-@keyframes halt { 30% { transform: translateY(-6px) scale(1.03); } }
-@keyframes hop { 40% { transform: translateY(-10px); } }
 @keyframes dot { 0%, 60%, 100% { transform: translateY(0); opacity: .4; } 30% { transform: translateY(-.25rem); opacity: 1; } }

@@ -8,6 +8,7 @@ ios/
 ├── project.yml                définition du projet (xcodegen)
 ├── CharlesCore/               Swift Package PUR (sans UI) : normalisation, snapshot, API, journal : partagé app + extension
 ├── Charles/                   App SwiftUI (MVVM) : DesignSystem/, Features/, App/, Localizable.xcstrings
+├── Mascot/                    dessin de Charle (art.mjs), source unique de l'app et de l'extension
 ├── CharlesSafariExtension/    Safari Web Extension : handler natif Swift + background.js + blocked.html
 └── CharlesUITests/            UI tests (onboarding, vérification, audit d'accessibilité Xcode)
 ```
@@ -28,6 +29,12 @@ Tests :
 ```bash
 (cd CharlesCore && swift test)                     # 22 tests : vecteurs, dichotomie, parsing API, journal, dialogues
 xcodebuild -project Charles.xcodeproj -scheme Charles -destination 'platform=iOS Simulator,name=iPhone 17' test   # UI tests
+```
+
+Modifier Charle : le dessin est dans `Mascot/art.mjs`, l'animation web dans `Mascot/rig.js` et `rig.css`, l'animation native dans
+`Charles/Mascot/NativeCharleAvatar.swift`. Puis exporter (images de l'app, `CharlePart.swift` et `charle.js` sont générés) :
+```bash
+node Mascot/build.mjs
 ```
 
 ## 1. Configurer le backend

@@ -10,49 +10,7 @@
 <body>
   <main id="main">
     <div class="charle-wrap">
-      <svg class="charle" viewBox="0 0 200 200" aria-hidden="true" focusable="false">
-          <g class="charle-fig">
-            <g transform="translate(44 160) rotate(-18)">
-              <clipPath id="tail-clip"><ellipse cx="0" cy="0" rx="42" ry="24"/></clipPath>
-              <g clip-path="url(#tail-clip)">
-                <rect class="or" x="-42" y="-24" width="12" height="48"/><rect class="deep" x="-30" y="-24" width="12" height="48"/>
-                <rect class="or" x="-18" y="-24" width="12" height="48"/><rect class="deep" x="-6" y="-24" width="12" height="48"/>
-                <rect class="or" x="6" y="-24" width="12" height="48"/><rect class="deep" x="18" y="-24" width="12" height="48"/>
-                <rect class="or" x="30" y="-24" width="12" height="48"/>
-              </g>
-              <ellipse class="ol" cx="0" cy="0" rx="42" ry="24" fill="none"/>
-            </g>
-            <ellipse class="body ol" cx="100" cy="158" rx="49" ry="38"/>
-            <path class="or ol" d="M85 117 L115 117 L100 147 Z"/>
-            <ellipse class="body ol" cx="78" cy="190" rx="14" ry="7.5"/><ellipse class="body ol" cx="122" cy="190" rx="14" ry="7.5"/>
-            <path class="shield" d="M100 144 L120 151 V167 C120 180 110 187 100 190 C90 187 80 180 80 167 V151 Z"/>
-            <path d="M91 166 l7 7 l12 -13" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
-            <g class="head">
-              <ellipse class="cream ol" cx="38" cy="118" rx="15" ry="11" transform="rotate(18 38 118)"/>
-              <ellipse class="cream ol" cx="162" cy="118" rx="15" ry="11" transform="rotate(-18 162 118)"/>
-              <g transform="rotate(-22 54 78) translate(0 78) scale(1 1.06) translate(0 -78)">
-                <path class="cream ol" d="M34.64 78 Q32 46.8 54 30 Q76 46.8 73.36 78 Z"/>
-                <path class="earin" d="M45.2 74 Q44 58.4 54 50 Q64 58.4 62.8 74 Z"/>
-              </g>
-              <g transform="rotate(22 146 78) translate(0 78) scale(1 1.06) translate(0 -78)">
-                <path class="cream ol" d="M126.64 78 Q124 46.8 146 30 Q168 46.8 165.36 78 Z"/>
-                <path class="earin" d="M137.2 74 Q136 58.4 146 50 Q156 58.4 154.8 74 Z"/>
-              </g>
-              <ellipse class="or ol" cx="100" cy="100" rx="66" ry="52"/>
-              <ellipse class="cream" cx="70" cy="101" rx="23" ry="18" transform="rotate(-14 70 101)"/>
-              <ellipse class="cream" cx="130" cy="101" rx="23" ry="18" transform="rotate(14 130 101)"/>
-              <ellipse class="cream" cx="100" cy="120" rx="29" ry="20"/>
-              <path class="brow brow-stern" d="M56 72.4 Q70 69.4 84 85.6"/><path class="brow brow-stern" d="M144 72.4 Q130 69.4 116 85.6"/><path class="brow brow-soft" d="M58 76 Q70 66 82 72"/><path class="brow brow-soft" d="M142 76 Q130 66 118 72"/>
-              <g class="charle-eyes">
-                <ellipse class="ink" cx="71" cy="100" rx="13" ry="15"/><circle class="white" cx="75" cy="94" r="4.5"/><circle class="white" cx="67" cy="106" r="2"/>
-                <ellipse class="ink" cx="129" cy="100" rx="13" ry="15"/><circle class="white" cx="133" cy="94" r="4.5"/><circle class="white" cx="125" cy="106" r="2"/>
-              </g>
-              <ellipse class="ink" cx="100" cy="111" rx="6.5" ry="4.5"/><rect class="ink" x="98.75" y="115.5" width="2.5" height="5"/>
-              <path class="mouth mouth-flat" d="M87 122.5 Q100 122.2 113 122.5"/><path class="mouth mouth-smile" d="M87 121 Q100 133 113 121"/>
-            </g>
-            <ellipse class="body ol" cx="72.8" cy="160.8" rx="12" ry="13"/><ellipse class="body ol" cx="127.2" cy="160.8" rx="12" ry="13"/>
-          </g>
-        </svg>
+      <div id="charle"></div>
       <svg class="mark" viewBox="0 0 44 44" aria-hidden="true" focusable="false">
         <circle class="wave" cx="22" cy="22" r="21"/><circle cx="22" cy="22" r="22"/>
         <path class="mark-clear" pathLength="1" d="M14 23 L20 28.5 L30.5 16.5"/>
@@ -106,6 +64,7 @@
       <p id="report-status" role="status" tabindex="-1"></p>
     </footer>
   </main>
+  <script src="charle.js"></script>
   <script src="risk.js"></script>
   <script src="blocked.js"></script>
 </body>

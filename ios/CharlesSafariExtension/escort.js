@@ -19,7 +19,7 @@
   const hops = Number(state.hops) || 0;
 
   // L'interface n'est construite qu'à sa première apparition : sur la plupart des pages, jamais.
-  let host, root, me, panel, mark, title, sub, buttons;
+  let host, root, me, charle, panel, mark, title, sub, buttons;
   function build() {
     host = document.createElement("div");
     host.id = "charle-escort";
@@ -34,7 +34,6 @@
   .me { width: 3.5rem; height: 3.5rem; padding: .2rem; border: 0; border-radius: 50%; cursor: pointer;
     background: #fffaf3; box-shadow: 0 2px 10px rgba(23, 32, 43, .25); display: grid; place-items: center; }
   .me:focus-visible, button:focus-visible { outline: 3px solid currentColor; outline-offset: 2px; }
-  .me svg { width: 100%; height: 100%; overflow: visible; }
   .panel { position: absolute; top: 4.25rem; right: 0; width: min(19rem, calc(100vw - 1.5rem));
     background: #fffaf3; border-radius: 1.5rem; padding: 1.125rem 1.125rem 1rem; box-shadow: 0 8px 30px rgba(23, 32, 43, .25); }
   .panel::before { content: ""; position: absolute; top: -.5rem; right: 1.25rem; width: 1rem; height: 1rem;
@@ -61,19 +60,12 @@
     background: none; color: #5b4d4b; font-size: 1.4rem; cursor: pointer; }
   [hidden] { display: none !important; }
   .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
-  .worried .brow-stern, .worried .mouth-flat { display: inline; }
-  .worried .brow-soft, .worried .mouth-smile { display: none; }
   .worried { box-shadow: 0 0 0 3px #e8a33d, 0 2px 10px rgba(23, 32, 43, .25); }
-  .or { fill: #d9622b; } .cream { fill: #fbe6cc; } .ol { stroke: #2a1414; stroke-width: 3; stroke-linejoin: round; }
-  .ink { fill: #231111; } .white { fill: #fff; } .earin { fill: #5b2a1e; }
-  .brow { fill: none; stroke: #4a1d12; stroke-width: 4; stroke-linecap: round; } .brow-stern, .mouth-flat { display: none; }
-  .mouth { fill: none; stroke: #231111; stroke-width: 3; stroke-linecap: round; }
   @media (prefers-color-scheme: dark) {
     .wrap { color: #f6eee9; } .me, .panel { background: #302936; } p, .plain, .close { color: #c6b9c2; }
     .primary { --edge: #4a78c8; background: #8ab4ff; color: #0b1220; }
     .secondary { --edge: #586a92; background: #302936; color: #8ab4ff; }
     .mark { color: #5dd68a; } .mark .tick { stroke: #0b1220; } .mark .ring { stroke: #8ab4ff; }
-    .ol { stroke: #fbe6cc; }
   }
   @media (prefers-reduced-motion: no-preference) {
     .me { animation: hello .5s ease-out; } .panel { animation: pop .18s ease-out; transform-origin: top right; }
@@ -101,9 +93,7 @@
     60% { transform: rotate(-6deg); } 80% { transform: rotate(4deg); } }
 </style>
 <div class="wrap">
-  <button class="me" type="button" aria-label="Charle : signaler ce site" aria-expanded="false">
-    <svg viewBox="22 24 156 112" aria-hidden="true"><g class="head"> <ellipse class="cream ol" cx="38" cy="118" rx="15" ry="11" transform="rotate(18 38 118)"/> <ellipse class="cream ol" cx="162" cy="118" rx="15" ry="11" transform="rotate(-18 162 118)"/> <g transform="rotate(-22 54 78) translate(0 78) scale(1 1.06) translate(0 -78)"> <path class="cream ol" d="M34.64 78 Q32 46.8 54 30 Q76 46.8 73.36 78 Z"/> <path class="earin" d="M45.2 74 Q44 58.4 54 50 Q64 58.4 62.8 74 Z"/> </g> <g transform="rotate(22 146 78) translate(0 78) scale(1 1.06) translate(0 -78)"> <path class="cream ol" d="M126.64 78 Q124 46.8 146 30 Q168 46.8 165.36 78 Z"/> <path class="earin" d="M137.2 74 Q136 58.4 146 50 Q156 58.4 154.8 74 Z"/> </g> <ellipse class="or ol" cx="100" cy="100" rx="66" ry="52"/> <ellipse class="cream" cx="70" cy="101" rx="23" ry="18" transform="rotate(-14 70 101)"/> <ellipse class="cream" cx="130" cy="101" rx="23" ry="18" transform="rotate(14 130 101)"/> <ellipse class="cream" cx="100" cy="120" rx="29" ry="20"/> <path class="brow brow-stern" d="M56 72.4 Q70 69.4 84 85.6"/><path class="brow brow-stern" d="M144 72.4 Q130 69.4 116 85.6"/><path class="brow brow-soft" d="M58 76 Q70 66 82 72"/><path class="brow brow-soft" d="M142 76 Q130 66 118 72"/> <g class="charle-eyes"> <ellipse class="ink" cx="71" cy="100" rx="13" ry="15"/><circle class="white" cx="75" cy="94" r="4.5"/><circle class="white" cx="67" cy="106" r="2"/> <ellipse class="ink" cx="129" cy="100" rx="13" ry="15"/><circle class="white" cx="133" cy="94" r="4.5"/><circle class="white" cx="125" cy="106" r="2"/> </g> <ellipse class="ink" cx="100" cy="111" rx="6.5" ry="4.5"/><rect class="ink" x="98.75" y="115.5" width="2.5" height="5"/> <path class="mouth mouth-flat" d="M87 122.5 Q100 122.2 113 122.5"/><path class="mouth mouth-smile" d="M87 121 Q100 133 113 121"/> </g></svg>
-  </button>
+  <button class="me" type="button" aria-label="Charle : signaler ce site" aria-expanded="false"></button>
   <div class="panel" role="dialog" aria-labelledby="t" hidden>
     <button class="close" type="button" aria-label="Fermer">×</button>
     <svg id="m" class="mark" viewBox="0 0 44 44" aria-hidden="true" hidden><circle class="wave" cx="22" cy="22" r="21"/><circle class="disc" cx="22" cy="22" r="22"/><path class="tick" pathLength="1" d="M14 23 L20 28.5 L30.5 16.5"/><circle class="ring" pathLength="1" cx="22" cy="22" r="18"/></svg>
@@ -115,6 +105,8 @@
 </div>`;
 
     me = root.querySelector(".me");
+    charle = globalThis.CharlesMascot.create({ headOnly: true });
+    me.append(charle.svg);
     panel = root.querySelector(".panel");
     mark = root.getElementById("m");
     title = root.getElementById("t");
@@ -133,10 +125,13 @@
   const frames = () => new Promise((ok) => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(ok, 120))));
 
   // Une « vue » = ce que dit Charle + les boutons qui y répondent.
-  // tone : "busy" pendant un envoi, "done" quand il a réussi.
+  // tone : "busy" pendant un envoi, "done" quand il a réussi, "failed" sinon. Charle en prend l'humeur.
+  const MOODS = { busy: "thinking", done: "happy", failed: "sad" };
+  const mood = (tone) => charle.mood(MOODS[tone] || (me.classList.contains("worried") ? "alert" : "idle"));
   function view(t, s, actions, { focus = true, tone = "" } = {}) {
     appear();
-    mark.toggleAttribute("hidden", !tone);
+    mood(tone);
+    mark.toggleAttribute("hidden", tone !== "busy" && tone !== "done");
     mark.dataset.tone = tone;
     title.textContent = t;
     sub.textContent = s;
@@ -159,6 +154,7 @@
   function close() {
     reporting = false;
     panel.hidden = true;
+    mood();
     me.setAttribute("aria-expanded", "false");
     me.focus();
   }
@@ -190,7 +186,7 @@
       view("Ça n'a pas marché.", "Je n'ai pas réussi à l'enregistrer. Réessaie dans un moment.", [
         ["Réessayer", "primary", sendTrust],
         ["Fermer", "plain", close],
-      ]);
+      ], { tone: "failed" });
     }
   }
   const ask = () => (reporting = true) && view("Je peux prendre une capture de l'écran ?",
@@ -217,7 +213,7 @@
       view("Ça n'a pas marché.", "Je n'ai pas réussi à l'envoyer. Réessaie dans un moment.", [
         ["Réessayer", "primary", () => report(withScreenshot)],
         ["Fermer", "plain", close],
-      ]);
+      ], { tone: "failed" });
     }
   }
 
@@ -320,6 +316,7 @@
     me.classList.remove("shake");
     void me.offsetWidth; // relance la secousse
     me.classList.add("shake");
+    mood();
     if (reporting) return; // ne coupe pas un signalement en cours
     const [t, what, tip] = SAY[kind];
     if (doubt) {
