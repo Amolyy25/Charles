@@ -15,7 +15,7 @@ struct CharleCompanion: View {
     var body: some View {
         let coach = model.charle
         if !coach.isHidden {
-            VStack(spacing: 2) {
+            VStack(spacing: 12) {
                 ZStack(alignment: .bottom) {
                     if let bubble = coach.bubble, bubble.spot == spot {
                         CharleBubble(text: bubble.text, informative: bubble.informative)

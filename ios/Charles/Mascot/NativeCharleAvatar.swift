@@ -1,144 +1,348 @@
 import CharlesCore
 import SwiftUI
 
+// Le dessin vient de `ios/Mascot/art.mjs` (images `Charle/…`, une par pièce, vectorielles). Ici, on ne fait que
+// poser, tourner et fondre ces images : aucune courbe n'est recalculée d'une image à l'autre, le GPU fait le reste.
+
 // MARK: - Pose : tout ce qui change d'une humeur à l'autre
 
-/// Paramètres continus du visage et du corps. Chaque humeur en a une ; SwiftUI interpole entre deux poses
-/// (spring court) parce que tout passe par des propriétés animables.
-private struct CharlePose {
-    var eyeOpen: CGFloat = 1          // 1 yeux ronds, 0 yeux fermés (arc)
-    var eyeScale: CGFloat = 1
-    var lid: CGFloat = -0.5           // courbure des yeux fermés : +1 joyeux (^), -1 endormi (‿)
-    var gaze = CGPoint.zero
-    var browTilt: CGFloat = 0         // + sévère (intérieur bas), - triste (intérieur haut)
-    var browRaiseL: CGFloat = 0
-    var browRaiseR: CGFloat = 0
-    var mouthCurve: CGFloat = 0.6     // + sourire, - moue
-    var mouthOpen: CGFloat = 0
-    var earDroop: CGFloat = 0
-    var earPerk: CGFloat = 0
-    var pawLiftL: CGFloat = 0
-    var pawLiftR: CGFloat = 0
-    var headTilt: Double = 0
-    var headDrop: CGFloat = 0
-    var glyph: Glyph = .none
+/// Chaque humeur est une pose, chaque valeur un nombre : SwiftUI interpole de l'une à l'autre en ressort.
+/// Les pièces propres à une humeur (bouche, paupières, pattes…) ont un poids de 0 (rangée) à 1 (en place).
+private struct CharlePose: VectorArithmetic {
+    private var v = SIMD32<Double>(repeating: 0)
 
-    enum Glyph { case none, question, ticks, zzz, shield }
+    static let zero = CharlePose()
+    static func + (a: Self, b: Self) -> Self { var r = a; r.v += b.v; return r }
+    static func - (a: Self, b: Self) -> Self { var r = a; r.v -= b.v; return r }
+    mutating func scale(by k: Double) { v *= k }
+    var magnitudeSquared: Double { (v * v).sum() }
+
+    enum Channel: Int {
+        case headTilt, headDrop, browTilt, browRaise, browRaiseRight, earPerk, gazeX, gazeY, eyeScale
+        case eyesOpen, eyesJoy, eyesSleep, lidStern, lidSad
+        case smile, pout, oh, joy, blush
+        case sitting, legLeft, legRight, palms, mitts, chin, shield, curled, earsDown
+        case ticks, question, zzz, tear
+    }
+    subscript(_ c: Channel) -> Double {
+        get { v[c.rawValue] }
+        set { v[c.rawValue] = newValue }
+    }
+
+    private init() {}
 
     init(_ mood: CharleMood) {
+        for c in [Channel.eyeScale, .eyesOpen, .sitting, .legLeft, .legRight] { self[c] = 1 }
+        var mouth = Channel.smile
         switch mood {
-        case .idle: break
+        case .idle: self[.headTilt] = -2
         case .happy:
-            mouthCurve = 1; mouthOpen = 0.35; browRaiseL = 0.3; browRaiseR = 0.3; earPerk = 0.2
+            mouth = .joy; self[.blush] = 1; self[.browRaise] = 2; self[.browRaiseRight] = 2; self[.earPerk] = 0.3
         case .thinking:
-            gaze = CGPoint(x: 0.7, y: -0.7); browRaiseL = 0.1; browRaiseR = 0.9; mouthCurve = 0.05
-            headTilt = 6; pawLiftR = 0.7; glyph = .question
+            mouth = .pout; self[.headTilt] = -7; self[.gazeX] = 1.6; self[.gazeY] = -2.4; self[.browRaiseRight] = 4
+            self[.chin] = 1; self[.legRight] = 0; self[.question] = 1
         case .alert:
-            eyeScale = 1.12; browRaiseL = 0.9; browRaiseR = 0.9; mouthCurve = 0; mouthOpen = 0.6
-            earPerk = 1; glyph = .ticks
+            mouth = .oh; self[.headDrop] = -2; self[.browRaise] = 4; self[.browRaiseRight] = 4; self[.earPerk] = 1
+            self[.eyeScale] = 1.06; self[.ticks] = 1
         case .protecting:
-            browTilt = 1; mouthCurve = -0.05; earPerk = 0.5; pawLiftL = 0.4; pawLiftR = 0.4; glyph = .shield
+            self[.lidStern] = 1; self[.browTilt] = 22; self[.browRaise] = -1; self[.browRaiseRight] = -1; self[.earPerk] = 0.5
+            self[.shield] = 1; self[.mitts] = 1; self[.legLeft] = 0; self[.legRight] = 0
         case .sleeping:
-            eyeOpen = 0; lid = -1; mouthCurve = 0.3; earDroop = 0.5; headDrop = 14; browRaiseL = -0.3; browRaiseR = -0.3
-            glyph = .zzz
+            self[.eyesOpen] = 0; self[.eyesSleep] = 1; self[.headDrop] = 44; self[.curled] = 1; self[.sitting] = 0
+            self[.legLeft] = 0; self[.legRight] = 0; self[.zzz] = 1; self[.headTilt] = 0
         case .celebrating:
-            eyeOpen = 0; lid = 1; mouthCurve = 1; mouthOpen = 1; pawLiftL = 1; pawLiftR = 1; earPerk = 0.3; glyph = .ticks
+            mouth = .joy; self[.eyesOpen] = 0; self[.eyesJoy] = 1; self[.blush] = 1; self[.browRaise] = 2; self[.browRaiseRight] = 2
+            self[.palms] = 1; self[.legLeft] = 0; self[.legRight] = 0; self[.earPerk] = 0.3; self[.ticks] = 1
         case .sad:
-            eyeScale = 0.95; gaze = CGPoint(x: 0, y: 0.5); browTilt = -1; browRaiseL = 0.3; browRaiseR = 0.3
-            mouthCurve = -1; earDroop = 1
+            mouth = .pout; self[.lidSad] = 1; self[.browTilt] = -14; self[.gazeY] = 1.2; self[.headDrop] = 3
+            self[.earsDown] = 1; self[.tear] = 1
+        }
+        self[mouth] = 1
+    }
+
+    /// Une caresse : les yeux rient et les joues rosissent, le reste de l'humeur ne bouge pas.
+    mutating func delight() {
+        for c in [Channel.smile, .pout, .oh, .eyesOpen] { self[c] = 0 }
+        for c in [Channel.joy, .eyesJoy, .blush] { self[c] = 1 }
+    }
+}
+
+// MARK: - Vie : ce qui bouge tout seul, en fonction de l'heure seulement (aucun état, aucune tâche)
+
+private struct CharleLife {
+    let t: Double
+    let running: Bool
+
+    /// Nombre pseudo-aléatoire stable (0…1) pour la n-ième période : irrégulier, mais sans mémoire.
+    private func noise(_ n: Double, _ salt: Double) -> Double {
+        let x = sin(n * 12.9898 + salt * 78.233) * 43758.5453
+        return x - x.rounded(.down)
+    }
+    func wave(_ period: Double, lag: Double = 0) -> Double { running ? sin((t - lag) * 2 * .pi / period) : 0 }
+    func phase(_ period: Double, offset: Double = 0) -> Double {
+        let p = t / period + offset
+        return p - p.rounded(.down)
+    }
+    /// Avancement (0…1) d'un geste bref qui tombe à un moment imprévisible de chaque période, sinon nil.
+    private func moment(every period: Double, lasting d: Double, salt: Double) -> Double? {
+        guard running else { return nil }
+        let n = (t / period).rounded(.down), start = noise(n, salt) * (period - d)
+        let p = (t - n * period - start) / d
+        return (0...1).contains(p) ? p : nil
+    }
+
+    /// 1 = paupières fermées. Un clignement sur quatre environ est double.
+    var blink: Double {
+        guard let p = moment(every: 3.6, lasting: 0.42, salt: 1) else { return 0 }
+        let double = noise((t / 3.6).rounded(.down), 2) < 0.25
+        let q = p * 2
+        guard q < 1 || double else { return 0 }
+        return pow(sin(q.truncatingRemainder(dividingBy: 1) * .pi), 0.7)
+    }
+    /// Une oreille frémit, puis s'amortit.
+    func earFlick(left: Bool) -> Double {
+        guard let p = moment(every: 6.5, lasting: 0.55, salt: left ? 3 : 4) else { return 0 }
+        return sin(p * .pi * 4) * (1 - p) * 9
+    }
+    /// Petits coups d'œil : le regard se pose ailleurs, y reste, revient.
+    var glance: CGPoint {
+        guard let p = moment(every: 7, lasting: 1.7, salt: 5) else { return .zero }
+        let hold = smooth(p / 0.1) * (1 - smooth((p - 0.88) / 0.12))
+        let n = (t / 7).rounded(.down)
+        return CGPoint(x: (noise(n, 6) < 0.5 ? -2.6 : 2.6) * hold, y: (noise(n, 7) - 0.5) * 2 * hold)
+    }
+    func smooth(_ x: Double) -> Double { let c = min(max(x, 0), 1); return c * c * (3 - 2 * c) }
+}
+
+// MARK: - Le pantin : pièces, pivots, poids
+
+private struct CharleRig: View, Animatable {
+    var pose: CharlePose
+    let mood: CharleMood
+    let animating: Bool
+    let dizzy: Bool
+    let seed: Double
+    /// Points d'écran par unité du dessin (200 × 200).
+    let k: CGFloat
+
+    var animatableData: CharlePose {
+        get { pose }
+        set { pose = newValue }
+    }
+
+    var body: some View {
+        // Pause réelle : hors écran ou avec « Réduire les animations », le TimelineView ne tourne plus.
+        TimelineView(.animation(minimumInterval: 1.0 / 60, paused: !animating)) { ctx in
+            figure(CharleLife(t: animating ? ctx.date.timeIntervalSinceReferenceDate.truncatingRemainder(dividingBy: 100_000) + seed : 0,
+                              running: animating))
+        }
+        // La pose est déjà interpolée ici : sans ça, chaque pièce serait animée une deuxième fois.
+        .transaction { $0.animation = nil }
+    }
+
+    private func figure(_ life: CharleLife) -> some View {
+        let asleep = pose[.curled], party = mood == .celebrating ? 1.0 : 0
+        // La respiration mène ; la tête, la houppette et la queue suivent avec un temps de retard.
+        let period = mood == .sleeping ? 5.2 : 3.6
+        let breath = life.wave(period), late = life.wave(period, lag: 0.18), later = life.wave(period, lag: 0.36)
+        // Petits sauts de joie : arc de parabole, écrasement au sol.
+        let hop = life.running ? life.phase(0.62) : 0.5
+        let air = party * (life.running ? 4 * hop * (1 - hop) : 0)
+        let squash = party * (life.running ? pow(1 - 4 * hop * (1 - hop), 3) : 0)
+        let sit = pose[.sitting]
+
+        return ZStack {
+            part(.shadow).scaleEffect(1 - air * 0.2, anchor: at(100, 192))
+            ZStack {
+                if asleep > 0.01 { part(.curl).opacity(unit(asleep)) }
+                if sit > 0.01 {
+                    ZStack {
+                        part(.tail).rotationEffect(.degrees(1.5 + (party > 0 ? life.wave(0.62) : later) * 5.5), anchor: at(62, 184))
+                        part(.torso)
+                        if pose[.legLeft] > 0.01 { part(.leg).opacity(unit(pose[.legLeft])) }
+                        if pose[.legRight] > 0.01 { part(.leg, right: true).opacity(unit(pose[.legRight])) }
+                    }
+                    .opacity(unit(sit))
+                }
+                head(life, later: later, hop: squash)
+                    .rotationEffect(.degrees(pose[.headTilt] + late * 0.9 + (mood == .thinking ? life.wave(4.2) * 2 : 0)), anchor: at(100, 118))
+                    .offset(y: (pose[.headDrop] - late * 1.1) * k)
+                if asleep > 0.01 { part(.arms).opacity(unit(asleep)) }
+                hands(life, breath: breath)
+            }
+            .scaleEffect(x: 1 - breath * 0.005 + squash * 0.045, y: 1 + breath * (asleep > 0.5 ? 0.016 : 0.008) - squash * 0.055, anchor: at(100, 194))
+            .offset(y: -air * 10 * k)
+            glyphs(life, lift: air * 10)
+        }
+        .frame(width: 200 * k, height: 200 * k)
+    }
+
+    private func head(_ life: CharleLife, later: Double, hop: Double) -> some View {
+        let down = pose[.earsDown], blink = life.blink
+        return ZStack {
+            ForEach([false, true], id: \.self) { right in
+                let side: Double = right ? 1 : -1, x: CGFloat = right ? 138 : 62
+                if down > 0.01 {
+                    part(.earSad, right: right)
+                        .rotationEffect(.degrees(side * (life.wave(3.6, lag: 0.3) * 1.5 - (1 - down) * 34)), anchor: at(x, 56))
+                        .opacity(unit(down * 2 - 0.4))
+                }
+                if down < 0.99 {
+                    part(.ear, right: right)
+                        .scaleEffect(y: 1 + pose[.earPerk] * 0.07 - hop * 0.08, anchor: at(x, 56))
+                        .rotationEffect(.degrees(side * down * 40 + life.earFlick(left: !right) + side * later * 0.8), anchor: at(x, 56))
+                        .opacity(unit(1.6 - down * 2))
+                }
+            }
+            part(.face)
+            ForEach([false, true], id: \.self) { right in
+                if pose[.blush] > 0.01 { part(.blush, right: right).opacity(unit(pose[.blush])) }
+                eye(life, right: right, blink: blink)
+                part(.brow, right: right)
+                    .rotationEffect(.degrees(pose[.browTilt] * (right ? -1 : 1)), anchor: at(right ? 125 : 75, 59))
+                    .offset(y: (-pose[right ? .browRaiseRight : .browRaise] + blink * 1.2) * k)
+            }
+            part(.nose)
+            mouth(.mouthSmile, pose[.smile])
+            mouth(.mouthPout, pose[.pout])
+            mouth(.mouthOh, pose[.oh])
+            mouth(.mouthJoy, pose[.joy])
+            part(.hair)
+                .scaleEffect(y: 1 - hop * 0.16, anchor: at(100, 34))
+                .rotationEffect(.degrees(later * 3.5), anchor: at(100, 34))
+            if pose[.tear] > 0.01 { tear(life) }
         }
     }
-}
 
-// MARK: - Couleurs (le panda garde ses couleurs ; seuls le contour et le corps s'adaptent au mode sombre)
-
-private struct CharleColors {
-    let orange = Color(red: 0.851, green: 0.384, blue: 0.169)
-    let orangeDeep = Color(red: 0.659, green: 0.282, blue: 0.102)
-    let cream = Color(red: 0.984, green: 0.902, blue: 0.800)
-    let ink = Color(red: 0.137, green: 0.067, blue: 0.067)
-    let brow = Color(red: 0.290, green: 0.114, blue: 0.071)
-    let blue = Color(red: 0.235, green: 0.420, blue: 0.769)
-    let gold = Color(red: 0.961, green: 0.651, blue: 0.137)
-    let body: Color
-    let outline: Color
-    init(_ scheme: ColorScheme) {
-        if scheme == .dark {
-            body = Color(red: 0.353, green: 0.212, blue: 0.212); outline = Color(red: 0.984, green: 0.902, blue: 0.800)
-        } else {
-            body = Color(red: 0.239, green: 0.125, blue: 0.125); outline = Color(red: 0.165, green: 0.078, blue: 0.078)
+    private func mouth(_ p: CharlePart, _ w: Double) -> some View {
+        Group {
+            if w > 0.01 { part(p).scaleEffect(0.5 + 0.5 * w, anchor: at(100, 103)).opacity(unit(w * 2 - 0.5)) }
         }
     }
-}
 
-// MARK: - Formes animables
+    private func eye(_ life: CharleLife, right: Bool, blink: Double) -> some View {
+        let c = CGPoint(x: right ? 125 : 75, y: 82), anchor = at(c.x, c.y)
+        let open = pose[.eyesOpen], s = pose[.eyeScale], glance = life.glance
+        // En réflexion, le regard passe lentement d'un côté à l'autre.
+        let ponder = mood == .thinking && life.running ? (life.smooth(life.wave(4.2) * 2 + 0.5) - 1) * 3.6 : 0
+        // Le blanc de l'œil laisse 3 unités de jeu : la pupille n'en sort jamais.
+        let gx = min(max(pose[.gazeX] + ponder + (mood == .thinking ? 0 : glance.x), -3.2), 3.2)
+        let gy = min(max(pose[.gazeY] + 1 + glance.y, -2.4), 2.4)
+        return ZStack {
+            if open > 0.01 {
+                ZStack {
+                    part(.eyeWhite, right: right, at: c)
+                    if dizzy {
+                        SpiralShape().stroke(Color(red: 0.13, green: 0.08, blue: 0.1), style: StrokeStyle(lineWidth: 2.4 * k, lineCap: .round))
+                            .frame(width: 22 * k, height: 22 * k)
+                            .rotationEffect(.degrees(life.phase(1) * (right ? -360 : 360)))
+                            .position(x: c.x * k, y: c.y * k)
+                    } else {
+                        part(.pupil, at: c).offset(x: gx * k, y: gy * k)
+                    }
+                    part(.eyeRing, right: right, at: c)
+                    lid(.lidStern, pose[.lidStern], right: right, at: c)
+                    lid(.lidSad, pose[.lidSad], right: right, at: c)
+                }
+                .scaleEffect(x: s * (1 + blink * 0.06), y: max(0.06, s * open * (1 - blink * 0.94)), anchor: anchor)
+                .opacity(unit(open * 3))
+            }
+            if pose[.eyesJoy] > 0.01 {
+                part(.eyeJoy, right: right, at: c).scaleEffect(y: max(0.1, pose[.eyesJoy]), anchor: anchor).opacity(unit(pose[.eyesJoy] * 2 - 0.6))
+            }
+            if pose[.eyesSleep] > 0.01 {
+                part(.eyeSleep, right: right, at: CGPoint(x: c.x, y: c.y + 6)).opacity(unit(pose[.eyesSleep] * 2 - 0.6))
+            }
+        }
+    }
 
-private struct EarShape: Shape {
-    func path(in r: CGRect) -> Path {
-        var p = Path()
-        p.move(to: CGPoint(x: r.minX + r.width * 0.06, y: r.maxY))
-        p.addQuadCurve(to: CGPoint(x: r.midX, y: r.minY), control: CGPoint(x: r.minX, y: r.minY + r.height * 0.35))
-        p.addQuadCurve(to: CGPoint(x: r.maxX - r.width * 0.06, y: r.maxY), control: CGPoint(x: r.maxX, y: r.minY + r.height * 0.35))
-        p.closeSubpath()
-        return p
+    private func lid(_ p: CharlePart, _ w: Double, right: Bool, at c: CGPoint) -> some View {
+        Group {
+            if w > 0.01 { part(p, right: right, at: c).scaleEffect(y: 0.2 + 0.8 * w, anchor: at(c.x, c.y - 18)).opacity(unit(w * 3)) }
+        }
     }
-}
 
-private struct ChestShape: Shape {
-    func path(in r: CGRect) -> Path {
-        var p = Path()
-        p.move(to: CGPoint(x: r.minX, y: r.minY)); p.addLine(to: CGPoint(x: r.maxX, y: r.minY))
-        p.addLine(to: CGPoint(x: r.midX, y: r.maxY)); p.closeSubpath()
-        return p
+    private func hands(_ life: CharleLife, breath: Double) -> some View {
+        let shield = pose[.shield], mitts = pose[.mitts], palms = pose[.palms], chin = pose[.chin]
+        let guarding = life.wave(2.4) * 0.8
+        // Trois petites tapes au menton, puis une pause.
+        let tap = life.running ? max(0, sin(life.phase(2.8) * 6 * .pi)) * (life.phase(2.8) < 0.5 ? 1 : 0) * 4 : 0
+        return ZStack {
+            if shield > 0.01 {
+                part(.shield).scaleEffect(1.12 * (0.4 + 0.6 * shield), anchor: at(100, 162)).offset(y: ((1 - shield) * 14 - guarding) * k).opacity(unit(shield * 2))
+            }
+            ForEach([false, true], id: \.self) { right in
+                let side: Double = right ? 1 : -1
+                if mitts > 0.01 {
+                    part(.mitt, right: right).offset(x: -side * 4 * k, y: (26 + (1 - mitts) * 18 - guarding) * k).opacity(unit(mitts * 2))
+                }
+                if palms > 0.01 {
+                    let wave = life.running ? life.wave(0.62, lag: right ? 0.31 : 0) : 0
+                    part(.palm, right: right)
+                        .rotationEffect(.degrees(wave * 11), anchor: at(right ? 126 : 74, 150))
+                        .offset(y: ((1 - palms) * 24 - abs(wave) * 2) * k).opacity(unit(palms * 2))
+                }
+            }
+            if chin > 0.01 {
+                part(.chin).rotationEffect(.degrees(tap), anchor: at(132, 150)).offset(y: (1 - chin) * 24 * k).opacity(unit(chin * 2))
+            }
+        }
     }
-}
 
-private struct MouthShape: Shape {
-    var curve: CGFloat
-    var open: CGFloat
-    var animatableData: AnimatablePair<CGFloat, CGFloat> {
-        get { .init(curve, open) }
-        set { curve = newValue.first; open = newValue.second }
-    }
-    func path(in r: CGRect) -> Path {
-        let w = r.width * (1 - 0.35 * open), y = r.midY - r.height * 0.25
-        let l = CGPoint(x: r.midX - w / 2, y: y), rt = CGPoint(x: r.midX + w / 2, y: y)
-        let dip = curve * r.height * 0.5
-        var p = Path()
-        p.move(to: l)
-        p.addQuadCurve(to: rt, control: CGPoint(x: r.midX, y: y + dip))
-        p.addQuadCurve(to: l, control: CGPoint(x: r.midX, y: y + dip + open * r.height * 1.1))
-        return p
-    }
-}
+    // MARK: Pictogrammes
 
-private struct BrowShape: Shape {
-    var tilt: CGFloat
-    var raise: CGFloat
-    let isLeft: Bool
-    var animatableData: AnimatablePair<CGFloat, CGFloat> {
-        get { .init(tilt, raise) }
-        set { tilt = newValue.first; raise = newValue.second }
+    private func glyphs(_ life: CharleLife, lift: Double) -> some View {
+        let ticks = pose[.ticks], question = pose[.question], party = mood == .celebrating
+        let beat = life.wave(party ? 0.62 : 1.1)
+        return ZStack {
+            if ticks > 0.01 {
+                glyph(.tick, x: 91, y: 1 - beat - lift, turn: -10, scale: ticks * (1.08 + beat * 0.12), opacity: ticks * 2)
+                glyph(.tick, x: 109, y: 1 - beat - lift, turn: 16, scale: ticks * (1.08 + beat * 0.12), opacity: ticks * 2)
+            }
+            if party {
+                ForEach(0..<2, id: \.self) { i in
+                    let p = life.running ? life.phase(1.24, offset: Double(i) / 2) : 0.5
+                    glyph(.star, x: i == 0 ? 14 : 188, y: i == 0 ? 44 : 58, turn: p * 90, scale: sin(p * .pi) * 1.2 * unit(pose[.palms]), opacity: 1)
+                }
+            }
+            if question > 0.01 {
+                glyph(.question, x: 180, y: 24 - life.wave(2.2) * 2, turn: 8 + life.wave(2.2, lag: 0.3) * 4, scale: 0.2 + 0.8 * question, opacity: question * 2)
+            }
+            if pose[.zzz] > 0.01 {
+                // Les « z » montent en serpentant, grandissent et s'effacent.
+                ForEach(0..<3, id: \.self) { i in
+                    let p = life.phase(4.2, offset: Double(i) / 3 + 0.2)
+                    glyph(.zed, x: 134 + p * 40 + sin(p * 9) * 4, y: 66 - p * 56, turn: sin(p * 7) * 10, scale: 0.45 + p * 0.75,
+                          opacity: pose[.zzz] * sin(p * .pi) * 1.6)
+                }
+            }
+        }
     }
-    func path(in r: CGRect) -> Path {
-        let base = r.midY - raise * r.height * 0.9
-        let inner = CGPoint(x: isLeft ? r.maxX : r.minX, y: base + tilt * r.height * 0.8)
-        let outer = CGPoint(x: isLeft ? r.minX : r.maxX, y: base - tilt * r.height * 0.3)
-        var p = Path()
-        p.move(to: outer)
-        p.addQuadCurve(to: inner, control: CGPoint(x: r.midX, y: min(inner.y, outer.y) - r.height * 0.25))
-        return p
-    }
-}
 
-private struct ClosedEyeShape: Shape {
-    var curve: CGFloat
-    var animatableData: CGFloat { get { curve } set { curve = newValue } }
-    func path(in r: CGRect) -> Path {
-        var p = Path()
-        p.move(to: CGPoint(x: r.minX, y: r.midY))
-        p.addQuadCurve(to: CGPoint(x: r.maxX, y: r.midY), control: CGPoint(x: r.midX, y: r.midY - curve * r.height * 1.4))
-        return p
+    private func tear(_ life: CharleLife) -> some View {
+        let p = life.running ? life.phase(3.6) : 0.3
+        let fall = max(0, (p - 0.42) / 0.33)
+        return glyph(.tear, x: 62 - fall * 4, y: 101 + fall * fall * 22, turn: 0, scale: life.smooth(p / 0.18), opacity: pose[.tear] * 2 * (1 - fall))
+    }
+
+    private func glyph(_ p: CharlePart, x: Double, y: Double, turn: Double, scale: Double, opacity: Double) -> some View {
+        part(p, at: CGPoint(x: x, y: y))
+            .rotationEffect(.degrees(turn), anchor: at(x, y)).scaleEffect(max(scale, 0.01), anchor: at(x, y)).opacity(unit(opacity))
+    }
+
+    // MARK: Outils
+
+    private func at(_ x: CGFloat, _ y: CGFloat) -> UnitPoint { UnitPoint(x: x / 200, y: y / 200) }
+    private func unit(_ x: Double) -> Double { min(max(x, 0), 1) }
+
+    /// Une pièce, à sa place. `right` : la même en miroir. `at` : où poser une pièce dessinée autour de (0, 0).
+    private func part(_ p: CharlePart, right: Bool = false, at c: CGPoint? = nil) -> some View {
+        let b = p.box
+        let x = c.map { $0.x + (right ? -b.midX : b.midX) } ?? (right ? 200 - b.midX : b.midX)
+        return Image("Charle/\(p.rawValue)").resizable()
+            .frame(width: b.width * k, height: b.height * k)
+            .scaleEffect(x: right ? -1 : 1)
+            .position(x: x * k, y: ((c?.y ?? 0) + b.midY) * k)
     }
 }
 
@@ -163,9 +367,10 @@ struct NativeCharleAvatar: CharleAvatar {
 
     @Environment(\.accessibilityReduceMotion) private var systemReduceMotion
     @Environment(\.charleForceStatic) private var forceStatic
-    @Environment(\.colorScheme) private var scheme
-    @State private var blink = false
     @State private var dizzy = false
+    @State private var delighted = false
+    /// Décale l'horloge de chaque Charle : deux avatars à l'écran ne clignent pas en chœur.
+    @State private var seed = Double.random(in: 0..<1000)
 
     init(mood: CharleMood, input: CharleInput = CharleInput()) {
         self.mood = mood
@@ -175,215 +380,84 @@ struct NativeCharleAvatar: CharleAvatar {
     private var reduceMotion: Bool { systemReduceMotion || forceStatic }
     private var animating: Bool { input.isActive && !reduceMotion }
 
+    private var pose: CharlePose {
+        var p = CharlePose(mood)
+        // Il ne rit que s'il n'a rien de sérieux à dire.
+        if delighted, [.idle, .happy, .celebrating].contains(mood) { p.delight() }
+        p[.gazeX] += input.gaze.x * 3
+        p[.gazeY] += input.gaze.y * 2.4
+        p[.headTilt] += input.gaze.x * 3
+        return p
+    }
+
     var body: some View {
         GeometryReader { geo in
-            // Pause réelle : hors écran ou avec « Réduire les animations », le TimelineView ne tourne plus.
-            TimelineView(.animation(minimumInterval: 1.0 / 30, paused: !animating)) { ctx in
-                let t = animating ? ctx.date.timeIntervalSinceReferenceDate : 0
-                figure(time: t)
-                    .frame(width: 200, height: 200)
-                    .scaleEffect(geo.size.width / 200, anchor: .topLeading)
-                    .frame(width: geo.size.width, height: geo.size.width, alignment: .topLeading)
-            }
+            let k = geo.size.width / 200
+            CharleRig(pose: pose, mood: mood, animating: animating, dizzy: dizzy, seed: seed, k: k)
+                .animation(reduceMotion ? nil : .spring(duration: 0.45, bounce: 0.35), value: pose)
+                .modifier(Reactions(mood: mood, input: input, still: reduceMotion, k: k))
         }
         .aspectRatio(1, contentMode: .fit)
-        .animation(reduceMotion ? nil : .spring(duration: 0.4, bounce: 0.3), value: mood)
-        .task(id: animating) { await blinkLoop() }
-        .task(id: input.shakeCount) { await dizzyPulse() }
+        .task(id: input.shakeCount) { await pulse($dizzy, after: input.shakeCount, for: 1.6) }
+        .task(id: input.tapCount) { await pulse($delighted, after: input.tapCount, for: 1.1) }
     }
 
-    // Clignement à intervalles irréguliers, uniquement tant que l'animation est permise et visible.
-    private func blinkLoop() async {
-        guard animating else { blink = false; return }
-        while !Task.isCancelled {
-            try? await Task.sleep(for: .seconds(Double.random(in: 2.2...5.8)))
-            guard !Task.isCancelled else { return }
-            for _ in 0..<(Int.random(in: 0..<5) == 0 ? 2 : 1) {
-                withAnimation(.easeInOut(duration: 0.07)) { blink = true }
-                try? await Task.sleep(for: .milliseconds(110))
-                withAnimation(.easeInOut(duration: 0.09)) { blink = false }
-                try? await Task.sleep(for: .milliseconds(140))
+    private func pulse(_ flag: Binding<Bool>, after count: Int, for seconds: Double) async {
+        guard count > 0, !reduceMotion else { return }
+        flag.wrappedValue = true
+        try? await Task.sleep(for: .seconds(seconds))
+        if !Task.isCancelled { flag.wrappedValue = false }
+    }
+}
+
+/// Gestes brefs du corps entier : rebond en changeant d'humeur, saut au toucher (avec un cœur), tête qui tourne quand on secoue.
+private struct Reactions: ViewModifier {
+    let mood: CharleMood
+    let input: CharleInput
+    let still: Bool
+    let k: CGFloat
+
+    private struct Hop { var y = 0.0; var sx = 1.0; var sy = 1.0 }
+
+    func body(content: Content) -> some View {
+        content
+            .keyframeAnimator(initialValue: Hop(), trigger: still ? .idle : mood) { view, v in
+                view.scaleEffect(x: v.sx, y: v.sy, anchor: .bottom)
+            } keyframes: { _ in
+                KeyframeTrack(\.sy) { CubicKeyframe(0.93, duration: 0.1); CubicKeyframe(1.05, duration: 0.15); SpringKeyframe(1, duration: 0.4, spring: .bouncy) }
+                KeyframeTrack(\.sx) { CubicKeyframe(1.05, duration: 0.1); CubicKeyframe(0.97, duration: 0.15); SpringKeyframe(1, duration: 0.4, spring: .bouncy) }
             }
-        }
+            .keyframeAnimator(initialValue: Hop(), trigger: still ? 0 : input.tapCount) { view, v in
+                view.scaleEffect(x: v.sx, y: v.sy, anchor: .bottom).offset(y: v.y * k)
+            } keyframes: { _ in
+                // Il s'accroupit, saute, retombe, amortit.
+                KeyframeTrack(\.y) { LinearKeyframe(0, duration: 0.09); CubicKeyframe(-20, duration: 0.17); CubicKeyframe(0, duration: 0.17); LinearKeyframe(0, duration: 0.3) }
+                KeyframeTrack(\.sy) { CubicKeyframe(0.88, duration: 0.09); CubicKeyframe(1.07, duration: 0.14); CubicKeyframe(1.02, duration: 0.18); CubicKeyframe(0.9, duration: 0.07); SpringKeyframe(1, duration: 0.4, spring: .bouncy) }
+                KeyframeTrack(\.sx) { CubicKeyframe(1.08, duration: 0.09); CubicKeyframe(0.95, duration: 0.14); CubicKeyframe(0.99, duration: 0.18); CubicKeyframe(1.07, duration: 0.07); SpringKeyframe(1, duration: 0.4, spring: .bouncy) }
+            }
+            .overlay {
+                if !still { hearts }
+            }
+            .keyframeAnimator(initialValue: 0.0, trigger: still ? 0 : input.shakeCount) { view, r in
+                view.rotationEffect(.degrees(r), anchor: .bottom)
+            } keyframes: { _ in
+                KeyframeTrack { CubicKeyframe(-9, duration: 0.12); CubicKeyframe(9, duration: 0.2); CubicKeyframe(-7, duration: 0.2)
+                    CubicKeyframe(6, duration: 0.2); CubicKeyframe(-3, duration: 0.2); CubicKeyframe(0, duration: 0.2) }
+            }
     }
 
-    private func dizzyPulse() async {
-        guard input.shakeCount > 0, !reduceMotion else { return }
-        dizzy = true
-        try? await Task.sleep(for: .seconds(1.6))
-        if !Task.isCancelled { dizzy = false }
-    }
-
-    // MARK: Dessin (espace de 200 × 200)
-
-    @ViewBuilder private func figure(time t: TimeInterval) -> some View {
-        let c = CharleColors(scheme)
-        let pose = CharlePose(mood)
-        let breath = CGFloat(sin(t * 2 * .pi / 3.8))
-        let wag = Angle.degrees(Double(breath) * 3)
-        let lw: CGFloat = 3
-        let gx = pose.gaze.x + input.gaze.x, gy = pose.gaze.y + input.gaze.y
-        let eyeOpen = blink && pose.eyeOpen > 0.5 ? 0 : pose.eyeOpen
-        let lid = blink && pose.eyeOpen > 0.5 ? -0.6 : pose.lid
-
-        ZStack {
-            // Queue rayée
-            tail(c, lw: lw)
-                .rotationEffect(wag, anchor: UnitPoint(x: 0.9, y: 0.6))
-                .position(x: 44, y: 160)
-
-            // Corps
-            Ellipse().fill(c.body).overlay(Ellipse().stroke(c.outline, lineWidth: lw)).frame(width: 98, height: 76).position(x: 100, y: 158)
-            ChestShape().fill(c.orange).overlay(ChestShape().stroke(c.outline, style: StrokeStyle(lineWidth: lw, lineJoin: .round)))
-                .frame(width: 30, height: 30).position(x: 100, y: 132)
-            ForEach([78.0, 122.0], id: \.self) { x in
-                Ellipse().fill(c.body).overlay(Ellipse().stroke(c.outline, lineWidth: lw)).frame(width: 28, height: 15).position(x: x, y: 190)
-            }
-
-            // Bouclier tenu par Charle quand il protège
-            Image(systemName: "shield.fill")
-                .font(.system(size: 46, weight: .bold)).foregroundStyle(c.blue)
-                .overlay(Image(systemName: "checkmark").font(.system(size: 20, weight: .heavy)).foregroundStyle(.white))
-                .position(x: 100, y: 166)
-                .opacity(pose.glyph == .shield ? 1 : 0).scaleEffect(pose.glyph == .shield ? 1 : 0.4)
-
-            // Tête
-            head(c, pose: pose, lw: lw, gaze: CGPoint(x: gx, y: gy), eyeOpen: eyeOpen, lid: lid)
-                .rotationEffect(.degrees(pose.headTilt + Double(input.gaze.x) * 3), anchor: UnitPoint(x: 0.5, y: 0.8))
-                .offset(x: input.gaze.x * 3, y: pose.headDrop - breath * 1.5)
-
-            // Pattes avant
-            paw(c, lw: lw, lift: pose.pawLiftL, rest: CGPoint(x: 80, y: 172), up: CGPoint(x: 62, y: 144))
-            paw(c, lw: lw, lift: pose.pawLiftR, rest: CGPoint(x: 120, y: 172), up: CGPoint(x: 138, y: 144))
-
-            glyphs(c, pose: pose, breath: breath)
-        }
-        .frame(width: 200, height: 200)
-        .scaleEffect(x: 1 - breath * 0.006, y: 1 + breath * 0.016, anchor: .bottom)
-        .keyframeAnimator(initialValue: JumpValues(), trigger: reduceMotion ? 0 : input.tapCount) { view, v in
-            view.scaleEffect(x: v.sx, y: v.sy, anchor: .bottom).offset(y: v.y)
-        } keyframes: { _ in
-            KeyframeTrack(\.y) { CubicKeyframe(-18, duration: 0.14); CubicKeyframe(0, duration: 0.16); CubicKeyframe(-4, duration: 0.08); CubicKeyframe(0, duration: 0.08) }
-            KeyframeTrack(\.sy) { CubicKeyframe(1.06, duration: 0.14); CubicKeyframe(0.94, duration: 0.16); CubicKeyframe(1, duration: 0.16) }
-            KeyframeTrack(\.sx) { CubicKeyframe(0.95, duration: 0.14); CubicKeyframe(1.05, duration: 0.16); CubicKeyframe(1, duration: 0.16) }
-        }
-        .keyframeAnimator(initialValue: 0.0, trigger: reduceMotion ? 0 : input.shakeCount) { view, r in
-            view.rotationEffect(.degrees(r), anchor: .bottom)
-        } keyframes: { _ in
-            KeyframeTrack { CubicKeyframe(-9, duration: 0.12); CubicKeyframe(9, duration: 0.2); CubicKeyframe(-7, duration: 0.2)
-                CubicKeyframe(6, duration: 0.2); CubicKeyframe(-3, duration: 0.2); CubicKeyframe(0, duration: 0.2) }
-        }
-    }
-
-    private struct JumpValues { var y: CGFloat = 0; var sx: CGFloat = 1; var sy: CGFloat = 1 }
-
-    private func tail(_ c: CharleColors, lw: CGFloat) -> some View {
-        ZStack {
-            HStack(spacing: 0) {
-                ForEach(0..<7, id: \.self) { i in Rectangle().fill(i.isMultiple(of: 2) ? c.orange : c.orangeDeep) }
-            }
-            .frame(width: 84, height: 48)
-            .clipShape(Ellipse())
-            Ellipse().stroke(c.outline, lineWidth: lw).frame(width: 84, height: 48)
-        }
-        .rotationEffect(.degrees(-18))
-    }
-
-    private func paw(_ c: CharleColors, lw: CGFloat, lift: CGFloat, rest: CGPoint, up: CGPoint) -> some View {
-        Ellipse().fill(c.body).overlay(Ellipse().stroke(c.outline, lineWidth: lw)).frame(width: 24, height: 26)
-            .position(x: rest.x + (up.x - rest.x) * lift, y: rest.y + (up.y - rest.y) * lift)
-    }
-
-    private func head(_ c: CharleColors, pose: CharlePose, lw: CGFloat, gaze: CGPoint, eyeOpen: CGFloat, lid: CGFloat) -> some View {
-        ZStack {
-            // Oreilles
-            ForEach([true, false], id: \.self) { left in
-                let dir: Double = left ? -1 : 1
-                ZStack {
-                    EarShape().fill(c.cream).overlay(EarShape().stroke(c.outline, style: StrokeStyle(lineWidth: lw, lineJoin: .round)))
-                    EarShape().fill(Color(red: 0.357, green: 0.165, blue: 0.118)).frame(width: 20, height: 24).offset(y: 8)
-                }
-                .frame(width: 44, height: 48)
-                .scaleEffect(y: 1 + pose.earPerk * 0.12, anchor: .bottom)
-                .rotationEffect(.degrees(dir * (22 + Double(pose.earDroop) * 38)), anchor: .bottom)
-                .position(x: left ? 54 : 146, y: 56 + pose.earDroop * 10 - pose.earPerk * 4)
-            }
-            // Touffes de joues
-            ForEach([true, false], id: \.self) { left in
-                Ellipse().fill(c.cream).overlay(Ellipse().stroke(c.outline, lineWidth: lw)).frame(width: 30, height: 22)
-                    .rotationEffect(.degrees(left ? 18 : -18)).position(x: left ? 38 : 162, y: 118)
-            }
-            // Visage
-            Ellipse().fill(c.orange).overlay(Ellipse().stroke(c.outline, lineWidth: lw)).frame(width: 132, height: 104).position(x: 100, y: 100)
-            ForEach([true, false], id: \.self) { left in
-                Ellipse().fill(c.cream).frame(width: 46, height: 36).rotationEffect(.degrees(left ? -14 : 14))
-                    .position(x: left ? 70 : 130, y: 101)
-            }
-            Ellipse().fill(c.cream).frame(width: 58, height: 40).position(x: 100, y: 120)
-
-            // Sourcils
-            BrowShape(tilt: pose.browTilt, raise: pose.browRaiseL, isLeft: true)
-                .stroke(c.brow, style: StrokeStyle(lineWidth: 4, lineCap: .round)).frame(width: 28, height: 12).position(x: 70, y: 76)
-            BrowShape(tilt: pose.browTilt, raise: pose.browRaiseR, isLeft: false)
-                .stroke(c.brow, style: StrokeStyle(lineWidth: 4, lineCap: .round)).frame(width: 28, height: 12).position(x: 130, y: 76)
-
-            // Yeux
-            ForEach([true, false], id: \.self) { left in
-                eye(c, open: eyeOpen, lid: lid, scale: pose.eyeScale, gaze: gaze, mirrored: !left)
-                    .position(x: left ? 71 : 129, y: 100)
-            }
-
-            // Nez et bouche
-            Ellipse().fill(c.ink).frame(width: 13, height: 9).position(x: 100, y: 111)
-            Rectangle().fill(c.ink).frame(width: 2.5, height: 5).position(x: 100, y: 118)
-            ZStack {
-                MouthShape(curve: pose.mouthCurve, open: pose.mouthOpen).fill(Color(red: 0.42, green: 0.10, blue: 0.12))
-                    .opacity(min(1, pose.mouthOpen * 8))
-                MouthShape(curve: pose.mouthCurve, open: pose.mouthOpen)
-                    .stroke(c.ink, style: StrokeStyle(lineWidth: 3, lineCap: .round, lineJoin: .round))
-            }
-            .frame(width: 26, height: 14).position(x: 100, y: 126)
-        }
-        .frame(width: 200, height: 200)
-    }
-
-    private func eye(_ c: CharleColors, open: CGFloat, lid: CGFloat, scale: CGFloat, gaze: CGPoint, mirrored: Bool) -> some View {
-        ZStack {
-            if dizzy {
-                Circle().fill(.white).frame(width: 28, height: 28)
-                TimelineView(.animation(minimumInterval: 1.0 / 30, paused: !animating)) { ctx in
-                    SpiralShape().stroke(c.ink, lineWidth: 2.5).frame(width: 24, height: 24)
-                        .rotationEffect(.degrees((ctx.date.timeIntervalSinceReferenceDate * 360 * (mirrored ? -1 : 1)).truncatingRemainder(dividingBy: 360)))
-                }
-            } else {
-                ZStack {
-                    Ellipse().fill(c.ink).frame(width: 26 * scale, height: 30 * scale)
-                    Circle().fill(.white).frame(width: 9, height: 9).offset(x: 4, y: -6)
-                    Circle().fill(.white).frame(width: 4, height: 4).offset(x: -4, y: 6)
-                }
-                .offset(x: gaze.x * 4, y: gaze.y * 4)
-                .opacity(open)
-                ClosedEyeShape(curve: lid).stroke(c.ink, style: StrokeStyle(lineWidth: 4, lineCap: .round))
-                    .frame(width: 24, height: 10).opacity(1 - open)
-            }
-        }
-        .frame(width: 32, height: 34)
-    }
-
-    @ViewBuilder private func glyphs(_ c: CharleColors, pose: CharlePose, breath: CGFloat) -> some View {
-        let show = { (g: CharlePose.Glyph) -> Double in pose.glyph == g ? 1 : 0 }
-        Image(systemName: "questionmark").font(.system(size: 30, weight: .heavy)).foregroundStyle(c.blue)
-            .rotationEffect(.degrees(12)).position(x: 168, y: 34)
-            .opacity(show(.question)).scaleEffect(pose.glyph == .question ? 1 : 0.4)
-        Image(systemName: "zzz").font(.system(size: 34, weight: .heavy)).foregroundStyle(c.blue)
-            .position(x: 166, y: 32 + breath * 2).opacity(show(.zzz))
+    private var hearts: some View {
         ForEach(0..<3, id: \.self) { i in
-            let a = Double(i - 1) * 32
-            Capsule().fill(c.gold).frame(width: 6, height: 20)
-                .offset(y: -12).rotationEffect(.degrees(a), anchor: .bottom)
-                .position(x: 100 + CGFloat(i - 1) * 4, y: 24)
-                .opacity(show(.ticks))
+            let x = [38.0, 164, 178][i], size = [22.0, 26, 17][i], drift = [-12.0, 6, 14][i]
+            Image("Charle/heart").resizable().frame(width: size * k, height: size * k)
+                .keyframeAnimator(initialValue: 0.0, trigger: input.tapCount) { view, p in
+                    view.scaleEffect(min(1, p * 5)).offset(x: drift * p * k, y: -34 * p * k).opacity(p > 0 ? min(1, (1 - p) * 2.5) : 0)
+                } keyframes: { _ in
+                    KeyframeTrack { MoveKeyframe(0); LinearKeyframe(0, duration: 0.15 + Double(i) * 0.09); CubicKeyframe(1, duration: 0.85) }
+                }
+                .position(x: x * k, y: 48 * k)
         }
+        .allowsHitTesting(false)
     }
 }
 
