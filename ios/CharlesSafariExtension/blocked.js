@@ -108,6 +108,9 @@ function clear() {
   setTimeout(open, 1500);
 }
 
+// Sans écouteur tactile, Safari iOS n'applique pas :active : les boutons ne s'enfonceraient pas.
+document.addEventListener("touchstart", () => {}, { passive: true });
+
 // --- Boutons ------------------------------------------------------------------------------
 function goBack() {
   if (history.length > 1) history.back();
@@ -132,10 +135,15 @@ $("confirm-go").addEventListener("click", async () => {
 });
 
 $("report").addEventListener("click", async () => {
-  $("report").disabled = true;
+  const button = $("report"), status = $("report-status"), label = button.textContent;
+  button.disabled = true;
+  button.textContent = "J'envoie…";
   const ok = (await send("report"))?.ok === true;
-  $("report-status").textContent = ok ? "Merci, c'est noté !" : "Ça n'a pas marché. Réessaie plus tard.";
-  $("report").disabled = ok;
+  button.textContent = label;
+  button.disabled = false;
+  status.classList.toggle("done", ok);
+  status.textContent = ok ? "✓ Signalé, merci !" : "Ça n'a pas marché. Réessaie plus tard.";
+  if (ok) { show("report", false); status.focus(); }
 });
 
 $("escort").addEventListener("click", async () => {

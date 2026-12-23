@@ -106,12 +106,11 @@ struct EmptyState: View {
 struct ErrorState: View {
     let message: LocalizedStringKey
     var retryTitle: LocalizedStringKey = "Réessayer"
-    var isRetrying = false
     let retry: () -> Void
 
     var body: some View {
         EmptyStateLike(symbol: "exclamationmark.arrow.triangle.2.circlepath", message: message) {
-            Button(retryTitle, action: retry).buttonStyle(.charles(.secondary, loading: isRetrying)).disabled(isRetrying)
+            Button(retryTitle, action: retry).buttonStyle(.charles(.secondary))
         }
     }
 
@@ -150,9 +149,9 @@ struct AdaptiveStack<Content: View>: View {
 // MARK: - Toast
 
 enum ToastKind { case success, error, info
-    var tint: Color { switch self { case .success: Palette.safe; case .error: Palette.danger; case .info: Palette.accent } }
+    var tint: Color { status.tint }
     var mood: CharleMood { switch self { case .success: .celebrating; case .error: .sad; case .info: .idle } }
-    var badge: String { switch self { case .success: "checkmark"; case .error: "xmark"; case .info: "info" } }
+    var status: StatusKind { switch self { case .success: .success; case .error: .danger; case .info: .info } }
 }
 struct Toast: Identifiable, Equatable {
     let id = UUID()
@@ -163,8 +162,6 @@ struct Toast: Identifiable, Equatable {
 /// Notification en haut d'écran : grande, colorée, avec la tête de Charle et une pastille animée.
 struct ToastBanner: View {
     let toast: Toast
-    @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @State private var appeared = false
 
     var body: some View {
         HStack(spacing: 14) {
@@ -172,14 +169,7 @@ struct ToastBanner: View {
                 .environment(\.charleForceStatic, true)
                 .frame(width: 52, height: 52)
                 .overlay(alignment: .bottomTrailing) {
-                    Image(systemName: toast.kind.badge)
-                        .font(.caption.weight(.heavy))
-                        .foregroundStyle(.white)
-                        .frame(width: 22, height: 22)
-                        .background(Circle().fill(toast.kind.tint))
-                        .overlay(Circle().strokeBorder(Palette.card, lineWidth: 2))
-                        .scaleEffect(appeared || reduceMotion ? 1 : 0.1)
-                        .offset(x: 4, y: 4)
+                    StatusMark(kind: toast.kind.status, size: 24, delay: 0.2).offset(x: 4, y: 4)
                 }
                 .accessibilityHidden(true)
             Text(toast.message)
@@ -197,10 +187,6 @@ struct ToastBanner: View {
         .overlay(RoundedRectangle(cornerRadius: 22).strokeBorder(toast.kind.tint, lineWidth: 2))
         .shadow(color: toast.kind.tint.opacity(0.25), radius: 16, y: 6)
         .padding(.horizontal, 12)
-        .onAppear {
-            guard !reduceMotion else { return }
-            withAnimation(.spring(duration: 0.5, bounce: 0.6).delay(0.15)) { appeared = true }
-        }
         .accessibilityElement(children: .combine)
     }
 }

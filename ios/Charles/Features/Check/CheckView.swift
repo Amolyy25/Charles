@@ -19,7 +19,7 @@ struct CheckView: View {
             .padding(16)
             .reducedMotionSafe()
         }
-        .background(Palette.background)
+        .charlesBackground()
         .navigationTitle("Vérifier un lien")
         .scrollDismissesKeyboard(.interactively)
         .onAppear { if self.vm == nil { self.vm = vm } }
@@ -29,7 +29,7 @@ struct CheckView: View {
         @Bindable var vm = vm
         return Card {
             VStack(alignment: .leading, spacing: 12) {
-                Text("Quel lien voulez-vous vérifier ?").font(.headline)
+                Text("Un doute sur un lien ?").font(.headline)
                 TextField("https://…", text: $vm.input, axis: .vertical)
                     .textInputAutocapitalization(.never)
                     .autocorrectionDisabled()
@@ -41,6 +41,7 @@ struct CheckView: View {
                     .background(RoundedRectangle(cornerRadius: 12).fill(Palette.background))
                     .overlay(RoundedRectangle(cornerRadius: 12).strokeBorder(Color.secondary.opacity(0.5), lineWidth: 1))
                     .onSubmit { vm.check() }
+                    .shake(when: vm.phase == .error(.invalidInput))
                     .accessibilityLabel("Adresse du lien à vérifier")
                     .accessibilityIdentifier("linkField")
                 if dynamicTypeSize.isAccessibilitySize {
@@ -60,8 +61,7 @@ struct CheckView: View {
     }
 
     private func checkButton(_ vm: CheckViewModel) -> some View {
-        Button { focused = false; vm.check() } label: { Text("Vérifier") }
-            .buttonStyle(.charles())
+        ActionButton(title: "Vérifier", running: "Analyse…", phase: vm.isAnalyzing ? .running : .idle) { focused = false; vm.check() }
             .disabled(!vm.canCheck)
             .accessibilityIdentifier("checkButton")
     }
@@ -69,8 +69,8 @@ struct CheckView: View {
     @ViewBuilder private func resultArea(_ vm: CheckViewModel) -> some View {
         switch vm.phase {
         case .idle:
-            EmptyState(symbol: "link.badge.plus", title: "Un doute sur un lien ?",
-                       message: "Collez-le ici. Charles examine le site (adresse, certificat, âge, contenu de la page) et vous dit s'il est fiable.")
+            EmptyState(symbol: "link.badge.plus", title: "Colle-le, je m'en occupe",
+                       message: "Adresse, certificat, âge, contenu : j'examine tout.")
         case .analyzing(let host):
             AnalyzingCard(host: host, progress: vm.progress)
                 .transition(.opacity.combined(with: .move(edge: .bottom)))
@@ -83,7 +83,7 @@ struct CheckView: View {
     }
 }
 
-/// Pendant l'analyse serveur : barre qui démarre vite, suit l'analyse réelle jusqu'à 85 %, puis finit d'un trait.
+/// Pendant l'analyse serveur : le bouclier démarre vite, suit l'analyse réelle jusqu'à 85 %, puis se referme d'un trait.
 struct AnalyzingCard: View {
     let host: String
     let progress: Double
@@ -100,28 +100,21 @@ struct AnalyzingCard: View {
 
     var body: some View {
         Card {
-            VStack(alignment: .leading, spacing: 14) {
-                HStack(spacing: 12) {
-                    NativeCharleAvatar(mood: progress >= 1 ? .happy : .thinking)
-                        .frame(width: 56, height: 56)
-                        .accessibilityHidden(true)
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text("J'examine \(host)").font(.headline)
-                            .fixedSize(horizontal: false, vertical: true)
-                        Text(step).font(.subheadline).foregroundStyle(Palette.secondaryText)
-                            .contentTransition(.opacity)
-                            .animation(.easeInOut(duration: 0.25), value: step)
-                    }
+            VStack(spacing: 14) {
+                ShieldProgress(value: progress) {
+                    NativeCharleAvatar(mood: .thinking).frame(width: 78, height: 78)
                 }
-                ProgressBar(value: progress, tint: Palette.accent, height: 12)
-                HStack {
-                    Text("\(Int((progress * 100).rounded())) %")
-                        .font(.footnote.weight(.semibold).monospacedDigit())
-                        .contentTransition(.numericText(value: progress))
-                    Spacer()
-                    Text("Quelques secondes").font(.footnote).foregroundStyle(Palette.secondaryText)
+                .padding(.vertical, 8)
+                VStack(spacing: 4) {
+                    Text("J'examine \(host)").font(.headline)
+                    Text(step).font(.subheadline).foregroundStyle(Palette.secondaryText)
+                        .contentTransition(.opacity)
+                        .animation(.easeInOut(duration: 0.25), value: step)
                 }
+                .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
             }
+            .frame(maxWidth: .infinity)
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text("Analyse de \(host) en cours"))
@@ -234,7 +227,7 @@ struct ResultCard: View {
         guard verdict == .malicious, analysis.asVerdict != .malicious else { return analysis.signals }
         let local = LinkAnalysis.Signal(id: "local_list", severity: .danger, impact: 0,
                                         title: String(localized: "Dans ma liste de sites dangereux"),
-                                        detail: String(localized: "Ce lien figure dans la liste enregistrée sur ton iPhone. Je préfère te prévenir."))
+                                        detail: String(localized: "Je le connais déjà, et pas en bien."))
         return [local] + analysis.signals
     }
 
@@ -247,11 +240,14 @@ struct ResultCard: View {
                             .frame(width: 84, height: 84)
                             .background(Circle().fill(verdict.tint.opacity(0.14)))
                             .scaleEffect(revealed || reduceMotion ? 1 : 0.6)
+                            .overlay(alignment: .bottomTrailing) {
+                                StatusMark(kind: verdict.status, size: 34, delay: 0.25).offset(x: 6, y: 4)
+                            }
                             .accessibilityHidden(true)
                         VStack(alignment: .leading, spacing: 6) {
                             Text(verdict.title)
                                 .font(.caption.weight(.heavy)).textCase(.uppercase)
-                                .foregroundStyle(.white)
+                                .foregroundStyle(Palette.onAccent)
                                 .padding(.horizontal, 10).padding(.vertical, 4)
                                 .background(Capsule().fill(verdict.tint))
                             Text(verdict.charleHeadline).charlesDisplay(.title2).foregroundStyle(verdict.tint)
@@ -275,9 +271,7 @@ struct ResultCard: View {
                         Text("Ce que j'ai trouvé").font(.headline)
                         ForEach(Array(signals.enumerated()), id: \.element.id) { index, signal in
                             SignalRow(signal: signal)
-                                .opacity(revealed || reduceMotion ? 1 : 0)
-                                .offset(y: revealed || reduceMotion ? 0 : 14)
-                                .animation(.spring(duration: 0.5, bounce: 0.3).delay(0.35 + Double(index) * 0.07), value: revealed)
+                                .staggered(index, delay: 0.35)
                         }
                     }
                     .accessibilityIdentifier("signals")
@@ -285,19 +279,15 @@ struct ResultCard: View {
 
                 footer
                 if model.reportsEnabled {
-                    Button { confirmReport = true } label: {
-                        Label(vm.hasReported ? "Signalé, merci !" : "Signaler ce site", systemImage: vm.hasReported ? "checkmark.circle.fill" : "flag")
-                            .contentTransition(.symbolEffect(.replace))
-                    }
-                    .buttonStyle(CharlesLinkButtonStyle())
-                    .disabled(vm.hasReported || vm.isReporting || !model.isBackendConfigured)
+                    ActionButton(title: "Signaler ce site", symbol: "flag", running: "J'envoie…", success: "Signalé, merci !",
+                                 phase: vm.hasReported ? .success : vm.isReporting ? .running : .idle, kind: .secondary) { confirmReport = true }
+                    .disabled(!model.isBackendConfigured)
                     .confirmationDialog("Signaler ce site ?", isPresented: $confirmReport, titleVisibility: .visible) {
                         Button("Envoyer le signalement") { Task { await vm.report() } }
                         Button("Annuler", role: .cancel) {}
                     } message: {
-                        Text("Seul un code anonyme du lien est transmis, pour aider à protéger d'autres personnes.")
+                        Text("Seul un code anonyme du lien est envoyé.")
                     }
-                    .animation(.charles, value: vm.hasReported)
                     .accessibilityIdentifier("reportButton")
                 }
             }
@@ -316,13 +306,13 @@ struct ResultCard: View {
             }
         } else if let analysis = outcome.analysis {
             if analysis.partial {
-                Text("Je n'ai pas pu tout vérifier (la page n'a pas répondu à temps), mon avis repose sur moins d'indices.")
+                Text("La page n'a pas répondu à temps : j'ai moins d'indices.")
                     .font(.footnote).foregroundStyle(Palette.secondaryText)
             }
-            Text("Analysé par Charles. L'adresse n'est pas conservée.")
+            Text("Ton lien n'est pas conservé.")
                 .font(.footnote).foregroundStyle(Palette.secondaryText)
         } else {
-            Text("Ce lien est dans ma liste de sites dangereux, sur ton iPhone.")
+            Text("Déjà dans ma liste, sur ton iPhone.")
                 .font(.footnote).foregroundStyle(Palette.secondaryText)
             if vm.isRefining {
                 HStack(spacing: 8) {
@@ -354,10 +344,10 @@ extension Verdict {
     }
     var charleMessage: LocalizedStringResource {
         switch self {
-        case .safe: "Je n'ai rien trouvé d'inquiétant. Garde quand même le bon réflexe : on ne donne jamais ses codes suite à un message."
-        case .suspicious: "J'ai repéré des signaux d'alerte. À ta place, je n'y saisirais aucune information."
-        case .malicious: "Ce site est dangereux. Ne l'ouvre pas, et surtout n'y mets rien : ni mot de passe, ni carte."
-        case .unknown: "Je ne connais pas ce lien et mon analyse n'a pas abouti. Dans le doute, prudence."
+        case .safe: "Rien d'inquiétant. Garde le réflexe : jamais tes codes suite à un message."
+        case .suspicious: "À ta place, je n'y saisirais rien."
+        case .malicious: "Ne l'ouvre pas. N'y mets ni mot de passe, ni carte."
+        case .unknown: "Mon analyse n'a pas abouti. Dans le doute, prudence."
         }
     }
 }

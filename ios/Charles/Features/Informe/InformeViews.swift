@@ -88,7 +88,7 @@ struct ArticleView: View {
             .padding(.horizontal, 20).padding(.vertical, 16)
             .frame(maxWidth: 560).frame(maxWidth: .infinity)
         }
-        .background(Palette.background)
+        .charlesBackground()
         .navigationBarTitleDisplayMode(.inline)
     }
 }

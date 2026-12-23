@@ -14,11 +14,11 @@ final class CharlesUITests: XCTestCase {
 
     func testOnboardingThreeSteps() {
         let app = launch(["-resetOnboarding"])
-        XCTAssertTrue(app.staticTexts["Charles vous protège des liens dangereux"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["Je te protège des liens piégés"].waitForExistence(timeout: 5))
         XCTAssertTrue(app.staticTexts["Étape 1 sur 3"].exists, "la pagination doit être visible")
         let next = app.buttons["onboardingNext"]
         next.tap()
-        XCTAssertTrue(app.staticTexts["Activez l'extension"].waitForExistence(timeout: 3))
+        XCTAssertTrue(app.staticTexts["Active l'extension"].waitForExistence(timeout: 3))
         XCTAssertTrue(app.buttons["openSettings"].exists)
         XCTAssertFalse(app.otherElements["extensionEnabled"].exists)
         next.tap()

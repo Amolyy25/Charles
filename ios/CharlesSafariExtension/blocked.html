@@ -53,6 +53,12 @@
             <ellipse class="body ol" cx="72.8" cy="160.8" rx="12" ry="13"/><ellipse class="body ol" cx="127.2" cy="160.8" rx="12" ry="13"/>
           </g>
         </svg>
+      <svg class="mark" viewBox="0 0 44 44" aria-hidden="true" focusable="false">
+        <circle class="wave" cx="22" cy="22" r="21"/><circle cx="22" cy="22" r="22"/>
+        <path class="mark-clear" pathLength="1" d="M14 23 L20 28.5 L30.5 16.5"/>
+        <path class="mark-danger" pathLength="1" d="M16 16 L28 28 M28 16 L16 28"/>
+        <path class="mark-warn" pathLength="1" d="M22 13 V24 M22 31 V31.1"/>
+      </svg>
     </div>
 
     <!-- Ce que dit Charle : c'est le titre de la page, et ce qui change à chaque étape. -->
@@ -97,7 +103,7 @@
 
     <footer id="footer" hidden>
       <button id="report" class="btn plain small" type="button">Signaler ce site</button>
-      <p id="report-status" role="status"></p>
+      <p id="report-status" role="status" tabindex="-1"></p>
     </footer>
   </main>
   <script src="risk.js"></script>

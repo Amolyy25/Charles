@@ -76,7 +76,7 @@ final class AppModel {
         blockTotal = 0
         blocks = []
         Haptics.success()
-        showToast(String(localized: "Historique effacé ✓"), kind: .success)
+        showToast(String(localized: "Et voilà, tout propre !"), kind: .success)
     }
 
     // MARK: Mise à jour du snapshot
@@ -101,12 +101,14 @@ final class AppModel {
             switch outcome {
             case .updated:
                 Haptics.success()
-                showToast(String(localized: "Protection mise à jour ✓"), kind: .success)
+                // Demandée : le bouton et Charle le montrent déjà. Spontanée : seul le toast peut le dire.
+                if userInitiated { announce(String(localized: "Protection à jour !")) }
+                else { showToast(String(localized: "Protection à jour !"), kind: .success) }
                 celebrateUpdate()
             case .alreadyUpToDate:
                 if userInitiated {
                     Haptics.success()
-                    showToast(String(localized: "Votre protection est à jour ✓"), kind: .success)
+                    announce(String(localized: "Protection à jour !"))
                     celebrateUpdate()
                 }
             }
@@ -193,7 +195,7 @@ final class AppModel {
         do {
             try await api.report(url: link.urlHash, comment: nil)
             Haptics.success()
-            showToast(String(localized: "Merci, signalement envoyé ✓"), kind: .success)
+            announce(String(localized: "Signalé, merci !"))
             return true
         } catch let error as CharlesError {
             Haptics.error()
@@ -257,14 +259,14 @@ final class AppModel {
 extension CharlesError {
     var humanMessage: String {
         switch self {
-        case .offline: String(localized: "Pas de connexion. Charles continue de vous protéger avec la dernière liste.")
-        case .timeout: String(localized: "Le serveur met trop de temps à répondre. Réessayez dans un instant.")
-        case .rateLimited: String(localized: "Trop de demandes. Réessayez dans quelques minutes.")
-        case .server: String(localized: "La mise à jour ne fonctionne pas pour le moment. Réessayez plus tard.")
-        case .badResponse, .integrity: String(localized: "La mise à jour a échoué. Rien n'a été modifié, vous restez protégé.")
-        case .invalidInput: String(localized: "Ce lien n'est pas valide. Vérifiez l'adresse.")
-        case .noSnapshot: String(localized: "Charles n'a pas encore sa liste de protection. Faites une mise à jour d'abord.")
-        case .notConfigured: String(localized: "La mise à jour n'est pas disponible dans cette version.")
+        case .offline: String(localized: "Pas de réseau. Ta dernière liste veille toujours.")
+        case .timeout: String(localized: "C'est long… Réessaie dans un instant.")
+        case .rateLimited: String(localized: "Doucement ! Réessaie dans quelques minutes.")
+        case .server: String(localized: "Ça coince de mon côté. Réessaie plus tard.")
+        case .badResponse, .integrity: String(localized: "Mise à jour ratée, mais rien n'est cassé.")
+        case .invalidInput: String(localized: "Hmm, ça ne ressemble pas à un lien.")
+        case .noSnapshot: String(localized: "Il me manque ma liste. Fais d'abord une mise à jour.")
+        case .notConfigured: String(localized: "Pas de mise à jour dans cette version.")
         }
     }
 }

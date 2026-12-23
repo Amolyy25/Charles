@@ -83,7 +83,7 @@ final class CheckViewModel {
 
     func paste() {
         guard let text = UIPasteboard.general.string, !text.isEmpty else {
-            model.showToast(String(localized: "Rien à coller : copiez d'abord un lien."), kind: .info)
+            model.showToast(String(localized: "Copie d'abord un lien."), kind: .info)
             return
         }
         input = text.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -216,9 +216,9 @@ final class CheckViewModel {
 
     static func failureMessage(_ error: CharlesError?) -> String {
         switch error {
-        case .offline: String(localized: "Pas de réseau : je n'ai pu regarder que ma liste sur ton iPhone. Reconnecte-toi et je relance !")
+        case .offline: String(localized: "Pas de réseau : je n'ai pu regarder que ma liste.")
         case .timeout: String(localized: "Ce site met trop de temps à se laisser examiner. On réessaie ?")
-        case .rateLimited: String(localized: "Ouf, beaucoup d'analyses d'affilée ! Laisse-moi souffler quelques minutes.")
+        case .rateLimited: String(localized: "Ouf ! Laisse-moi souffler quelques minutes.")
         case .notConfigured: String(localized: "Je ne peux pas analyser en ligne dans cette version.")
         default: String(localized: "Mon analyse n'a pas abouti. On réessaie ?")
         }

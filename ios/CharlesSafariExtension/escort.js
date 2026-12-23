@@ -19,7 +19,7 @@
   const hops = Number(state.hops) || 0;
 
   // L'interface n'est construite qu'à sa première apparition : sur la plupart des pages, jamais.
-  let host, root, me, panel, title, sub, buttons;
+  let host, root, me, panel, mark, title, sub, buttons;
   function build() {
     host = document.createElement("div");
     host.id = "charle-escort";
@@ -30,24 +30,35 @@
   :host { all: initial; }
   * { box-sizing: border-box; }
   .wrap { position: fixed; top: max(.75rem, env(safe-area-inset-top)); right: max(.75rem, env(safe-area-inset-right));
-    font: 16px/1.4 -apple-system, system-ui, sans-serif; color: #17202b; -webkit-text-size-adjust: 100%; }
+    font: 16px/1.4 -apple-system, system-ui, sans-serif; color: #241a1c; -webkit-text-size-adjust: 100%; }
   .me { width: 3.5rem; height: 3.5rem; padding: .2rem; border: 0; border-radius: 50%; cursor: pointer;
-    background: #fff; box-shadow: 0 2px 10px rgba(23, 32, 43, .25); display: grid; place-items: center; }
-  .me:focus-visible, button:focus-visible { outline: 3px solid #2a5db0; outline-offset: 2px; }
+    background: #fffaf3; box-shadow: 0 2px 10px rgba(23, 32, 43, .25); display: grid; place-items: center; }
+  .me:focus-visible, button:focus-visible { outline: 3px solid currentColor; outline-offset: 2px; }
   .me svg { width: 100%; height: 100%; overflow: visible; }
   .panel { position: absolute; top: 4.25rem; right: 0; width: min(19rem, calc(100vw - 1.5rem));
-    background: #fff; border-radius: 1.5rem; padding: 1.125rem 1.125rem 1rem; box-shadow: 0 8px 30px rgba(23, 32, 43, .25); }
+    background: #fffaf3; border-radius: 1.5rem; padding: 1.125rem 1.125rem 1rem; box-shadow: 0 8px 30px rgba(23, 32, 43, .25); }
   .panel::before { content: ""; position: absolute; top: -.5rem; right: 1.25rem; width: 1rem; height: 1rem;
     background: inherit; border-radius: .2rem; transform: rotate(45deg); }
   h2 { position: relative; margin: 0 2rem .375rem 0; font: 800 1.2rem/1.2 ui-rounded, -apple-system, system-ui, sans-serif; }
-  p { position: relative; margin: 0 0 .875rem; color: #475466; }
+  p { position: relative; margin: 0 0 .875rem; color: #5b4d4b; }
   .btn { display: block; width: 100%; min-height: 2.875rem; margin-top: .5rem; padding: .625rem 1rem; border: 0;
-    border-radius: 99rem; font: 600 1rem/1.2 -apple-system, system-ui, sans-serif; cursor: pointer; }
-  .primary { background: #17202b; color: #fff; }
-  .secondary { background: #eef2f6; color: #17202b; }
-  .plain { background: none; color: #475466; text-decoration: underline; text-underline-offset: .2em; min-height: 2.5rem; }
+    border-radius: 1rem; font: 600 1rem/1.2 -apple-system, system-ui, sans-serif; cursor: pointer;
+    -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+  /* Bouton tactile, comme dans l'app : la face s'enfonce sur sa tranche. */
+  .primary, .secondary { margin-bottom: .8rem; box-shadow: 0 5px 0 var(--edge); }
+  .primary { --edge: #07388a; background: #0b57d0; color: #fff; }
+  .secondary { --edge: #9dbbe8; background: #fffaf3; color: #0b57d0; border: 1.5px solid var(--edge); }
+  .primary:active, .secondary:active { box-shadow: 0 0 0 var(--edge); }
+  .plain:active { opacity: .6; }
+  /* Où en est l'envoi : anneau qui tourne, puis coche qui se dessine. Décoratif, le titre le dit. */
+  .mark { display: block; width: 3.5rem; height: 3.5rem; margin: .25rem auto .75rem; overflow: visible; color: #17703a; }
+  .mark * { fill: none; stroke-width: 4.5; stroke-linecap: round; stroke-linejoin: round; }
+  .mark .disc { fill: currentColor; } .mark .tick { stroke: #fffaf3; } .mark .wave { stroke: currentColor; stroke-width: 2; opacity: 0; }
+  .mark .ring { stroke: #0b57d0; stroke-dasharray: .7 .3; }
+  .mark[data-tone="busy"] :not(.ring), .mark[data-tone="done"] .ring { display: none; }
+  .plain { background: none; color: #5b4d4b; text-decoration: underline; text-underline-offset: .2em; min-height: 2.5rem; }
   .close { position: absolute; top: .5rem; right: .5rem; width: 2.75rem; height: 2.75rem; border: 0; border-radius: 50%;
-    background: none; color: #475466; font-size: 1.4rem; cursor: pointer; }
+    background: none; color: #5b4d4b; font-size: 1.4rem; cursor: pointer; }
   [hidden] { display: none !important; }
   .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
   .worried .brow-stern, .worried .mouth-flat { display: inline; }
@@ -58,17 +69,34 @@
   .brow { fill: none; stroke: #4a1d12; stroke-width: 4; stroke-linecap: round; } .brow-stern, .mouth-flat { display: none; }
   .mouth { fill: none; stroke: #231111; stroke-width: 3; stroke-linecap: round; }
   @media (prefers-color-scheme: dark) {
-    .wrap { color: #eef2f7; } .me, .panel { background: #232b36; } p, .plain, .close { color: #aeb8c6; }
-    .primary { background: #eef2f7; color: #161c24; } .secondary { background: #161c24; color: #eef2f7; }
+    .wrap { color: #f6eee9; } .me, .panel { background: #302936; } p, .plain, .close { color: #c6b9c2; }
+    .primary { --edge: #4a78c8; background: #8ab4ff; color: #0b1220; }
+    .secondary { --edge: #586a92; background: #302936; color: #8ab4ff; }
+    .mark { color: #5dd68a; } .mark .tick { stroke: #0b1220; } .mark .ring { stroke: #8ab4ff; }
     .ol { stroke: #fbe6cc; }
   }
   @media (prefers-reduced-motion: no-preference) {
     .me { animation: hello .5s ease-out; } .panel { animation: pop .18s ease-out; transform-origin: top right; }
     .me:active { transform: scale(.94); }
+    .btn { transition: transform .35s cubic-bezier(.3, 2.2, .5, 1), box-shadow .35s cubic-bezier(.3, 2.2, .5, 1);
+      animation: rise .4s cubic-bezier(.3, 1.5, .5, 1) backwards; }
+    .btn:nth-child(2) { animation-delay: .06s; } .btn:nth-child(3) { animation-delay: .12s; } .btn:nth-child(4) { animation-delay: .18s; }
+    .btn:active { transition-duration: .08s; transition-timing-function: ease-out; }
+    .primary:active, .secondary:active { transform: translateY(5px); }
+    .mark * { transform-origin: center; }
+    .mark .ring { animation: spin .8s linear infinite; }
+    .mark .disc { animation: bloom .45s cubic-bezier(.3, 1.8, .5, 1) backwards; }
+    .mark .tick { stroke-dasharray: 1; animation: draw .35s ease-out .2s backwards; }
+    .mark .wave { animation: wave .7s ease-out .25s; }
     .me.shake { animation: shake .6s ease-in-out 2; }
   }
   @keyframes hello { 0% { transform: scale(.4); } 70% { transform: scale(1.08); } }
   @keyframes pop { from { transform: scale(.92); } }
+  @keyframes rise { from { opacity: 0; transform: translateY(12px); } }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  @keyframes bloom { from { transform: scale(0); } }
+  @keyframes draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+  @keyframes wave { from { opacity: .8; transform: scale(.9); } to { opacity: 0; transform: scale(1.7); } }
   @keyframes shake { 0%, 100% { transform: rotate(0); } 20% { transform: rotate(-12deg); } 40% { transform: rotate(10deg); }
     60% { transform: rotate(-6deg); } 80% { transform: rotate(4deg); } }
 </style>
@@ -78,6 +106,7 @@
   </button>
   <div class="panel" role="dialog" aria-labelledby="t" hidden>
     <button class="close" type="button" aria-label="Fermer">×</button>
+    <svg id="m" class="mark" viewBox="0 0 44 44" aria-hidden="true" hidden><circle class="wave" cx="22" cy="22" r="21"/><circle class="disc" cx="22" cy="22" r="22"/><path class="tick" pathLength="1" d="M14 23 L20 28.5 L30.5 16.5"/><circle class="ring" pathLength="1" cx="22" cy="22" r="18"/></svg>
     <h2 id="t" tabindex="-1"></h2>
     <p id="s"></p>
     <div id="b"></div>
@@ -87,11 +116,13 @@
 
     me = root.querySelector(".me");
     panel = root.querySelector(".panel");
+    mark = root.getElementById("m");
     title = root.getElementById("t");
     sub = root.getElementById("s");
     buttons = root.getElementById("b");
     me.addEventListener("click", () => (panel.hidden ? menu() : close()));
     root.querySelector(".close").addEventListener("click", close);
+    root.addEventListener("touchstart", () => {}, { passive: true }); // sans lui, Safari iOS ignore :active
     root.addEventListener("keydown", (e) => { if (e.key === "Escape" && !panel.hidden) close(); });
   }
   // Affiché seulement quand Charle a quelque chose à dire (tout de suite s'il accompagne).
@@ -102,8 +133,11 @@
   const frames = () => new Promise((ok) => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(ok, 120))));
 
   // Une « vue » = ce que dit Charle + les boutons qui y répondent.
-  function view(t, s, actions, { focus = true } = {}) {
+  // tone : "busy" pendant un envoi, "done" quand il a réussi.
+  function view(t, s, actions, { focus = true, tone = "" } = {}) {
     appear();
+    mark.toggleAttribute("hidden", !tone);
+    mark.dataset.tone = tone;
     title.textContent = t;
     sub.textContent = s;
     sub.hidden = !s;
@@ -144,14 +178,14 @@
 
   let trustReported = false; // en cas de nouvel essai, le signalement déjà parti n'est pas renvoyé
   async function sendTrust() {
-    view("J'enregistre…", "", []);
+    view("J'enregistre…", "", [], { tone: "busy" });
     if (!trustReported) trustReported = (await send({ type: "reportForReview", claim: "safe" }))?.ok === true;
     if (trustReported && (await send({ type: "trust" }))?.ok) {
       trusted = true;
       observer.disconnect();
       me.classList.remove("worried");
       view("C'est noté\u00a0!", "Je ne te dirai plus rien sur ce site. Un humain va quand même vérifier.",
-        [["Fermer", "secondary", () => host.remove()]]);
+        [["Fermer", "secondary", () => host.remove()]], { tone: "done" });
     } else {
       view("Ça n'a pas marché.", "Je n'ai pas réussi à l'enregistrer. Réessaie dans un moment.", [
         ["Réessayer", "primary", sendTrust],
@@ -173,12 +207,12 @@
       screenshot = (await send({ type: "capture" }))?.screenshot;
       host.style.visibility = "";
     }
-    view("J'envoie…", "", []);
+    view("J'envoie…", "", [], { tone: "busy" });
     const reply = await send({ type: "reportForReview", screenshot });
     if (reply?.ok) {
       view("Merci !", withScreenshot && reply.screenshot !== true
         ? "Je n'ai pas pu prendre la capture, mais j'ai envoyé l'adresse. Un humain va regarder ce site."
-        : "Un humain va regarder ce site.", [["Fermer", "secondary", close]]);
+        : "Un humain va regarder ce site.", [["Fermer", "secondary", close]], { tone: "done" });
     } else {
       view("Ça n'a pas marché.", "Je n'ai pas réussi à l'envoyer. Réessaie dans un moment.", [
         ["Réessayer", "primary", () => report(withScreenshot)],

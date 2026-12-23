@@ -9,22 +9,22 @@ struct HomeView: View {
             VStack(spacing: 28) {
                 if model.hasStorageIssue {
                     Card(tint: Palette.danger) {
-                        Label("Configuration incomplète : Charles ne peut pas partager sa liste avec Safari. Réinstallez l'app ou contactez le support.",
+                        Label("Je n'arrive pas à partager ma liste avec Safari. Réinstalle l'app ou contacte le support.",
                               systemImage: "exclamationmark.triangle.fill")
                             .foregroundStyle(Palette.danger)
                     }
                     .accessibilityElement(children: .combine)
                 }
                 SealHeader(state: model.extensionState, blocked: model.blockTotal, onActivate: model.openExtensionSettings)
-                SummaryCard()
-                RecentBlocks()
-                InformeSection()
+                SummaryCard().staggered(1)
+                RecentBlocks().staggered(2)
+                InformeSection().staggered(3)
             }
             .padding(.horizontal, 20).padding(.vertical, 16)
             .frame(maxWidth: 560).frame(maxWidth: .infinity)
             .reducedMotionSafe()
         }
-        .background(Palette.background)
+        .charlesBackground()
         .navigationTitle("Charles")
         .navigationBarTitleDisplayMode(.inline)
         .refreshable { await model.reload(); await model.updateNow(userInitiated: true) }
@@ -97,16 +97,19 @@ struct SealHeader: View {
                     Seal(state: state, blocked: blocked)
                 } else {
                     CharleCompanion(mood: charleMood, spot: .home)
+                        .overlay(alignment: .bottom) {
+                            if active { StatusMark(kind: .success, size: 44, delay: 0.3).offset(x: 58) }
+                        }
                 }
             }
             .skeleton(state == .checking)
             VStack(spacing: 8) {
-                Text(active ? "Vous êtes protégé" : "Protection à activer")
+                Text(active ? "Je veille sur toi" : "Protection à activer")
                     .charlesDisplay(.largeTitle)
                     .multilineTextAlignment(.center)
                 Text(active
-                     ? "Charles surveille les liens que vous ouvrez dans Safari."
-                     : "Une dernière étape : activez Charles dans les réglages de Safari.")
+                     ? "Protection active dans Safari."
+                     : "Plus qu'une étape dans Safari.")
                     .font(.title3)
                     .foregroundStyle(Palette.secondaryText)
                     .multilineTextAlignment(.center)
@@ -118,7 +121,7 @@ struct SealHeader: View {
                 Button("Activer la protection", action: onActivate).buttonStyle(.charles())
                     .accessibilityHint("Ouvre les réglages de Safari")
                 if !AppModel.shared.canDetectExtension {
-                    Button("J'ai déjà activé l'extension", action: AppModel.shared.confirmExtensionEnabled)
+                    Button("C'est déjà fait", action: AppModel.shared.confirmExtensionEnabled)
                         .buttonStyle(CharlesLinkButtonStyle())
                 }
             }
@@ -139,11 +142,11 @@ struct SummaryCard: View {
                 line("hand.raised", blockedText)
                     .skeleton(model.blocks == nil)
                 line(updateSymbol, updateText)
-                Button { Task { await model.updateNow(userInitiated: true) } } label: {
-                    Text("Vérifier les mises à jour")
+                ActionButton(title: "Mettre à jour", symbol: "arrow.clockwise", running: "Mise à jour…", success: "À jour !",
+                             phase: updatePhase, kind: .secondary) {
+                    Task { await model.updateNow(userInitiated: true) }
                 }
-                .buttonStyle(.charles(.secondary, loading: model.update == .running))
-                .disabled(model.update == .running)
+                .shake(when: updateFailed)
                 .accessibilityIdentifier("updateButton")
             }
         }
@@ -158,27 +161,34 @@ struct SummaryCard: View {
         .accessibilityElement(children: .combine)
     }
 
+    private var updatePhase: ActionPhase {
+        if model.update == .running { return .running }
+        return model.isCelebratingUpdate ? .success : .idle
+    }
+
+    private var updateFailed: Bool { if case .failed = model.update { true } else { false } }
+
     private var blockedText: String {
         switch model.blockTotal {
-        case 0: String(localized: "Aucun lien dangereux rencontré pour l'instant.")
-        case 1: String(localized: "Charles a bloqué 1 lien dangereux.")
-        default: String(localized: "Charles a bloqué \(model.blockTotal.formatted()) liens dangereux.")
+        case 0: String(localized: "Aucun piège croisé.")
+        case 1: String(localized: "1 piège évité.")
+        default: String(localized: "\(model.blockTotal.formatted()) pièges évités.")
         }
     }
 
     private var updateSymbol: String {
-        if case .failed = model.update { return "wifi.slash" }
+        if updateFailed { return "wifi.slash" }
         return "arrow.triangle.2.circlepath"
     }
 
     private var updateText: String {
         if case .failed(let error) = model.update, error == .offline {
-            return String(localized: "Pas de connexion. Vous restez protégé avec la dernière liste.")
+            return String(localized: "Hors ligne. Ta dernière liste veille toujours.")
         }
         if let info = model.snapshotInfo {
-            return String(localized: "Protection vérifiée \((info.checkedAt ?? info.updatedAt).formatted(.relative(presentation: .named))).")
+            return String(localized: "Liste vérifiée \((info.checkedAt ?? info.updatedAt).formatted(.relative(presentation: .named))).")
         }
-        return String(localized: "La protection n'a pas encore été mise à jour.")
+        return String(localized: "Pas encore de liste.")
     }
 }
 
@@ -189,7 +199,7 @@ struct RecentBlocks: View {
     var body: some View {
         if let blocks = model.blocks, !blocks.isEmpty {
             VStack(alignment: .leading, spacing: 12) {
-                Text("Derniers liens bloqués").font(.headline).accessibilityAddTraits(.isHeader)
+                Text("Derniers pièges évités").font(.headline).accessibilityAddTraits(.isHeader)
                 Card {
                     VStack(alignment: .leading, spacing: 16) {
                         ForEach(blocks.prefix(3)) { BlockRow(event: $0) }
