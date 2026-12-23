@@ -11,22 +11,22 @@ struct HistoryView: View {
                 if blocks.isEmpty {
                     ScrollView {
                         EmptyState(symbol: "tray", title: "Aucun blocage",
-                                   message: "Les liens dangereux que Charles bloque apparaîtront ici, uniquement sur votre iPhone.")
+                                   message: "Les pièges que je bloque s'afficheront ici.")
                     }
                 } else {
                     List {
                         Section {
                             ForEach(blocks) { BlockRow(event: $0).listRowBackground(Palette.card) }
                         } footer: {
-                            Text("Stocké uniquement sur cet iPhone. Jamais envoyé.")
+                            Text("Ça reste sur ton iPhone.").foregroundStyle(Palette.secondaryText)
                         }
                     }
                 }
             } else {
-                List { ForEach(0..<5, id: \.self) { _ in BlockRow(event: .placeholder) } }.skeleton(true)
+                List { ForEach(0..<5, id: \.self) { _ in BlockRow(event: .placeholder).listRowBackground(Palette.card) } }.skeleton(true)
             }
         }
-        .background(Palette.background)
+        .charlesBackground()
         .navigationTitle("Historique")
         .toolbar {
             if let blocks = model.blocks, !blocks.isEmpty {
@@ -36,12 +36,41 @@ struct HistoryView: View {
                 }
             }
         }
-        .confirmationDialog("Effacer tout l'historique ?", isPresented: $confirmClear, titleVisibility: .visible) {
-            Button("Tout effacer", role: .destructive) { model.clearBlocks() }
-            Button("Annuler", role: .cancel) {}
-        } message: { Text("Cette action est définitive.") }
+        .sheet(isPresented: $confirmClear) { ClearHistorySheet() }
         .reducedMotionSafe()
         .task { await model.reload() }
+    }
+}
+
+/// Effacer est définitif : on maintient le doigt, un appui distrait ne suffit pas.
+private struct ClearHistorySheet: View {
+    @Environment(AppModel.self) private var model
+    @Environment(\.dismiss) private var dismiss
+
+    var body: some View {
+        ScrollView {
+            VStack(spacing: 16) {
+                if !model.charle.isHidden {
+                    NativeCharleAvatar(mood: .thinking).frame(width: 96, height: 96).accessibilityHidden(true)
+                }
+                VStack(spacing: 4) {
+                    Text("On efface tout ?").charlesDisplay(.title2).accessibilityAddTraits(.isHeader)
+                    Text("C'est définitif.").foregroundStyle(Palette.secondaryText)
+                }
+                HoldToConfirmButton(title: "Maintiens pour effacer", symbol: "trash") {
+                    dismiss()
+                    model.clearBlocks()
+                }
+                .accessibilityIdentifier("holdToClear")
+                Button("Garder") { dismiss() }.buttonStyle(CharlesLinkButtonStyle())
+            }
+            .multilineTextAlignment(.center)
+            .padding(24)
+        }
+        .scrollBounceBehavior(.basedOnSize)
+        .charlesBackground()
+        .presentationDetents([.height(360), .large])
+        .presentationDragIndicator(.visible)
     }
 }
 

@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Charles",
-  "description": "Vous prévient avant d'ouvrir un lien dangereux.",
+  "description": "Charle te prévient avant un lien dangereux.",
   "version": "1.0",
   "icons": { "48": "icon-48.png", "96": "icon-96.png", "128": "icon-128.png" },
   "background": { "scripts": ["risk.js", "background.js"], "persistent": false },

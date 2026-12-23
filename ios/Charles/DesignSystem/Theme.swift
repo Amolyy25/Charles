@@ -16,11 +16,16 @@ enum Palette {
     static let danger = dynamic(light: 0xB3261E, dark: 0xFF8A80, lightHC: 0x8C1912, darkHC: 0xFFB3AD)
     static let neutral = dynamic(light: 0x566074, dark: 0xB0B8C6, lightHC: 0x3A4254, darkHC: 0xD2D8E2)
     static let accent = dynamic(light: 0x0B57D0, dark: 0x8AB4FF, lightHC: 0x083E96, darkHC: 0xB5CFFF)
+    /// Tranche des boutons pleins (voir `TactileSurface`) : la même teinte, à l'ombre.
+    static let accentEdge = dynamic(light: 0x07388A, dark: 0x4A78C8, lightHC: 0x052862, darkHC: 0x7CA3E6)
+    static let safeEdge = dynamic(light: 0x0D4A25, dark: 0x359A5B, lightHC: 0x083518, darkHC: 0x55C27E)
     static let onAccent = dynamic(light: 0xFFFFFF, dark: 0x0B1220, lightHC: 0xFFFFFF, darkHC: 0x000000)
     /// Remplace `.secondary` (≈ 3,4:1 sur blanc, sous AA) : ≥ 7:1 sur carte en clair, ≥ 8:1 en sombre.
-    static let secondaryText = dynamic(light: 0x4A5260, dark: 0xB9C0CC, lightHC: 0x353B47, darkHC: 0xD8DDE6)
-    static let background = Color(.systemGroupedBackground)
-    static let card = Color(.secondarySystemGroupedBackground)
+    static let secondaryText = dynamic(light: 0x4F4240, dark: 0xCABDC6, lightHC: 0x382D2B, darkHC: 0xE6DCE2)
+    /// Fonds teintés comme Charle : crème le jour, prune la nuit. Jamais de blanc pur ni de noir profond, plus doux pour les yeux.
+    static let background = dynamic(light: 0xF4EADD, dark: 0x211C28, lightHC: 0xFAF5EE, darkHC: 0x16121C)
+    static let backgroundGlow = dynamic(light: 0xFCE3CC, dark: 0x43303C, lightHC: 0xFAF5EE, darkHC: 0x16121C)
+    static let card = dynamic(light: 0xFFFAF3, dark: 0x302936, lightHC: 0xFFFDFA, darkHC: 0x241E2B)
 }
 
 private extension UIColor {
@@ -48,6 +53,14 @@ extension Verdict {
         case .unknown: Palette.neutral
         }
     }
+    var status: StatusKind {
+        switch self {
+        case .safe: .success
+        case .suspicious: .warning
+        case .malicious: .danger
+        case .unknown: .unknown
+        }
+    }
     var title: LocalizedStringResource {
         switch self {
         case .safe: "Fiable"
@@ -58,16 +71,17 @@ extension Verdict {
     }
     var explanation: LocalizedStringResource {
         switch self {
-        case .safe: "Aucun signal d'alerte sérieux. Restez prudent : ne donnez jamais vos codes ni votre carte suite à un message."
-        case .suspicious: "Plusieurs signaux d'alerte. Mieux vaut ne pas l'ouvrir, et surtout n'y saisir aucune information."
-        case .malicious: "Ce lien est connu pour être une arnaque ou un piège. Ne l'ouvrez pas."
-        case .unknown: "Charles ne connaît pas ce lien. Cela ne veut pas dire qu'il est sans danger."
+        case .safe: "Aucun signal d'alerte sérieux. Ne donne jamais tes codes suite à un message."
+        case .suspicious: "Plusieurs signaux d'alerte. N'y saisis rien."
+        case .malicious: "C'est un piège connu. Ne l'ouvre pas."
+        case .unknown: "Je ne connais pas ce lien. Ça ne veut pas dire qu'il est sûr."
         }
     }
 }
 
 enum Haptics {
     static func tap() { UIImpactFeedbackGenerator(style: .light).impactOccurred() }
+    static func tap(intensity: Double) { UIImpactFeedbackGenerator(style: .soft).impactOccurred(intensity: intensity) }
     static func success() { UINotificationFeedbackGenerator().notificationOccurred(.success) }
     static func warning() { UINotificationFeedbackGenerator().notificationOccurred(.warning) }
     static func error() { UINotificationFeedbackGenerator().notificationOccurred(.error) }
@@ -92,6 +106,28 @@ extension Animation { static let charles = Animation.spring(duration: 0.35, boun
 }
 extension View {
     func reducedMotionSafe() -> some View { modifier(CharlesAnimation()) }
+}
+
+// MARK: - Fond d'écran
+
+/// Fond commun à tous les écrans : la couleur de base, avec une lueur chaude en haut, derrière Charle.
+private struct CharlesBackground: View {
+    let glow: Bool
+    var body: some View {
+        Palette.background
+            .overlay(alignment: .top) {
+                if glow {
+                    EllipticalGradient(colors: [Palette.backgroundGlow, Palette.backgroundGlow.opacity(0)], center: .top, endRadiusFraction: 1)
+                        .frame(height: 520)
+                }
+            }
+            .ignoresSafeArea()
+    }
+}
+extension View {
+    /// Remplace aussi le fond gris système des `Form` et `List`.
+    /// `glow: false` pour les réglages : le dégradé fausse la mesure de contraste de l'audit Xcode sur les en-têtes de section.
+    func charlesBackground(glow: Bool = true) -> some View { scrollContentBackground(.hidden).background(CharlesBackground(glow: glow)) }
 }
 
 // MARK: - Typographie

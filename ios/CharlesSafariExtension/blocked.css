@@ -1,16 +1,19 @@
 /* Un écran = une humeur de Charle. Le roux reste à Charle ; le fond dit l'humeur. */
 :root {
   color-scheme: light dark;
-  --surface: #eef2f6; --ink: #17202b; --muted: #475466; --accent: #2a5db0; --bubble: #ffffff;
+  --surface: #f4eadd; --ink: #241a1c; --muted: #5b4d4b; --accent: #0b57d0; --bubble: #fffaf3;
+  /* Boutons : le même bleu que l'app dans toutes les humeurs, posé sur une tranche plus sombre. */
+  --cta: #0b57d0; --cta-edge: #07388a; --on-cta: #ffffff; --ok: #17703a; --press: 5px;
 }
-[data-state="danger"] { --surface: #fbe2df; --ink: #2b1110; --muted: #6b3a35; --accent: #b3261e; }
-[data-state="warn"]   { --surface: #fdf0d5; --ink: #2a1d05; --muted: #6a4f1a; --accent: #8a5300; }
-[data-state="clear"]  { --surface: #e2f3e6; --ink: #0f2716; --muted: #3c5f45; --accent: #1e7a3c; }
+[data-state="danger"] { --surface: #fbe2df; --ink: #2b1110; --muted: #6b3a35; --accent: #b3261e; --bubble: #fff6f3; }
+[data-state="warn"]   { --surface: #fdf0d5; --ink: #2a1d05; --muted: #6a4f1a; --accent: #8a5300; --bubble: #fffaf0; }
+[data-state="clear"]  { --surface: #e2f3e6; --ink: #0f2716; --muted: #3c5f45; --accent: #17703a; --bubble: #f8fdf8; --cta: #17703a; --cta-edge: #0d4a25; }
 @media (prefers-color-scheme: dark) {
-  :root { --surface: #161c24; --ink: #eef2f7; --muted: #aeb8c6; --accent: #8fb4ff; --bubble: #232b36; }
-  [data-state="danger"] { --surface: #2a1513; --ink: #fbe9e7; --muted: #d6a9a3; --accent: #ff8a80; --bubble: #3a201d; }
-  [data-state="warn"]   { --surface: #26200f; --ink: #fbf1dc; --muted: #d5bf8f; --accent: #ffc56b; --bubble: #352c16; }
-  [data-state="clear"]  { --surface: #11241a; --ink: #e5f6ea; --muted: #9fcbac; --accent: #7dda97; --bubble: #1b3426; }
+  :root { --surface: #211c28; --ink: #f6eee9; --muted: #c6b9c2; --accent: #8ab4ff; --bubble: #302936;
+    --cta: #8ab4ff; --cta-edge: #4a78c8; --on-cta: #0b1220; --ok: #5dd68a; }
+  [data-state="danger"] { --surface: #3a2024; --ink: #fbe9e7; --muted: #d6a9a3; --accent: #ff8a80; --bubble: #4a2c2f; }
+  [data-state="warn"]   { --surface: #33291b; --ink: #fbf1dc; --muted: #d5bf8f; --accent: #ffc56b; --bubble: #433725; }
+  [data-state="clear"]  { --surface: #1f3429; --ink: #e5f6ea; --muted: #9fcbac; --accent: #7dda97; --bubble: #2a4335; --cta: #5dd68a; --cta-edge: #359a5b; }
 }
 
 * { box-sizing: border-box; }
@@ -28,7 +31,15 @@ main {
 html, main { background: var(--surface); transition: background-color .4s ease; }
 
 /* Charle */
-.charle-wrap { width: 9.5rem; margin-top: 1rem; }
+.charle-wrap { position: relative; width: 9.5rem; margin-top: 1rem; }
+
+/* Pastille d'état, la même que dans l'app : elle éclot, puis son signe se dessine. Décorative, la bulle dit tout. */
+.mark { display: none; position: absolute; right: -.25rem; bottom: 0; width: 2.75rem; height: 2.75rem; overflow: visible; }
+[data-state="danger"] .mark, [data-state="warn"] .mark, [data-state="clear"] .mark { display: block; }
+.mark circle { fill: var(--accent); }
+.mark .wave { fill: none; stroke: var(--accent); stroke-width: 2; opacity: 0; }
+.mark path { display: none; fill: none; stroke: var(--bubble); stroke-width: 4.5; stroke-linecap: round; stroke-linejoin: round; }
+[data-state="danger"] .mark-danger, [data-state="warn"] .mark-warn, [data-state="clear"] .mark-clear { display: inline; }
 .charle { display: block; width: 100%; height: auto; overflow: visible; }
 
 /* La bulle : c'est Charle qui parle, en police arrondie. */
@@ -64,9 +75,8 @@ h1:focus { outline: none; }
 .findings li { display: flex; gap: .5rem; align-items: baseline; }
 .findings li::before { flex: none; width: 1.25rem; text-align: center; font-weight: 800; }
 [data-tone="bad"]::before { content: "✕"; color: var(--accent); }
-[data-tone="good"]::before { content: "✓"; color: #1e7a3c; }
+[data-tone="good"]::before { content: "✓"; color: var(--ok); }
 [data-tone="info"]::before { content: "•"; color: var(--muted); }
-@media (prefers-color-scheme: dark) { [data-tone="good"]::before { color: #7dda97; } }
 
 /* Boutons en bas, à portée de pouce. */
 .actions, .confirm { width: 100%; margin-top: auto; padding-top: 1.75rem; display: flex; flex-direction: column; gap: .5rem; }
@@ -74,17 +84,24 @@ h1:focus { outline: none; }
 .confirm p { margin: .25rem 0 .75rem; text-align: center; color: var(--muted); }
 .btn {
   font: inherit; font-weight: 600; min-height: 3.25rem; width: 100%; padding: .75rem 1.25rem;
-  border: 0; border-radius: 99rem; cursor: pointer; -webkit-tap-highlight-color: transparent;
+  border: 0; border-radius: 1rem; cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action: manipulation;
 }
-.btn:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
-.primary { background: var(--ink); color: var(--surface); font-size: 1.1em; }
-.secondary { background: var(--bubble); color: var(--ink); }
+.btn:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+/* Bouton tactile : la face s'enfonce jusqu'à recouvrir sa tranche, puis remonte en ressort. */
+.primary, .secondary { margin-bottom: var(--press); box-shadow: 0 var(--press) 0 var(--edge); }
+.primary { --edge: var(--cta-edge); background: var(--cta); color: var(--on-cta); font-size: 1.1em; }
+.secondary { --edge: color-mix(in srgb, var(--cta) 45%, var(--surface)); background: var(--bubble); color: var(--cta); border: 1.5px solid var(--edge); }
+.primary:active, .secondary:active { box-shadow: 0 0 0 var(--edge); filter: brightness(.95); }
+.plain:active { opacity: .6; }
+@media (hover: hover) { .primary:hover, .secondary:hover { filter: brightness(1.06); } .plain:hover { color: var(--ink); } }
 .plain { background: none; color: var(--muted); min-height: 2.75rem; text-decoration: underline; text-underline-offset: .2em; }
 .plain.danger { color: var(--accent); }
 .small { width: auto; font-weight: 500; font-size: .9em; }
 .note { margin: -.125rem .5rem .25rem; color: var(--muted); font-size: .875em; text-align: center; }
 footer { text-align: center; margin-top: .25rem; }
 #report-status { margin: 0; color: var(--muted); font-size: .9em; }
+#report-status:focus { outline: none; }
+#report-status.done { color: var(--ok); font-weight: 700; font-size: 1em; padding: .75rem; }
 .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
 
 @media (prefers-contrast: more) { :root, [data-state] { --muted: var(--ink); } .bubble { outline: 2px solid var(--ink); } }
@@ -116,8 +133,26 @@ footer { text-align: center; margin-top: .25rem; }
   [data-state="clear"] .charle-fig { animation: hop .5s ease-out 2; }
   .typing i { animation: dot 1.2s ease-in-out infinite; }
   .typing i:nth-child(2) { animation-delay: .15s; } .typing i:nth-child(3) { animation-delay: .3s; }
-  .btn:active { transform: scale(.98); }
+  .btn { transition: transform .35s cubic-bezier(.3, 2.2, .5, 1), box-shadow .35s cubic-bezier(.3, 2.2, .5, 1); }
+  .btn:active { transform: scale(.97); transition-duration: .08s; transition-timing-function: ease-out; }
+  .primary:active, .secondary:active { transform: translateY(var(--press)); }
+
+  .mark { animation: bloom .5s cubic-bezier(.3, 1.8, .5, 1) .15s backwards; }
+  .mark path { stroke-dasharray: 1; animation: draw .35s ease-out .4s backwards; }
+  [data-state="clear"] .mark .wave { transform-origin: center; animation: wave .7s ease-out .45s; }
+  [data-state="danger"] .mark { animation: bloom .5s cubic-bezier(.3, 1.8, .5, 1) .15s backwards, no .4s ease-in-out .75s; }
+
+  /* Les raisons, les boutons et le merci arrivent en cascade. */
+  .findings li, .actions > .btn, .confirm > *, #report-status.done { animation: rise .45s cubic-bezier(.3, 1.5, .5, 1) backwards; }
+  .findings li:nth-child(2), .actions > .btn:nth-of-type(2) { animation-delay: .07s; }
+  .findings li:nth-child(3), .actions > .btn:nth-of-type(3) { animation-delay: .14s; }
+  .actions > .btn:nth-of-type(4) { animation-delay: .21s; }
 }
+@keyframes bloom { from { transform: scale(0); } }
+@keyframes draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes wave { from { opacity: .8; transform: scale(.9); } to { opacity: 0; transform: scale(1.8); } }
+@keyframes no { 20%, 60% { transform: translateX(-4px); } 40%, 80% { transform: translateX(4px); } }
+@keyframes rise { from { opacity: 0; transform: translateY(14px); } }
 @keyframes breathe { 50% { transform: scale(.994, 1.016); } }
 @keyframes blink { 0%, 93%, 100% { transform: scaleY(1); } 95.5% { transform: scaleY(.08); } }
 @keyframes look { 0%, 100% { transform: translateX(0); } 30% { transform: translateX(-5px); } 70% { transform: translateX(5px); } }
