@@ -60,6 +60,130 @@
     "%lld sur 100" : {
 
     },
+    "Appel entrant…" : {
+
+    },
+    "Appel manqué · 1 sonnerie" : {
+
+    },
+    "Bien joué !" : {
+
+    },
+    "Bon à savoir" : {
+
+    },
+    "Bravo, tu as tout lu !" : {
+
+    },
+    "Ce qui doit t'alerter" : {
+
+    },
+    "Comment ça se passe" : {
+
+    },
+    "Cours" : {
+
+    },
+    "Cours lus : %lld sur %lld" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Cours lus : %1$lld sur %2$lld"
+          }
+        }
+      }
+    },
+    "Cours suivant : %@" : {
+
+    },
+    "En attente de validation" : {
+
+    },
+    "J'ai compris" : {
+
+    },
+    "L'essentiel" : {
+
+    },
+    "Livraison" : {
+
+    },
+    "Lu" : {
+
+    },
+    "Maman ?" : {
+
+    },
+    "Numéro inconnu" : {
+
+    },
+    "N° de carte bancaire" : {
+
+    },
+    "On apprend ensemble ?" : {
+
+    },
+    "Pas besoin de tout retenir : tu peux revenir ici quand tu veux." : {
+
+    },
+    "Payez ici" : {
+
+    },
+    "Remboursement" : {
+
+    },
+    "Respire, tu n'as rien à te reprocher. Voici quoi faire :" : {
+
+    },
+    "Reviens relire un cours quand tu veux." : {
+
+    },
+    "Si c'est déjà arrivé" : {
+
+    },
+    "SMS · maintenant" : {
+
+    },
+    "suivi-colis.example" : {
+
+    },
+    "Tes bons réflexes" : {
+
+    },
+    "Tout est clair ?" : {
+
+    },
+    "Très bon état" : {
+
+    },
+    "Tu sais maintenant reconnaître ce piège." : {
+
+    },
+    "Un piège à la fois, en 2 minutes. Tu vas voir, ça s'apprend vite." : {
+
+    },
+    "Votre colis est bloqué. Réglez les frais ici :" : {
+
+    },
+    "Vélo à vendre" : {
+
+    },
+    "« Aide-moi, vite ! »" : {
+
+    },
+    "« Fais-moi confiance ❤️ »" : {
+
+    },
+    "« Je te paie avec ce lien ? »" : {
+
+    },
+    "« Je viens chercher votre carte. »" : {
+
+    },
+    "« Rappelez vite au 089… »" : {
+
+    },
     "À propos" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -1392,9 +1516,6 @@
         }
       }
     },
-    "En bref" : {
-
-    },
     "Envoie un code anonyme du lien, jamais l'adresse elle-même" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -1445,6 +1566,9 @@
           }
         }
       }
+    },
+    "À TON NOM ?" : {
+
     },
     "Étape %lld" : {
       "extractionState" : "manual",
@@ -1606,9 +1730,6 @@
     "Je lis l'adresse…" : {
 
     },
-    "Je m'informe" : {
-
-    },
     "Je n'ai pas pu tout vérifier" : {
 
     },
@@ -1688,9 +1809,6 @@
           }
         }
       }
-    },
-    "Les arnaques du moment, expliquées en 2 minutes." : {
-
     },
     "lien bloqué" : {
       "extractionState" : "manual",

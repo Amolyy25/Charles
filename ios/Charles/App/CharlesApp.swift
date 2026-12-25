@@ -43,6 +43,8 @@ struct MainTabs: View {
                 .tabItem { Label("Accueil", systemImage: "house.fill") }
             NavigationStack { CheckView() }
                 .tabItem { Label("Vérifier", systemImage: "magnifyingglass") }
+            NavigationStack { CoursesView() }
+                .tabItem { Label("Cours", systemImage: "book.fill") }
             NavigationStack { HistoryView() }
                 .tabItem { Label("Historique", systemImage: "clock.arrow.circlepath") }
             NavigationStack { SettingsView() }

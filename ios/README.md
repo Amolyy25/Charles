@@ -104,7 +104,7 @@ Pour tester : ouvre dans Safari une URL présente dans ta base (ex. une ligne de
 
 ## Audit d'accessibilité (fin de projet)
 
-Vérifié : audit automatique Xcode (`performAccessibilityAudit`) sur les 4 onglets : contraste, zones tactiles ≥ 44 pt, labels, éléments sans description, traits. Mise en page vérifiée visuellement à **AX5** (Accueil) : pas de troncature, passage en vertical.
+Vérifié : audit automatique Xcode (`performAccessibilityAudit`) sur les 5 onglets : contraste, zones tactiles ≥ 44 pt, labels, éléments sans description, traits. Mise en page vérifiée visuellement à **AX5** (Accueil) : pas de troncature, passage en vertical.
 
 Points restants :
 1. **Contraste « presque réussi »** : cause probable corrigée (texte `.secondary` système ≈ 3,3:1 remplacé par `Palette.secondaryText` ≥ 7:1). Le test tolère encore ce niveau : à retirer pour confirmer.

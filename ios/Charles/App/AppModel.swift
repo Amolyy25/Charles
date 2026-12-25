@@ -36,6 +36,11 @@ final class AppModel {
     var autoUpdate: Bool { didSet { settings.autoUpdate = autoUpdate } }
     var reportsEnabled: Bool { didSet { UserDefaults.standard.set(reportsEnabled, forKey: "reportsEnabled") } }
 
+    /// Identifiants des cours lus (onglet « Cours »).
+    var readCourses: Set<String> {
+        didSet { if !isUITesting { UserDefaults.standard.set(readCourses.sorted(), forKey: "readCourses") } }
+    }
+
     private var toastTask: Task<Void, Never>?
     private var celebrateTask: Task<Void, Never>?
     private let bgTaskID: String
@@ -56,6 +61,7 @@ final class AppModel {
         onboardingDone = args.contains("-resetOnboarding") ? false : (isUITesting ? args.contains("-onboardingDone") : settings.onboardingDone)
         autoUpdate = settings.autoUpdate
         reportsEnabled = UserDefaults.standard.object(forKey: "reportsEnabled") as? Bool ?? true
+        readCourses = isUITesting ? [] : Set(UserDefaults.standard.stringArray(forKey: "readCourses") ?? [])
         if isUITesting { seedUITestData() }
         snapshotInfo = store.info
     }
