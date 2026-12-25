@@ -52,17 +52,40 @@ final class CharlesUITests: XCTestCase {
         XCTAssertTrue(app.descendants(matching: .any)["resultSummary"].label.contains("Inconnu"))
     }
 
+    // MARK: Cours
+
+    func testReadACourseThenOpenTheNextOne() {
+        let app = launch(["-onboardingDone"])
+        app.tabBars.buttons["Cours"].tap()
+        XCTAssertTrue(app.staticTexts["Cours lus : 0 sur 9"].waitForExistence(timeout: 3))
+        app.buttons["course-voix-clonee"].tap()
+        let read = app.buttons["courseRead"]
+        XCTAssertTrue(read.waitForExistence(timeout: 3))
+        for _ in 0..<8 where !read.isHittable { app.swipeUp() }
+        read.tap()
+        let next = app.buttons["courseNext"]
+        XCTAssertTrue(next.waitForExistence(timeout: 3))
+        next.tap()
+        XCTAssertTrue(app.staticTexts["« Un coursier passe prendre votre carte »"].waitForExistence(timeout: 3))
+        app.navigationBars.buttons.firstMatch.tap()
+        XCTAssertTrue(app.staticTexts["Cours lus : 1 sur 9"].waitForExistence(timeout: 3), "« retour » ramène à la liste")
+    }
+
     // MARK: Accessibilité (audit système Xcode)
 
     func testAccessibilityAuditOnEachTab() throws {
         let app = launch(["-onboardingDone"])
-        for tab in ["Accueil", "Vérifier", "Historique", "Réglages"] {
+        for tab in ["Accueil", "Vérifier", "Cours", "Historique", "Réglages"] {
             app.tabBars.buttons[tab].tap()
             try app.performAccessibilityAudit { issue in
                 // Exception étroite : sur Réglages (Form système) l'audit signale « Dynamic Type partiellement non supporté »
                 // sur des libellés de lignes natives (ex. « Informations techniques ») qui utilisent le style de texte système :
                 // faux positif, non corrigeable côté app. AX5 est vérifié visuellement (cf. README).
                 if tab == "Réglages", issue.auditType == .dynamicType { return true }
+                // Textes dessinés dans les pochettes des cours : une illustration à taille fixe, masquée à VoiceOver et redite par
+                // le titre et le résumé de la carte. L'audit inspecte quand même l'intérieur du lien. Leur contraste reste contrôlé.
+                if tab == "Cours", issue.auditType == .dynamicType,
+                   ["Maman ?", "Appel entrant…", "« Aide-moi, vite ! »", "« Je viens chercher votre carte. »"].contains(issue.element?.label ?? "") { return true }
                 // Autre exception étroite : sur les onglets dont le contenu dépasse l'écran (Accueil, Réglages), le dernier élément passe sous la barre
                 // d'onglets flottante (verre) tant qu'on n'a pas défilé. L'audit mesure alors le contraste sur le verre, pas sur
                 // le texte. On n'ignore que les éléments qui chevauchent réellement la barre d'onglets.
