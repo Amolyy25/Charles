@@ -53,6 +53,11 @@ public struct LinkChecker: Sendable {
         }
     }
 
+    /// Premiers indices pendant l'analyse. Un simple bonus : `nil` au moindre souci, l'analyse seule fait foi.
+    public func preview(_ input: String) async -> LinkPreview? {
+        try? await api?.preview(url: input.trimmingCharacters(in: .whitespacesAndNewlines))
+    }
+
     /// Chemin de l'extension Safari : pas de hit local → rien n'est envoyé.
     /// Hit local → confirmation serveur (hashs) ; hors-ligne → "suspect" (jamais de blocage dur non confirmé).
     public func verdictForNavigation(_ input: String) async -> LinkResult? {

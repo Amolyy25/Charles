@@ -106,7 +106,7 @@ def _has_email(text: str) -> bool:
     return bool(_EMAIL.search(text))
 
 
-def _has_b64_email(text: str) -> bool:
+def has_b64_email(text: str) -> bool:
     for token in _B64_TOKEN.findall(text):
         try:
             raw = base64.urlsafe_b64decode(token.replace("+", "-").replace("/", "_") + "=" * (-len(token) % 4))
@@ -121,11 +121,11 @@ def hidden_email_signals(p: ParsedURL) -> list[Signal]:
     """Adresse email glissée dans le lien : les kits de phishing ciblé la lisent pour pré-remplir un faux
     écran de connexion « personnalisé ». Dans le « # » (en clair ou encodée) c'est leur signature ; encodée dans
     les paramètres, c'est louche (une désinscription de newsletter la met en clair, sans la cacher)."""
-    if _has_email(p.fragment) or _has_b64_email(p.fragment):
+    if _has_email(p.fragment) or has_b64_email(p.fragment):
         return [Signal("hidden_email", -35, "Ton adresse email est cachée dans le lien",
                        "Le lien transporte une adresse email, que la page lira pour t'afficher un faux écran de "
                        "connexion « à ton nom ». C'est la ruse des arnaques ciblées : n'y tape surtout pas ton mot de passe.")]
-    if _has_b64_email(p.query):
+    if has_b64_email(p.query):
         return [Signal("hidden_email", -15, "Une adresse email codée dans le lien",
                        "Le lien cache une adresse email sous un code illisible. Les vrais services n'ont pas besoin de ça.")]
     return []

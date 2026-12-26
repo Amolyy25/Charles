@@ -72,8 +72,14 @@ struct CheckView: View {
             EmptyState(symbol: "link.badge.plus", title: "Colle-le, je m'en occupe",
                        message: "Adresse, certificat, âge, contenu : j'examine tout.")
         case .analyzing(let host):
-            AnalyzingCard(host: host, progress: vm.progress)
-                .transition(.opacity.combined(with: .move(edge: .bottom)))
+            VStack(spacing: 16) {
+                if !vm.firstClues.isEmpty {  // au-dessus du bouclier : visible sans faire défiler
+                    FirstCluesCard(signals: vm.firstClues)
+                        .transition(.opacity.combined(with: .move(edge: .bottom)))
+                }
+                AnalyzingCard(host: host, progress: vm.progress)
+            }
+            .transition(.opacity.combined(with: .move(edge: .bottom)))
         case .error(let error):
             ErrorState(message: LocalizedStringKey(error.humanMessage), retryTitle: "Réessayer") { vm.check() }
         case .done(let outcome):
@@ -120,6 +126,26 @@ struct AnalyzingCard: View {
         .accessibilityLabel(Text("Analyse de \(host) en cours"))
         .accessibilityValue(Text("\(Int(progress * 100)) %"))
         .accessibilityIdentifier("analyzing")
+    }
+}
+
+/// Ce que l'adresse, l'âge et le cadenas disent déjà, en attendant la page. Volontairement sans verdict ni score.
+struct FirstCluesCard: View {
+    let signals: [LinkAnalysis.Signal]
+
+    var body: some View {
+        Card {
+            VStack(alignment: .leading, spacing: 8) {
+                Text("Mes premiers indices").font(.headline)
+                Text("Attends mon avis final : je regarde encore la page.")
+                    .font(.footnote).foregroundStyle(Palette.secondaryText)
+                    .fixedSize(horizontal: false, vertical: true)
+                ForEach(signals) { SignalRow(signal: $0) }
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+        }
+        .accessibilityElement(children: .contain)
+        .accessibilityIdentifier("firstClues")
     }
 }
 

@@ -90,6 +90,7 @@ def create_app(
         "report": RateLimiter(settings.report_limit_per_hour, 3600),
         "snapshot": RateLimiter(settings.snapshot_limit_per_hour, 3600),
         "analyze": RateLimiter(settings.analyze_limit_per_hour, 3600),
+        "preview": RateLimiter(settings.analyze_limit_per_hour, 3600),  # un aperçu par analyse
     }
     factory = app.state.session_factory
 

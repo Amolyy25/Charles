@@ -32,6 +32,14 @@ public struct APIClient: Sendable {
         return try Self.decode(LinkAnalysis.self, from: data)
     }
 
+    /// Premiers indices, en général en moins d'une seconde, à montrer pendant `analyze`.
+    public func preview(url: String) async throws -> LinkPreview {
+        var req = request("v1/analyze/preview", method: "POST")
+        req.httpBody = try JSONEncoder().encode(AnalyzeRequest(url: url))
+        let (data, _) = try await send(req)
+        return try Self.decode(LinkPreview.self, from: data)
+    }
+
     public func report(url: Hash8, comment: String?) async throws {
         var req = request("v1/report", method: "POST")
         let trimmed = comment?.trimmingCharacters(in: .whitespacesAndNewlines)
