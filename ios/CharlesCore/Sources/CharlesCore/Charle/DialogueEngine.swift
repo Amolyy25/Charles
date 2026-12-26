@@ -6,7 +6,7 @@ public enum DialogueContext: String, CaseIterable, Sendable {
     case welcome, protectionOff, offline
     case safe, unknown, suspicious, blocked
     case updateDone, error
-    case onboardingWhy, onboardingActivate, onboardingReady, extensionEnabled
+    case onboardingWhy, extensionEnabled
     case tap, shaken
 
     /// Nombre de variantes (3 à 5), numérotées de 1 à `variantCount` dans le catalogue.
@@ -20,8 +20,8 @@ public enum DialogueContext: String, CaseIterable, Sendable {
     /// Humeur à afficher en disant la phrase.
     public var mood: CharleMood {
         switch self {
-        case .welcome, .onboardingWhy, .onboardingActivate, .unknown, .tap: .idle
-        case .safe, .onboardingReady: .happy
+        case .welcome, .onboardingWhy, .unknown, .tap: .idle
+        case .safe: .happy
         case .protectionOff, .suspicious: .alert
         case .blocked: .protecting
         case .offline: .sleeping
@@ -45,7 +45,7 @@ public enum DialogueContext: String, CaseIterable, Sendable {
     /// La bulle apporte une information : elle est exposée à VoiceOver. Les autres sont purement décoratives.
     public var isInformative: Bool {
         switch self {
-        case .welcome, .tap, .shaken, .onboardingWhy, .onboardingActivate, .onboardingReady: false
+        case .welcome, .tap, .shaken, .onboardingWhy: false
         default: true
         }
     }

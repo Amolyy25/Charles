@@ -1,162 +1,183 @@
 import CharlesCore
 import SwiftUI
+import UIKit
 
+/// Deux écrans : se présenter, puis faire activer l'extension. Un seul bouton principal à la fois.
 struct OnboardingView: View {
+    enum Step: Int, CaseIterable { case welcome, activate }
+
+    /// Ce qui relance l'attente de l'activation : l'étape, l'état de l'extension, et le retour des Réglages.
+    private struct Watch: Equatable { let step: Step; let enabled: Bool; let isActive: Bool }
+
     @Environment(AppModel.self) private var model
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
-    @State private var page = 0
-    private let pageCount = 3
+    @Environment(\.dynamicTypeSize) private var typeSize
+    @State private var step = Step.welcome
+
+    /// L'extension est active et on est à l'étape qui le demande : il n'y a plus qu'à fêter ça.
+    private var activated: Bool { step == .activate && model.extensionState == .enabled }
 
     var body: some View {
         VStack(spacing: 0) {
-            // Charle accompagne les 3 étapes : il reste en place, seule son humeur change.
-            CharleCompanion(mood: charleMood, spot: .onboarding, size: 112)
-                .padding(.top, 8)
-            TabView(selection: $page) {
-                WhyPage().tag(0)
-                ActivatePage().tag(1)
-                ReadyPage().tag(2)
-            }
-            .tabViewStyle(.page(indexDisplayMode: .never))
-            .accessibilityElement(children: .contain)
-
-            VStack(spacing: 12) {
-                StepPills(current: page, count: pageCount).padding(.bottom, 4)
-                Button {
-                    if page < pageCount - 1 { withCharlesAnimation(reduceMotion: reduceMotion) { page += 1 } } else { finish() }
-                } label: { Text(page == pageCount - 1 ? "Commencer" : "Suivant") }
-                    .buttonStyle(.charles())
-                    .accessibilityIdentifier("onboardingNext")
-                if page < pageCount - 1 && model.extensionState != .enabled {
-                    Button(page == 0 ? "Passer" : "Plus tard") { if page == 0 { finish() } else { withCharlesAnimation(reduceMotion: reduceMotion) { page += 1 } } }
-                        .buttonStyle(CharlesLinkButtonStyle())
+            ScrollViewReader { scroll in
+                ScrollView {
+                    VStack(spacing: 24) {
+                        // Charle reste en place d'un écran à l'autre : seule son humeur change.
+                        CharleCompanion(mood: activated ? .celebrating : step == .welcome ? .happy : .idle,
+                                        spot: .onboarding, size: typeSize.isAccessibilitySize ? 112 : 160)
+                            .id("top")
+                        ZStack(alignment: .top) {
+                            switch step {
+                            case .welcome: WelcomeStep().transition(slide)
+                            case .activate: ActivateStep(activated: activated).transition(slide)
+                            }
+                        }
+                    }
+                    .padding(.horizontal, 24).padding(.top, 8).padding(.bottom, 24)
+                    .frame(maxWidth: 560).frame(maxWidth: .infinity)
                 }
+                .scrollBounceBehavior(.basedOnSize)
+                .onChange(of: step) { scroll.scrollTo("top", anchor: .top) }
             }
-            .padding(.horizontal, 20).padding(.bottom, 12)
+            controls
         }
+        .animation(reduceMotion ? .easeOut(duration: 0.16) : .spring(duration: 0.5, bounce: 0.15), value: step)
+        .animation(reduceMotion ? .easeOut(duration: 0.16) : .charles, value: activated)
         .charlesBackground()
-        .task(id: page) {
-            speak(page: page)
-            // Détecte l'activation tant qu'on est sur l'étape 2, et à chaque retour des Réglages.
-            guard page == 1 else { return }
-            while !Task.isCancelled {
-                await model.refreshExtensionState()
-                if model.extensionState == .enabled { Haptics.success(); model.announce(String(localized: "Extension activée")); break }
-                try? await Task.sleep(for: .seconds(1.5))
+        .onAppear { model.charle.say(.onboardingWhy, in: .onboarding) }
+        .task(id: Watch(step: step, enabled: activated, isActive: scenePhase == .active)) { await watchActivation() }
+    }
+
+    private var slide: AnyTransition {
+        reduceMotion ? .opacity
+            : .asymmetric(insertion: .offset(x: 60).combined(with: .opacity), removal: .offset(x: -60).combined(with: .opacity))
+    }
+
+    private var controls: some View {
+        VStack(spacing: 12) {
+            StepPills(current: step.rawValue, count: Step.allCases.count).padding(.bottom, 4)
+            Button(action: primaryAction) {
+                Text(step == .welcome ? "C'est parti" : activated ? "Commencer" : "Ouvrir les Réglages")
+                    .contentTransition(.opacity)
+            }
+            .buttonStyle(.charles())
+            .accessibilityIdentifier("onboardingPrimary")
+            // Sa place reste réservée quand « Plus tard » est absent : le bouton principal ne bouge pas.
+            // Sauf en très grand texte, où chaque ligne compte pour lire le contenu.
+            if step == .activate && !activated {
+                Button("Plus tard", action: finish).buttonStyle(CharlesLinkButtonStyle()).transition(.opacity)
+            } else if !typeSize.isAccessibilitySize {
+                Color.clear.frame(height: 44)
             }
         }
-        .onChange(of: scenePhase) { _, phase in if phase == .active { Task { await model.refreshExtensionState() } } }
+        .padding(.horizontal, 20).padding(.vertical, 12)
     }
 
-    private var charleMood: CharleMood {
-        if model.extensionState == .enabled && page > 0 { return .celebrating }
-        return page == 1 ? .idle : .happy
-    }
-
-    private func speak(page: Int) {
-        let context: DialogueContext = switch page {
-        case 0: .onboardingWhy
-        case 1: .onboardingActivate
-        default: .onboardingReady
+    private func primaryAction() {
+        switch step {
+        case .welcome:
+            model.charle.dismiss()  // la salutation ne déborde pas sur l'écran suivant
+            step = .activate
+            AccessibilityNotification.ScreenChanged().post()
+        case .activate where activated: finish()
+        case .activate: model.openExtensionSettings()
         }
-        model.charle.say(context, in: .onboarding)
+    }
+
+    /// Guette l'activation, puis laisse le temps de la fêter avant d'ouvrir l'accueil.
+    private func watchActivation() async {
+        guard step == .activate, scenePhase == .active else { return }
+        if activated {
+            // Avec VoiceOver, l'écran ne change jamais sans qu'on le demande : « Commencer » suffit.
+            guard !UIAccessibility.isVoiceOverRunning else { return }
+            try? await Task.sleep(for: .seconds(2.6))
+            if !Task.isCancelled { finish() }
+            return
+        }
+        while !Task.isCancelled {
+            await model.refreshExtensionState()
+            try? await Task.sleep(for: .seconds(1.5))
+        }
     }
 
     private func finish() {
-        Haptics.success()
         withCharlesAnimation(reduceMotion: reduceMotion) { model.onboardingDone = true }
     }
 }
 
-private struct PageLayout<Content: View>: View {
+private struct StepLayout<Content: View>: View {
     let symbol: String
     let title: LocalizedStringKey
     @ViewBuilder var content: Content
-    @State private var appeared = false
     @Environment(AppModel.self) private var model
+
     var body: some View {
-        ScrollView {
-            VStack(spacing: 20) {
-                // Sans Charle (« Cacher Charle »), on garde le pictogramme d'origine.
-                if model.charle.isHidden {
-                    Image(systemName: symbol).font(.system(size: 64)).foregroundStyle(Palette.accent)
-                        .symbolEffect(.bounce, options: .nonRepeating, value: appeared).accessibilityHidden(true)
-                        .padding(.top, 24)
-                }
-                Text(title).charlesDisplay(.largeTitle).multilineTextAlignment(.center)
-                    .accessibilityAddTraits(.isHeader)
-                content
+        VStack(spacing: 20) {
+            // Sans Charle (« Cacher Charle »), un pictogramme prend sa place.
+            if model.charle.isHidden {
+                Image(systemName: symbol).font(.system(size: 64)).foregroundStyle(Palette.accent).accessibilityHidden(true)
             }
-            .padding(.horizontal, 24).padding(.bottom, 56)
-            .frame(maxWidth: 560).frame(maxWidth: .infinity)
+            Text(title).charlesDisplay(.largeTitle).multilineTextAlignment(.center)
+                .accessibilityAddTraits(.isHeader)
+            content
         }
-        .onAppear { appeared = true }
+        .frame(maxWidth: .infinity)
     }
 }
 
-struct WhyPage: View {
+private struct WelcomeStep: View {
     var body: some View {
-        PageLayout(symbol: "checkmark.shield.fill", title: "Je te protège des liens piégés") {
-            Text("Fausse banque, faux colis, faux conseiller… Je te préviens dans Safari, avant le piège.")
+        StepLayout(symbol: "checkmark.shield.fill", title: "Je repère les liens piégés") {
+            Text("Je te préviens avant le piège.\nTa navigation reste privée.")
                 .font(.title3).multilineTextAlignment(.center)
-            VStack(alignment: .leading, spacing: 12) {
-                bullet("iphone", "Tout se passe sur ton iPhone").staggered(1, delay: 0.2)
-                bullet("eye.slash", "Tes recherches ne sont jamais envoyées").staggered(2, delay: 0.2)
-                bullet("hand.tap", "C'est toujours toi qui décides").staggered(3, delay: 0.2)
-            }
+                .fixedSize(horizontal: false, vertical: true)
         }
-    }
-    private func bullet(_ symbol: String, _ text: LocalizedStringKey) -> some View {
-        AdaptiveStack(spacing: 12) {
-            Image(systemName: symbol).foregroundStyle(Palette.accent).frame(width: 28).accessibilityHidden(true)
-            Text(text)
-        }.accessibilityElement(children: .combine)
     }
 }
 
-struct ActivatePage: View {
+private struct ActivateStep: View {
     @Environment(AppModel.self) private var model
+    let activated: Bool
 
     var body: some View {
-        PageLayout(symbol: "puzzlepiece.extension.fill", title: "Active l'extension") {
-            if model.extensionState == .enabled {
-                VStack(spacing: 16) {
-                    StatusMark(kind: .success, size: 96, delay: 0.15).padding(.top, 40)
-                    Text("C'est activé !").charlesDisplay(.title2)
-                }
-                .accessibilityElement(children: .combine)
-                .accessibilityIdentifier("extensionEnabled")
-            } else {
+        if activated {
+            StepLayout(symbol: "checkmark.shield.fill", title: "C'est activé !") {
+                StatusMark(kind: .success, size: 96, delay: 0.15).padding(.top, 24)
+            }
+            .transition(.opacity)
+        } else {
+            StepLayout(symbol: "puzzlepiece.extension.fill", title: "Active-moi dans Safari") {
                 VStack(alignment: .leading, spacing: 16) {
-                    step(1, "gearshape.fill", "Ouvre les Réglages")
-                    step(2, "safari.fill", "Va dans Safari › Extensions", "Ou Apps › Safari › Extensions.")
-                    step(3, "switch.2", "Active « Charles »")
-                    step(4, "globe", "Autorise tous les sites")
+                    // Dès iOS 26.2, le bouton ouvre directement les extensions. Avant, il faut donner le chemin.
+                    if model.canDetectExtension {
+                        instruction(1, "Active « Charles »")
+                        instruction(2, "Autorise tous les sites")
+                    } else {
+                        instruction(1, "Va dans Safari › Extensions", "Ou Apps › Safari › Extensions.")
+                        instruction(2, "Active « Charles »")
+                        instruction(3, "Autorise tous les sites")
+                    }
                 }
-                Button { model.openExtensionSettings() } label: { Label("Ouvrir les Réglages", systemImage: "arrow.up.forward.app") }
-                    .buttonStyle(.charles(.secondary))
-                    .accessibilityIdentifier("openSettings")
                 if !model.canDetectExtension {
                     Button("C'est fait !") { model.confirmExtensionEnabled() }
-                        .buttonStyle(.charles())
+                        .buttonStyle(.charles(.secondary))
                         .accessibilityHint("Confirme que tu as activé Charles dans les réglages de Safari")
                         .accessibilityIdentifier("confirmEnabled")
                 }
             }
+            .transition(.opacity)
         }
-        .animation(.charles, value: model.extensionState)
-        .reducedMotionSafe()
     }
 
-    private func step(_ n: Int, _ symbol: String, _ title: LocalizedStringKey, _ detail: LocalizedStringKey? = nil) -> some View {
+    private func instruction(_ n: Int, _ title: LocalizedStringKey, _ detail: LocalizedStringKey? = nil) -> some View {
         AdaptiveStack(spacing: 14, alignment: detail == nil ? .center : .top) {
             ZStack {
                 Circle().fill(Palette.secondaryText).frame(width: 36, height: 36)
                 Text("\(n)").font(.headline).foregroundStyle(Palette.background)
             }.accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 2) {
-                Label(title, systemImage: symbol).font(.headline)
+                Text(title).font(.headline)
                 if let detail { Text(detail).font(.subheadline).foregroundStyle(Palette.secondaryText) }
             }
         }
@@ -165,25 +186,6 @@ struct ActivatePage: View {
         .accessibilityValue(Text(title))
         .accessibilityHint(detail.map { Text($0) } ?? Text(verbatim: ""))
         .staggered(n, delay: 0.1)
-    }
-}
-
-struct ReadyPage: View {
-    @Environment(AppModel.self) private var model
-    var body: some View {
-        PageLayout(symbol: "sparkles", title: "C'est prêt !") {
-            if model.extensionState == .enabled {
-                StatusMark(kind: .success, size: 96, delay: 0.15).padding(.vertical, 24)
-            }
-            Text(model.extensionState == .enabled ? "Navigue tranquille, je veille." : "Tu pourras m'activer depuis l'accueil.")
-                .font(.title3).multilineTextAlignment(.center)
-            HStack(spacing: 10) {
-                if model.update == .running { ProgressView() }
-                Text(model.snapshotInfo != nil ? "Liste installée ✓"
-                     : (model.update == .running ? "Je télécharge ma liste…" : "Ma liste arrivera à l'ouverture."))
-                    .font(.subheadline).foregroundStyle(Palette.secondaryText)
-            }.accessibilityElement(children: .combine)
-        }
     }
 }
 

@@ -4,6 +4,21 @@
     "" : {
 
     },
+    "« Aide-moi, vite ! »" : {
+
+    },
+    "« Fais-moi confiance ❤️ »" : {
+
+    },
+    "« Je te paie avec ce lien ? »" : {
+
+    },
+    "« Je viens chercher votre carte. »" : {
+
+    },
+    "« Rappelez vite au 089… »" : {
+
+    },
     "%@ : %@. %@" : {
       "localizations" : {
         "fr" : {
@@ -48,6 +63,23 @@
         }
       }
     },
+    "%@ pièges évités." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "%@ pièges évités."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ pièges évités."
+          }
+        }
+      }
+    },
     "%lld" : {
 
     },
@@ -60,129 +92,39 @@
     "%lld sur 100" : {
 
     },
-    "Appel entrant…" : {
-
-    },
-    "Appel manqué · 1 sonnerie" : {
-
-    },
-    "Bien joué !" : {
-
-    },
-    "Bon à savoir" : {
-
-    },
-    "Bravo, tu as tout lu !" : {
-
-    },
-    "Ce qui doit t'alerter" : {
-
-    },
-    "Comment ça se passe" : {
-
-    },
-    "Cours" : {
-
-    },
-    "Cours lus : %lld sur %lld" : {
+    "1 piège évité." : {
+      "extractionState" : "manual",
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "1 piège évité."
+          }
+        },
         "fr" : {
           "stringUnit" : {
-            "state" : "new",
-            "value" : "Cours lus : %1$lld sur %2$lld"
+            "state" : "translated",
+            "value" : "1 piège évité."
           }
         }
       }
     },
-    "Cours suivant : %@" : {
-
-    },
-    "En attente de validation" : {
-
-    },
-    "J'ai compris" : {
-
-    },
-    "L'essentiel" : {
-
-    },
-    "Livraison" : {
-
-    },
-    "Lu" : {
-
-    },
-    "Maman ?" : {
-
-    },
-    "Numéro inconnu" : {
-
-    },
-    "N° de carte bancaire" : {
-
-    },
-    "On apprend ensemble ?" : {
-
-    },
-    "Pas besoin de tout retenir : tu peux revenir ici quand tu veux." : {
-
-    },
-    "Payez ici" : {
-
-    },
-    "Remboursement" : {
-
-    },
-    "Respire, tu n'as rien à te reprocher. Voici quoi faire :" : {
-
-    },
-    "Reviens relire un cours quand tu veux." : {
-
-    },
-    "Si c'est déjà arrivé" : {
-
-    },
-    "SMS · maintenant" : {
-
-    },
-    "suivi-colis.example" : {
-
-    },
-    "Tes bons réflexes" : {
-
-    },
-    "Tout est clair ?" : {
-
-    },
-    "Très bon état" : {
-
-    },
-    "Tu sais maintenant reconnaître ce piège." : {
-
-    },
-    "Un piège à la fois, en 2 minutes. Tu vas voir, ça s'apprend vite." : {
-
-    },
-    "Votre colis est bloqué. Réglez les frais ici :" : {
-
-    },
-    "Vélo à vendre" : {
-
-    },
-    "« Aide-moi, vite ! »" : {
-
-    },
-    "« Fais-moi confiance ❤️ »" : {
-
-    },
-    "« Je te paie avec ce lien ? »" : {
-
-    },
-    "« Je viens chercher votre carte. »" : {
-
-    },
-    "« Rappelez vite au 089… »" : {
-
+    "À jour !" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "À jour !"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "À jour !"
+          }
+        }
+      }
     },
     "À propos" : {
       "extractionState" : "manual",
@@ -201,6 +143,26 @@
         }
       }
     },
+    "À ta place, je n'y saisirais rien." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "À ta place, je n'y saisirais rien."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "À ta place, je n'y saisirais rien."
+          }
+        }
+      }
+    },
+    "À TON NOM ?" : {
+
+    },
     "Accueil" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -214,6 +176,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Accueil"
+          }
+        }
+      }
+    },
+    "Active « Charles »" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Active « Charles »"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Active « Charles »"
           }
         }
       }
@@ -269,6 +248,23 @@
         }
       }
     },
+    "Adresse, certificat, âge, contenu : j'examine tout." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Adresse, certificat, âge, contenu : j'examine tout."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Adresse, certificat, âge, contenu : j'examine tout."
+          }
+        }
+      }
+    },
     "Adresses connues" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -305,6 +301,23 @@
         }
       }
     },
+    "Analyse…" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Analyse…"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Analyse…"
+          }
+        }
+      }
+    },
     "Annuler" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -322,6 +335,12 @@
         }
       }
     },
+    "Appel entrant…" : {
+
+    },
+    "Appel manqué · 1 sonnerie" : {
+
+    },
     "Arnaques, faux sites de banque, hameçonnage : Charles vous prévient avant que vous ouvriez une page dangereuse dans Safari." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -338,6 +357,9 @@
           }
         }
       }
+    },
+    "Attends mon avis final : je regarde encore la page." : {
+
     },
     "Attention" : {
 
@@ -389,6 +411,57 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Aucun lien dangereux n'a été rencontré. Charles veille."
+          }
+        }
+      }
+    },
+    "Aucun piège croisé." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Aucun piège croisé."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aucun piège croisé."
+          }
+        }
+      }
+    },
+    "Aucun profil, aucun traceur, aucune donnée vendue." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Aucun profil, aucun traceur, aucune donnée vendue."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aucun profil, aucun traceur, aucune donnée vendue."
+          }
+        }
+      }
+    },
+    "Aucun signal d'alerte sérieux. Ne donne jamais tes codes suite à un message." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Aucun signal d'alerte sérieux. Ne donne jamais tes codes suite à un message."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aucun signal d'alerte sérieux. Ne donne jamais tes codes suite à un message."
           }
         }
       }
@@ -495,6 +568,23 @@
         }
       }
     },
+    "Autorise tous les sites" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Autorise tous les sites"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Autorise tous les sites"
+          }
+        }
+      }
+    },
     "Base" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -563,6 +653,15 @@
         }
       }
     },
+    "Bien joué !" : {
+
+    },
+    "Bon à savoir" : {
+
+    },
+    "Bravo, tu as tout lu !" : {
+
+    },
     "C'est activé !" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -580,6 +679,142 @@
         }
       }
     },
+    "C'est définitif." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "C'est définitif."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "C'est définitif."
+          }
+        }
+      }
+    },
+    "C'est déjà fait" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "C'est déjà fait"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "C'est déjà fait"
+          }
+        }
+      }
+    },
+    "C'est parti" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "C'est parti"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "C'est parti"
+          }
+        }
+      }
+    },
+    "Active-moi dans Safari" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Active-moi dans Safari"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Active-moi dans Safari"
+          }
+        }
+      }
+    },
+    "Je repère les liens piégés" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Je repère les liens piégés"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Je repère les liens piégés"
+          }
+        }
+      }
+    },
+    "Je te préviens avant le piège.\nTa navigation reste privée." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Je te préviens avant le piège.\nTa navigation reste privée."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Je te préviens avant le piège.\nTa navigation reste privée."
+          }
+        }
+      }
+    },
+    "C'est fait !" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "C'est fait !"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "C'est fait !"
+          }
+        }
+      }
+    },
+    "C'est long… Réessaie dans un instant." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "C'est long… Réessaie dans un instant."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "C'est long… Réessaie dans un instant."
+          }
+        }
+      }
+    },
     "C'est prêt !" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -593,6 +828,57 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "C'est prêt !"
+          }
+        }
+      }
+    },
+    "C'est un piège connu. Ne l'ouvre pas." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "C'est un piège connu. Ne l'ouvre pas."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "C'est un piège connu. Ne l'ouvre pas."
+          }
+        }
+      }
+    },
+    "Ça coince de mon côté. Réessaie plus tard." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ça coince de mon côté. Réessaie plus tard."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ça coince de mon côté. Réessaie plus tard."
+          }
+        }
+      }
+    },
+    "Ça reste sur ton iPhone." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ça reste sur ton iPhone."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ça reste sur ton iPhone."
           }
         }
       }
@@ -693,7 +979,27 @@
         }
       }
     },
+    "Ce qu'on fait de tes données" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ce qu'on fait de tes données"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ce qu'on fait de tes données"
+          }
+        }
+      }
+    },
     "Ce que j'ai trouvé" : {
+
+    },
+    "Ce qui doit t'alerter" : {
 
     },
     "Ce site a l'air fiable !" : {
@@ -873,79 +1179,13 @@
         }
       }
     },
-    "charle.onboardingActivate.1" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Active-moi dans les réglages de Safari."
-          }
-        }
-      }
-    },
-    "charle.onboardingActivate.2" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Il faut juste m'autoriser dans Safari."
-          }
-        }
-      }
-    },
-    "charle.onboardingActivate.3" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Je t'attends ici, pas de stress."
-          }
-        }
-      }
-    },
-    "charle.onboardingReady.1" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Prêt ! Je m'occupe du reste."
-          }
-        }
-      }
-    },
-    "charle.onboardingReady.2" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "On est parés. Bonne navigation !"
-          }
-        }
-      }
-    },
-    "charle.onboardingReady.3" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "C'est tout bon. Je veille sur toi."
-          }
-        }
-      }
-    },
     "charle.onboardingWhy.1" : {
       "extractionState" : "manual",
       "localizations" : {
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Salut, moi c'est Charle ! Je veille sur tes liens."
+            "value" : "Salut, moi c'est Charle !"
           }
         }
       }
@@ -956,7 +1196,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Je repère les faux sites avant toi."
+            "value" : "Coucou ! Moi, c'est Charle."
           }
         }
       }
@@ -967,7 +1207,7 @@
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pas de panique, je t'explique en trois étapes."
+            "value" : "Enchanté, je suis Charle !"
           }
         }
       }
@@ -1326,6 +1566,23 @@
         }
       }
     },
+    "Colle-le, je m'en occupe" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Colle-le, je m'en occupe"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Colle-le, je m'en occupe"
+          }
+        }
+      }
+    },
     "Coller" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -1411,6 +1668,9 @@
         }
       }
     },
+    "Comment ça se passe" : {
+
+    },
     "Configuré" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -1427,6 +1687,56 @@
           }
         }
       }
+    },
+    "Confirme que tu as activé Charles dans les réglages de Safari" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Confirme que tu as activé Charles dans les réglages de Safari"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Confirme que tu as activé Charles dans les réglages de Safari"
+          }
+        }
+      }
+    },
+    "Copie d'abord un lien." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Copie d'abord un lien."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Copie d'abord un lien."
+          }
+        }
+      }
+    },
+    "Cours" : {
+
+    },
+    "Cours lus : %lld sur %lld" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Cours lus : %1$lld sur %2$lld"
+          }
+        }
+      }
+    },
+    "Cours suivant : %@" : {
+
     },
     "Dangereux" : {
       "extractionState" : "manual",
@@ -1461,6 +1771,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Déjà à jour ✓"
+          }
+        }
+      }
+    },
+    "Déjà dans ma liste, sur ton iPhone." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Déjà dans ma liste, sur ton iPhone."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Déjà dans ma liste, sur ton iPhone."
           }
         }
       }
@@ -1516,6 +1843,60 @@
         }
       }
     },
+    "Derniers pièges évités" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Derniers pièges évités"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Derniers pièges évités"
+          }
+        }
+      }
+    },
+    "Discret : seulement les alertes importantes." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Discret : seulement les alertes importantes."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Discret : seulement les alertes importantes."
+          }
+        }
+      }
+    },
+    "Doucement ! Réessaie dans quelques minutes." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Doucement ! Réessaie dans quelques minutes."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Doucement ! Réessaie dans quelques minutes."
+          }
+        }
+      }
+    },
+    "En attente de validation" : {
+
+    },
     "Envoie un code anonyme du lien, jamais l'adresse elle-même" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -1567,8 +1948,22 @@
         }
       }
     },
-    "À TON NOM ?" : {
-
+    "Et voilà, tout propre !" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Et voilà, tout propre !"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Et voilà, tout propre !"
+          }
+        }
+      }
     },
     "Étape %lld" : {
       "extractionState" : "manual",
@@ -1624,6 +2019,23 @@
     "Fiable" : {
 
     },
+    "Garder" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Garder"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Garder"
+          }
+        }
+      }
+    },
     "Historique" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -1658,8 +2070,42 @@
         }
       }
     },
+    "Hmm, ça ne ressemble pas à un lien." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Hmm, ça ne ressemble pas à un lien."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hmm, ça ne ressemble pas à un lien."
+          }
+        }
+      }
+    },
     "Hmm, je me méfie…" : {
 
+    },
+    "Hors ligne. Ta dernière liste veille toujours." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Hors ligne. Ta dernière liste veille toujours."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Hors ligne. Ta dernière liste veille toujours."
+          }
+        }
+      }
     },
     "https://…" : {
       "extractionState" : "manual",
@@ -1674,6 +2120,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "https://…"
+          }
+        }
+      }
+    },
+    "Il me manque ma liste. Fais d'abord une mise à jour." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Il me manque ma liste. Fais d'abord une mise à jour."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il me manque ma liste. Fais d'abord une mise à jour."
           }
         }
       }
@@ -1718,6 +2181,26 @@
         }
       }
     },
+    "J'ai compris" : {
+
+    },
+    "J'envoie…" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "J'envoie…"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "J'envoie…"
+          }
+        }
+      }
+    },
     "J'examine %@" : {
 
     },
@@ -1727,17 +2210,85 @@
     "Je cherche plus de détails…" : {
 
     },
+    "Je le connais déjà, et pas en bien." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Je le connais déjà, et pas en bien."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Je le connais déjà, et pas en bien."
+          }
+        }
+      }
+    },
     "Je lis l'adresse…" : {
 
     },
     "Je n'ai pas pu tout vérifier" : {
 
     },
+    "Je n'arrive pas à partager ma liste avec Safari. Réinstalle l'app ou contacte le support." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Je n'arrive pas à partager ma liste avec Safari. Réinstalle l'app ou contacte le support."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Je n'arrive pas à partager ma liste avec Safari. Réinstalle l'app ou contacte le support."
+          }
+        }
+      }
+    },
+    "Je ne connais pas ce lien. Ça ne veut pas dire qu'il est sûr." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Je ne connais pas ce lien. Ça ne veut pas dire qu'il est sûr."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Je ne connais pas ce lien. Ça ne veut pas dire qu'il est sûr."
+          }
+        }
+      }
+    },
     "Je ne peux pas analyser en ligne dans cette version." : {
 
     },
     "Je rédige mon rapport…" : {
 
+    },
+    "Je veille sur toi" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Je veille sur toi"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Je veille sur toi"
+          }
+        }
+      }
     },
     "Je vérifie le cadenas et l'âge du site…" : {
 
@@ -1759,6 +2310,9 @@
         }
       }
     },
+    "L'essentiel" : {
+
+    },
     "La base sera téléchargée au premier lancement." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -1772,6 +2326,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "La base sera téléchargée au premier lancement."
+          }
+        }
+      }
+    },
+    "La page n'a pas répondu à temps : j'ai moins d'indices." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "La page n'a pas répondu à temps : j'ai moins d'indices."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "La page n'a pas répondu à temps : j'ai moins d'indices."
           }
         }
       }
@@ -1806,6 +2377,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Le serveur ne répond pas correctement. Réessayez plus tard."
+          }
+        }
+      }
+    },
+    "Les liens bloqués restent sur ton iPhone. Tu peux tout effacer quand tu veux." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Les liens bloqués restent sur ton iPhone. Tu peux tout effacer quand tu veux."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les liens bloqués restent sur ton iPhone. Tu peux tout effacer quand tu veux."
+          }
+        }
+      }
+    },
+    "Les pièges que je bloque s'afficheront ici." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Les pièges que je bloque s'afficheront ici."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Les pièges que je bloque s'afficheront ici."
           }
         }
       }
@@ -1860,6 +2465,52 @@
           }
         }
       }
+    },
+    "Liste vérifiée %@." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Liste vérifiée %@."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Liste vérifiée %@."
+          }
+        }
+      }
+    },
+    "Livraison" : {
+
+    },
+    "Lu" : {
+
+    },
+    "Maintiens pour effacer" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Maintiens pour effacer"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Maintiens pour effacer"
+          }
+        }
+      }
+    },
+    "Maman ?" : {
+
+    },
+    "Mes premiers indices" : {
+
     },
     "Mettre à jour" : {
       "extractionState" : "manual",
@@ -1946,6 +2597,40 @@
         }
       }
     },
+    "Mise à jour ratée, mais rien n'est cassé." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Mise à jour ratée, mais rien n'est cassé."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mise à jour ratée, mais rien n'est cassé."
+          }
+        }
+      }
+    },
+    "Mise à jour…" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Mise à jour…"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mise à jour…"
+          }
+        }
+      }
+    },
     "Mode hors-ligne : Charles utilise la dernière base téléchargée." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -1963,8 +2648,45 @@
         }
       }
     },
+    "Mon analyse n'a pas abouti. Dans le doute, prudence." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Mon analyse n'a pas abouti. Dans le doute, prudence."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mon analyse n'a pas abouti. Dans le doute, prudence."
+          }
+        }
+      }
+    },
     "Mon analyse n'a pas abouti. On réessaie ?" : {
 
+    },
+    "N° de carte bancaire" : {
+
+    },
+    "Ne l'ouvre pas. N'y mets ni mot de passe, ni carte." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ne l'ouvre pas. N'y mets ni mot de passe, ni carte."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ne l'ouvre pas. N'y mets ni mot de passe, ni carte."
+          }
+        }
+      }
     },
     "Non configuré" : {
       "extractionState" : "manual",
@@ -1990,6 +2712,63 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Normal"
+          }
+        }
+      }
+    },
+    "Numéro inconnu" : {
+
+    },
+    "On apprend ensemble ?" : {
+
+    },
+    "On efface tout ?" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "On efface tout ?"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "On efface tout ?"
+          }
+        }
+      }
+    },
+    "Ou Apps › Safari › Extensions." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ou Apps › Safari › Extensions."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ou Apps › Safari › Extensions."
+          }
+        }
+      }
+    },
+    "Ouf ! Laisse-moi souffler quelques minutes." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ouf ! Laisse-moi souffler quelques minutes."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ouf ! Laisse-moi souffler quelques minutes."
           }
         }
       }
@@ -2028,6 +2807,9 @@
         }
       }
     },
+    "Pas besoin de tout retenir : tu peux revenir ici quand tu veux." : {
+
+    },
     "Pas de compte, pas de publicité" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -2062,6 +2844,128 @@
         }
       }
     },
+    "Pas de mise à jour dans cette version." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Pas de mise à jour dans cette version."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pas de mise à jour dans cette version."
+          }
+        }
+      }
+    },
+    "Pas de réseau : je n'ai pu regarder que ma liste." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Pas de réseau : je n'ai pu regarder que ma liste."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pas de réseau : je n'ai pu regarder que ma liste."
+          }
+        }
+      }
+    },
+    "Pas de réseau. Ta dernière liste veille toujours." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Pas de réseau. Ta dernière liste veille toujours."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pas de réseau. Ta dernière liste veille toujours."
+          }
+        }
+      }
+    },
+    "Pas encore de liste." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Pas encore de liste."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pas encore de liste."
+          }
+        }
+      }
+    },
+    "Payez ici" : {
+
+    },
+    "Plus qu'une étape dans Safari." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Plus qu'une étape dans Safari."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plus qu'une étape dans Safari."
+          }
+        }
+      }
+    },
+    "Plus tard" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Plus tard"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plus tard"
+          }
+        }
+      }
+    },
+    "Plusieurs signaux d'alerte. N'y saisis rien." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Plusieurs signaux d'alerte. N'y saisis rien."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plusieurs signaux d'alerte. N'y saisis rien."
+          }
+        }
+      }
+    },
     "Point rassurant" : {
 
     },
@@ -2081,6 +2985,43 @@
           }
         }
       }
+    },
+    "Pour confirmer le danger, je peux interroger notre serveur avec un code anonyme du lien, jamais l'adresse elle-même, et sans t'identifier." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Pour confirmer le danger, je peux interroger notre serveur avec un code anonyme du lien, jamais l'adresse elle-même, et sans t'identifier."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pour confirmer le danger, je peux interroger notre serveur avec un code anonyme du lien, jamais l'adresse elle-même, et sans t'identifier."
+          }
+        }
+      }
+    },
+    "Pour repérer les nouvelles arnaques dès qu'elles sortent." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Pour repérer les nouvelles arnaques dès qu'elles sortent."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pour repérer les nouvelles arnaques dès qu'elles sortent."
+          }
+        }
+      }
+    },
+    "Premiers indices : %@" : {
+
     },
     "Proposer de signaler un site" : {
       "extractionState" : "manual",
@@ -2133,6 +3074,23 @@
         }
       }
     },
+    "Protection à jour !" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Protection à jour !"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Protection à jour !"
+          }
+        }
+      }
+    },
     "Protection active" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -2150,6 +3108,23 @@
         }
       }
     },
+    "Protection active dans Safari." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Protection active dans Safari."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Protection active dans Safari."
+          }
+        }
+      }
+    },
     "Protection mise à jour %@." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -2163,6 +3138,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Protection mise à jour %@."
+          }
+        }
+      }
+    },
+    "Quand tu ouvres un lien, je le compare à une liste sur ton iPhone. L'adresse ne quitte pas ton téléphone." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Quand tu ouvres un lien, je le compare à une liste sur ton iPhone. L'adresse ne quitte pas ton téléphone."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Quand tu ouvres un lien, je le compare à une liste sur ton iPhone. L'adresse ne quitte pas ton téléphone."
           }
         }
       }
@@ -2221,6 +3213,12 @@
     "Relancer l'analyse" : {
 
     },
+    "Remboursement" : {
+
+    },
+    "Rendement\ngaranti !" : {
+
+    },
     "Réponse du serveur : %@." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -2254,6 +3252,12 @@
           }
         }
       }
+    },
+    "Respire, tu n'as rien à te reprocher. Voici quoi faire :" : {
+
+    },
+    "Reviens relire un cours quand tu veux." : {
+
     },
     "Revoir l'introduction" : {
       "extractionState" : "manual",
@@ -2289,6 +3293,23 @@
         }
       }
     },
+    "Rien d'inquiétant. Garde le réflexe : jamais tes codes suite à un message." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Rien d'inquiétant. Garde le réflexe : jamais tes codes suite à un message."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rien d'inquiétant. Garde le réflexe : jamais tes codes suite à un message."
+          }
+        }
+      }
+    },
     "Rien n'est envoyé sans que vous appuyiez sur « Signaler ». Seule l'empreinte du lien est transmise." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -2302,6 +3323,40 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Rien n'est envoyé sans que vous appuyiez sur « Signaler ». Seule l'empreinte du lien est transmise."
+          }
+        }
+      }
+    },
+    "Rien ne part sans ton accord." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Rien ne part sans ton accord."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rien ne part sans ton accord."
+          }
+        }
+      }
+    },
+    "Rien ne part sans ton appui sur « Signaler ». Seul un code anonyme du lien est transmis." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Rien ne part sans ton appui sur « Signaler ». Seul un code anonyme du lien est transmis."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rien ne part sans ton appui sur « Signaler ». Seul un code anonyme du lien est transmis."
           }
         }
       }
@@ -2357,6 +3412,23 @@
         }
       }
     },
+    "Seul un code anonyme du lien est envoyé." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Seul un code anonyme du lien est envoyé."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Seul un code anonyme du lien est envoyé."
+          }
+        }
+      }
+    },
     "Seule l'empreinte du lien est transmise, pour aider à protéger d'autres personnes." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -2390,6 +3462,9 @@
           }
         }
       }
+    },
+    "Si c'est déjà arrivé" : {
+
     },
     "Si un lien est dans la liste" : {
       "extractionState" : "manual",
@@ -2479,28 +3554,17 @@
         }
       }
     },
+    "SMS · maintenant" : {
+
+    },
     "Sources" : {
 
     },
     "Stop, c'est un piège !" : {
 
     },
-    "Suivant" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Suivant"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Suivant"
-          }
-        }
-      }
+    "suivi-colis.example" : {
+
     },
     "Sûr" : {
       "extractionState" : "manual",
@@ -2536,6 +3600,23 @@
         }
       }
     },
+    "Ta navigation reste chez toi" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ta navigation reste chez toi"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ta navigation reste chez toi"
+          }
+        }
+      }
+    },
     "Téléchargement de la base…" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -2549,6 +3630,43 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Téléchargement de la base…"
+          }
+        }
+      }
+    },
+    "Tes bons réflexes" : {
+
+    },
+    "Tes données" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Tes données"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tes données"
+          }
+        }
+      }
+    },
+    "Ton lien n'est pas conservé." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Ton lien n'est pas conservé."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ton lien n'est pas conservé."
           }
         }
       }
@@ -2587,6 +3705,32 @@
         }
       }
     },
+    "Tout est clair ?" : {
+
+    },
+    "Très bon état" : {
+
+    },
+    "Tu choisis de signaler" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Tu choisis de signaler"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu choisis de signaler"
+          }
+        }
+      }
+    },
+    "Tu sais maintenant reconnaître ce piège." : {
+
+    },
     "Un doute sur un lien ?" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -2603,6 +3747,29 @@
           }
         }
       }
+    },
+    "Un piège à la fois, en 2 minutes. Tu vas voir, ça s'apprend vite." : {
+
+    },
+    "Va dans Safari › Extensions" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Va dans Safari › Extensions"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Va dans Safari › Extensions"
+          }
+        }
+      }
+    },
+    "Vélo à vendre" : {
+
     },
     "Vérification terminée : %@. %@" : {
       "extractionState" : "manual",
@@ -2811,6 +3978,9 @@
         }
       }
     },
+    "Votre colis est bloqué. Réglez les frais ici :" : {
+
+    },
     "Vous gardez toujours le dernier mot" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -2824,1400 +3994,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Vous gardez toujours le dernier mot"
-          }
-        }
-      }
-    },
-    "%@ pièges évités." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "%@ pièges évités."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "%@ pièges évités."
-          }
-        }
-      }
-    },
-    "1 piège évité." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "1 piège évité."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "1 piège évité."
-          }
-        }
-      }
-    },
-    "Active l'extension" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Active l'extension"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Active l'extension"
-          }
-        }
-      }
-    },
-    "Active « Charles »" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Active « Charles »"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Active « Charles »"
-          }
-        }
-      }
-    },
-    "Adresse, certificat, âge, contenu : j'examine tout." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Adresse, certificat, âge, contenu : j'examine tout."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Adresse, certificat, âge, contenu : j'examine tout."
-          }
-        }
-      }
-    },
-    "Aucun piège croisé." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Aucun piège croisé."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Aucun piège croisé."
-          }
-        }
-      }
-    },
-    "Aucun profil, aucun traceur, aucune donnée vendue." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Aucun profil, aucun traceur, aucune donnée vendue."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Aucun profil, aucun traceur, aucune donnée vendue."
-          }
-        }
-      }
-    },
-    "Aucun signal d'alerte sérieux. Ne donne jamais tes codes suite à un message." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Aucun signal d'alerte sérieux. Ne donne jamais tes codes suite à un message."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Aucun signal d'alerte sérieux. Ne donne jamais tes codes suite à un message."
-          }
-        }
-      }
-    },
-    "Autorise tous les sites" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Autorise tous les sites"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Autorise tous les sites"
-          }
-        }
-      }
-    },
-    "C'est définitif." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "C'est définitif."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "C'est définitif."
-          }
-        }
-      }
-    },
-    "C'est déjà fait" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "C'est déjà fait"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "C'est déjà fait"
-          }
-        }
-      }
-    },
-    "C'est fait !" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "C'est fait !"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "C'est fait !"
-          }
-        }
-      }
-    },
-    "C'est long… Réessaie dans un instant." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "C'est long… Réessaie dans un instant."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "C'est long… Réessaie dans un instant."
-          }
-        }
-      }
-    },
-    "C'est toujours toi qui décides" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "C'est toujours toi qui décides"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "C'est toujours toi qui décides"
-          }
-        }
-      }
-    },
-    "C'est un piège connu. Ne l'ouvre pas." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "C'est un piège connu. Ne l'ouvre pas."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "C'est un piège connu. Ne l'ouvre pas."
-          }
-        }
-      }
-    },
-    "Ce qu'on fait de tes données" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Ce qu'on fait de tes données"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ce qu'on fait de tes données"
-          }
-        }
-      }
-    },
-    "Colle-le, je m'en occupe" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Colle-le, je m'en occupe"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Colle-le, je m'en occupe"
-          }
-        }
-      }
-    },
-    "Confirme que tu as activé Charles dans les réglages de Safari" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Confirme que tu as activé Charles dans les réglages de Safari"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Confirme que tu as activé Charles dans les réglages de Safari"
-          }
-        }
-      }
-    },
-    "Copie d'abord un lien." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Copie d'abord un lien."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Copie d'abord un lien."
-          }
-        }
-      }
-    },
-    "Derniers pièges évités" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Derniers pièges évités"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Derniers pièges évités"
-          }
-        }
-      }
-    },
-    "Discret : seulement les alertes importantes." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Discret : seulement les alertes importantes."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Discret : seulement les alertes importantes."
-          }
-        }
-      }
-    },
-    "Doucement ! Réessaie dans quelques minutes." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Doucement ! Réessaie dans quelques minutes."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Doucement ! Réessaie dans quelques minutes."
-          }
-        }
-      }
-    },
-    "Déjà dans ma liste, sur ton iPhone." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Déjà dans ma liste, sur ton iPhone."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Déjà dans ma liste, sur ton iPhone."
-          }
-        }
-      }
-    },
-    "Et voilà, tout propre !" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Et voilà, tout propre !"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Et voilà, tout propre !"
-          }
-        }
-      }
-    },
-    "Fausse banque, faux colis, faux conseiller… Je te préviens dans Safari, avant le piège." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Fausse banque, faux colis, faux conseiller… Je te préviens dans Safari, avant le piège."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Fausse banque, faux colis, faux conseiller… Je te préviens dans Safari, avant le piège."
-          }
-        }
-      }
-    },
-    "Garder" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Garder"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Garder"
-          }
-        }
-      }
-    },
-    "Hmm, ça ne ressemble pas à un lien." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Hmm, ça ne ressemble pas à un lien."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hmm, ça ne ressemble pas à un lien."
-          }
-        }
-      }
-    },
-    "Hors ligne. Ta dernière liste veille toujours." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Hors ligne. Ta dernière liste veille toujours."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Hors ligne. Ta dernière liste veille toujours."
-          }
-        }
-      }
-    },
-    "Il me manque ma liste. Fais d'abord une mise à jour." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Il me manque ma liste. Fais d'abord une mise à jour."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Il me manque ma liste. Fais d'abord une mise à jour."
-          }
-        }
-      }
-    },
-    "J'envoie…" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "J'envoie…"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "J'envoie…"
-          }
-        }
-      }
-    },
-    "Je le connais déjà, et pas en bien." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Je le connais déjà, et pas en bien."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Je le connais déjà, et pas en bien."
-          }
-        }
-      }
-    },
-    "Je n'arrive pas à partager ma liste avec Safari. Réinstalle l'app ou contacte le support." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Je n'arrive pas à partager ma liste avec Safari. Réinstalle l'app ou contacte le support."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Je n'arrive pas à partager ma liste avec Safari. Réinstalle l'app ou contacte le support."
-          }
-        }
-      }
-    },
-    "Je ne connais pas ce lien. Ça ne veut pas dire qu'il est sûr." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Je ne connais pas ce lien. Ça ne veut pas dire qu'il est sûr."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Je ne connais pas ce lien. Ça ne veut pas dire qu'il est sûr."
-          }
-        }
-      }
-    },
-    "Analyse…" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Analyse…"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Analyse…"
-          }
-        }
-      }
-    },
-    "Je te protège des liens piégés" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Je te protège des liens piégés"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Je te protège des liens piégés"
-          }
-        }
-      }
-    },
-    "Je télécharge ma liste…" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Je télécharge ma liste…"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Je télécharge ma liste…"
-          }
-        }
-      }
-    },
-    "Je veille sur toi" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Je veille sur toi"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Je veille sur toi"
-          }
-        }
-      }
-    },
-    "La page n'a pas répondu à temps : j'ai moins d'indices." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "La page n'a pas répondu à temps : j'ai moins d'indices."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "La page n'a pas répondu à temps : j'ai moins d'indices."
-          }
-        }
-      }
-    },
-    "Les liens bloqués restent sur ton iPhone. Tu peux tout effacer quand tu veux." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Les liens bloqués restent sur ton iPhone. Tu peux tout effacer quand tu veux."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Les liens bloqués restent sur ton iPhone. Tu peux tout effacer quand tu veux."
-          }
-        }
-      }
-    },
-    "Les pièges que je bloque s'afficheront ici." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Les pièges que je bloque s'afficheront ici."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Les pièges que je bloque s'afficheront ici."
-          }
-        }
-      }
-    },
-    "Liste installée ✓" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Liste installée ✓"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Liste installée ✓"
-          }
-        }
-      }
-    },
-    "Liste vérifiée %@." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Liste vérifiée %@."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Liste vérifiée %@."
-          }
-        }
-      }
-    },
-    "Ma liste arrivera à l'ouverture." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Ma liste arrivera à l'ouverture."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ma liste arrivera à l'ouverture."
-          }
-        }
-      }
-    },
-    "Maintiens pour effacer" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Maintiens pour effacer"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Maintiens pour effacer"
-          }
-        }
-      }
-    },
-    "Mise à jour ratée, mais rien n'est cassé." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Mise à jour ratée, mais rien n'est cassé."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mise à jour ratée, mais rien n'est cassé."
-          }
-        }
-      }
-    },
-    "Mise à jour…" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Mise à jour…"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mise à jour…"
-          }
-        }
-      }
-    },
-    "Mon analyse n'a pas abouti. Dans le doute, prudence." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Mon analyse n'a pas abouti. Dans le doute, prudence."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Mon analyse n'a pas abouti. Dans le doute, prudence."
-          }
-        }
-      }
-    },
-    "Navigue tranquille, je veille." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Navigue tranquille, je veille."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Navigue tranquille, je veille."
-          }
-        }
-      }
-    },
-    "Ne l'ouvre pas. N'y mets ni mot de passe, ni carte." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Ne l'ouvre pas. N'y mets ni mot de passe, ni carte."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ne l'ouvre pas. N'y mets ni mot de passe, ni carte."
-          }
-        }
-      }
-    },
-    "On efface tout ?" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "On efface tout ?"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "On efface tout ?"
-          }
-        }
-      }
-    },
-    "Ou Apps › Safari › Extensions." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Ou Apps › Safari › Extensions."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ou Apps › Safari › Extensions."
-          }
-        }
-      }
-    },
-    "Ouf ! Laisse-moi souffler quelques minutes." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Ouf ! Laisse-moi souffler quelques minutes."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ouf ! Laisse-moi souffler quelques minutes."
-          }
-        }
-      }
-    },
-    "Ouvre les Réglages" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Ouvre les Réglages"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ouvre les Réglages"
-          }
-        }
-      }
-    },
-    "Pas de mise à jour dans cette version." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Pas de mise à jour dans cette version."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pas de mise à jour dans cette version."
-          }
-        }
-      }
-    },
-    "Pas de réseau : je n'ai pu regarder que ma liste." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Pas de réseau : je n'ai pu regarder que ma liste."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pas de réseau : je n'ai pu regarder que ma liste."
-          }
-        }
-      }
-    },
-    "Pas de réseau. Ta dernière liste veille toujours." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Pas de réseau. Ta dernière liste veille toujours."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pas de réseau. Ta dernière liste veille toujours."
-          }
-        }
-      }
-    },
-    "Pas encore de liste." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Pas encore de liste."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pas encore de liste."
-          }
-        }
-      }
-    },
-    "Passer" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Passer"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Passer"
-          }
-        }
-      }
-    },
-    "Plus qu'une étape dans Safari." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Plus qu'une étape dans Safari."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Plus qu'une étape dans Safari."
-          }
-        }
-      }
-    },
-    "Plus tard" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Plus tard"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Plus tard"
-          }
-        }
-      }
-    },
-    "Plusieurs signaux d'alerte. N'y saisis rien." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Plusieurs signaux d'alerte. N'y saisis rien."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Plusieurs signaux d'alerte. N'y saisis rien."
-          }
-        }
-      }
-    },
-    "Pour confirmer le danger, je peux interroger notre serveur avec un code anonyme du lien, jamais l'adresse elle-même, et sans t'identifier." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Pour confirmer le danger, je peux interroger notre serveur avec un code anonyme du lien, jamais l'adresse elle-même, et sans t'identifier."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pour confirmer le danger, je peux interroger notre serveur avec un code anonyme du lien, jamais l'adresse elle-même, et sans t'identifier."
-          }
-        }
-      }
-    },
-    "Pour repérer les nouvelles arnaques dès qu'elles sortent." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Pour repérer les nouvelles arnaques dès qu'elles sortent."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Pour repérer les nouvelles arnaques dès qu'elles sortent."
-          }
-        }
-      }
-    },
-    "Protection active dans Safari." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Protection active dans Safari."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Protection active dans Safari."
-          }
-        }
-      }
-    },
-    "Protection à jour !" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Protection à jour !"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Protection à jour !"
-          }
-        }
-      }
-    },
-    "Quand tu ouvres un lien, je le compare à une liste sur ton iPhone. L'adresse ne quitte pas ton téléphone." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Quand tu ouvres un lien, je le compare à une liste sur ton iPhone. L'adresse ne quitte pas ton téléphone."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Quand tu ouvres un lien, je le compare à une liste sur ton iPhone. L'adresse ne quitte pas ton téléphone."
-          }
-        }
-      }
-    },
-    "Rien d'inquiétant. Garde le réflexe : jamais tes codes suite à un message." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Rien d'inquiétant. Garde le réflexe : jamais tes codes suite à un message."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Rien d'inquiétant. Garde le réflexe : jamais tes codes suite à un message."
-          }
-        }
-      }
-    },
-    "Rien ne part sans ton accord." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Rien ne part sans ton accord."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Rien ne part sans ton accord."
-          }
-        }
-      }
-    },
-    "Rien ne part sans ton appui sur « Signaler ». Seul un code anonyme du lien est transmis." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Rien ne part sans ton appui sur « Signaler ». Seul un code anonyme du lien est transmis."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Rien ne part sans ton appui sur « Signaler ». Seul un code anonyme du lien est transmis."
-          }
-        }
-      }
-    },
-    "Seul un code anonyme du lien est envoyé." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Seul un code anonyme du lien est envoyé."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Seul un code anonyme du lien est envoyé."
-          }
-        }
-      }
-    },
-    "Ta navigation reste chez toi" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Ta navigation reste chez toi"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ta navigation reste chez toi"
-          }
-        }
-      }
-    },
-    "Tes données" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Tes données"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tes données"
-          }
-        }
-      }
-    },
-    "Tes recherches ne sont jamais envoyées" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Tes recherches ne sont jamais envoyées"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tes recherches ne sont jamais envoyées"
-          }
-        }
-      }
-    },
-    "Ton lien n'est pas conservé." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Ton lien n'est pas conservé."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ton lien n'est pas conservé."
-          }
-        }
-      }
-    },
-    "Tout se passe sur ton iPhone" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Tout se passe sur ton iPhone"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tout se passe sur ton iPhone"
-          }
-        }
-      }
-    },
-    "Tu choisis de signaler" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Tu choisis de signaler"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tu choisis de signaler"
-          }
-        }
-      }
-    },
-    "Tu pourras m'activer depuis l'accueil." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Tu pourras m'activer depuis l'accueil."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Tu pourras m'activer depuis l'accueil."
-          }
-        }
-      }
-    },
-    "Va dans Safari › Extensions" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Va dans Safari › Extensions"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Va dans Safari › Extensions"
-          }
-        }
-      }
-    },
-    "À jour !" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "À jour !"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "À jour !"
-          }
-        }
-      }
-    },
-    "À ta place, je n'y saisirais rien." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "À ta place, je n'y saisirais rien."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "À ta place, je n'y saisirais rien."
-          }
-        }
-      }
-    },
-    "Ça coince de mon côté. Réessaie plus tard." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Ça coince de mon côté. Réessaie plus tard."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ça coince de mon côté. Réessaie plus tard."
-          }
-        }
-      }
-    },
-    "Ça reste sur ton iPhone." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Ça reste sur ton iPhone."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ça reste sur ton iPhone."
           }
         }
       }

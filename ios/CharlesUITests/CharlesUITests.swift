@@ -12,19 +12,47 @@ final class CharlesUITests: XCTestCase {
 
     // MARK: Onboarding
 
-    func testOnboardingThreeSteps() {
+    func testOnboardingCanBePostponed() {
         let app = launch(["-resetOnboarding"])
-        XCTAssertTrue(app.staticTexts["Je te protège des liens piégés"].waitForExistence(timeout: 5))
-        XCTAssertTrue(app.staticTexts["Étape 1 sur 3"].exists, "la pagination doit être visible")
-        let next = app.buttons["onboardingNext"]
-        next.tap()
-        XCTAssertTrue(app.staticTexts["Active l'extension"].waitForExistence(timeout: 3))
-        XCTAssertTrue(app.buttons["openSettings"].exists)
-        XCTAssertFalse(app.otherElements["extensionEnabled"].exists)
-        next.tap()
-        XCTAssertTrue(app.staticTexts["C'est prêt !"].waitForExistence(timeout: 3))
-        next.tap()
+        XCTAssertTrue(app.staticTexts["Je repère les liens piégés"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.staticTexts["Étape 1 sur 2"].exists, "la pagination doit être visible")
+        XCTAssertFalse(app.buttons["Plus tard"].exists, "rien à reporter sur le premier écran")
+        let primary = app.buttons["onboardingPrimary"]
+        let position = primary.frame
+        primary.tap()
+        XCTAssertTrue(app.staticTexts["Active-moi dans Safari"].waitForExistence(timeout: 3))
+        XCTAssertEqual(primary.label, "Ouvrir les Réglages")
+        XCTAssertEqual(primary.frame.minY, position.minY, accuracy: 1, "le bouton principal ne bouge pas d'un écran à l'autre")
+        XCTAssertFalse(app.staticTexts["C'est activé !"].exists, "jamais de réussite annoncée sans activation")
+        app.buttons["Plus tard"].tap()
         XCTAssertTrue(app.tabBars.buttons["Accueil"].waitForExistence(timeout: 3))
+        XCTAssertTrue(app.buttons["Activer la protection"].exists, "l'accueil rappelle ce qu'il reste à faire")
+    }
+
+    func testOnboardingFinishesByItselfOnceEnabled() {
+        let app = launch(["-resetOnboarding", "-extensionEnabled"])
+        let primary = app.buttons["onboardingPrimary"]
+        XCTAssertTrue(primary.waitForExistence(timeout: 5))
+        primary.tap()
+        XCTAssertTrue(app.staticTexts["C'est activé !"].waitForExistence(timeout: 3))
+        XCTAssertTrue(app.tabBars.buttons["Accueil"].waitForExistence(timeout: 8), "l'accueil s'ouvre sans rien toucher")
+    }
+
+    func testAccessibilityAuditOnOnboarding() throws {
+        let describe: (XCUIAccessibilityAuditIssue) -> Bool = { issue in
+            // Exception étroite : en AX5, ce paragraphe dépasse le bas de la zone défilante. Il n'est pas tronqué et se lit
+            // en entier en défilant (vérifié visuellement), mais l'audit le signale « Text clipped ».
+            if issue.auditType == .textClipped, issue.element?.label.hasPrefix("Je te préviens avant le piège") == true { return true }
+            XCTFail("\(issue.compactDescription) — \(issue.detailedDescription) — \(issue.element?.debugDescription.prefix(200) ?? "?")")
+            return true
+        }
+        let app = launch(["-resetOnboarding"])
+        let primary = app.buttons["onboardingPrimary"]
+        XCTAssertTrue(primary.waitForExistence(timeout: 5))
+        try app.performAccessibilityAudit(for: .all, describe)
+        primary.tap()
+        XCTAssertTrue(app.staticTexts["Active-moi dans Safari"].waitForExistence(timeout: 3))
+        try app.performAccessibilityAudit(for: .all, describe)
     }
 
     // MARK: Vérifier un lien
