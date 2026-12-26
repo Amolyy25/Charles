@@ -23,6 +23,7 @@ public struct SharedStorage: Sendable {
     public var infoURL: URL { directory.appendingPathComponent("snapshot-info.json") }
     var blockLogURL: URL { directory.appendingPathComponent("blocks.json") }
     var gemsURL: URL { directory.appendingPathComponent("gems.json") }
+    var nestURL: URL { directory.appendingPathComponent("nest.json") }
 
     public var defaults: UserDefaults { UserDefaults(suiteName: groupID) ?? .standard }
 

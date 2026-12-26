@@ -42,7 +42,7 @@ ${Object.entries(parts).map(([id, { box }]) => `        case .${id}: CGRect(x: $
 `);
 
 // --- Extension : un seul script ; en sombre, les couleurs qui changent passent par des variables --------
-const APP_ONLY = ["eyeSleep", "curl", "arms", "zed", "heart"]; // humeurs que l'extension n'utilise pas
+const APP_ONLY = ["eyeSleep", "curl", "arms", "zed", "heart", "egg", "eggTop", "eggBottom", "eggInside", "nest"]; // ce que l'extension n'utilise pas
 const web = Object.fromEntries(Object.entries(parts).filter(([id]) => !APP_ONLY.includes(id))
   .map(([id, { svg }]) => [id, squeeze(paint(svg, (k) => (dark[k] ? `var(--c-${k})` : palette[k]))).replace(/id="(\w+)"/g, 'id="charle-$1"').replace(/url\(#(\w+)\)/g, "url(#charle-$1)")]));
 const vars = (p) => Object.keys(dark).map((k) => `--c-${k}:${p[k]}`).join(";");

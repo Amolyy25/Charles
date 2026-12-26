@@ -16,9 +16,10 @@ struct HomeView: View {
                     .accessibilityElement(children: .combine)
                 }
                 SealHeader(state: model.extensionState, blocked: model.blockTotal, onActivate: model.openExtensionSettings)
-                SummaryCard().staggered(1)
-                GemsHomeCard().staggered(2)
-                RecentBlocks().staggered(3)
+                if !model.charle.isHidden { NestHomeCard().staggered(1) }
+                SummaryCard().staggered(2)
+                GemsHomeCard().staggered(3)
+                RecentBlocks().staggered(4)
             }
             .padding(.horizontal, 20).padding(.vertical, 16)
             .frame(maxWidth: 560).frame(maxWidth: .infinity)
@@ -99,6 +100,11 @@ struct SealHeader: View {
                     CharleCompanion(mood: charleMood, spot: .home)
                         .overlay(alignment: .bottom) {
                             if active { StatusMark(kind: .success, size: 44, delay: 0.3).offset(x: 58) }
+                        }
+                        .overlay(alignment: .bottom) {
+                            let stage = model.nest.nest.stage
+                            NestlingView(stage: stage, size: 104) { model.charle.say(stage == .hatched ? .cub : .egg, in: .home) }
+                                .offset(x: -104, y: 4)
                         }
                 }
             }

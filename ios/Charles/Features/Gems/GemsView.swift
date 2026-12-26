@@ -170,6 +170,11 @@ private struct GemDetail: View {
                     } else {
                         GemProgress(gem: gem, collection: collection).padding(.top, 6)
                         Text(gem.hint).font(.subheadline).foregroundStyle(Palette.secondaryText).padding(.top, 2)
+                        // La carte de l'œuf disparaît de l'accueil avec Charle.
+                        if gem.metric == .hatchlings, model.charle.isHidden {
+                            Text("Charle est caché : réaffiche-le dans les Réglages pour retrouver son œuf.")
+                                .font(.subheadline.weight(.semibold))
+                        }
                     }
                 }
                 ThemeSample(theme: gem.theme)

@@ -10,7 +10,7 @@ export const palette = {
   body: "#452f38", bodyLight: "#5b404a", bodyDeep: "#322129", pad: "#e88f8a",
   iris: "#1b1014", glow: "#7a4230", white: "#ffffff", blush: "#ff8f7d",
   mouth: "#6a1f28", tongue: "#ff7478", gold: "#ffab30", blue: "#3b63b8", blueLight: "#6f97ea", blueDeep: "#274686",
-  heart: "#f4546a", tear: "#8cc8f5", ground: "#21141a",
+  heart: "#f4546a", straw: "#e3b15c", strawLight: "#f7d692", strawDeep: "#b07a2e", tear: "#8cc8f5", ground: "#21141a",
 };
 // En sombre, seuls la fourrure foncée, les pictogrammes et l'ombre changent, pour rester lisibles sur un fond noir.
 export const dark = {
@@ -29,6 +29,30 @@ const EAR = "M88 40C80 28 66 17 54 12.500C46 9.500 39 13 36.500 21C33 33 32.500 
 const TORSO = "M72 108C61 118 57 134 57 151C49 157 46 168 47 178C48 188 55 193.500 66 193.500H134C145 193.500 152 188 153 178C154 168 151 157 143 151C143 134 139 118 128 108Z";
 const LEG = "M66 135C62 146 65 160 71 173C74 180 77 184 78 188C79 193.500 84 194.300 89 194.300C95 194.300 99 192.500 99 187C99 175 96 160 91 143C88 133 71 124 66 135Z";
 const MITT = "M50 131C50 121 57 114.500 66 114.500C76 114.500 83 121 83.500 131C84 142 77 149 67.500 149C57 149 50 142 50 131Z";
+
+// L'œuf : une seule coquille, coupée en deux par la fêlure. La moitié haute sert ensuite de chapeau au petit.
+const EGG = "M100 46C130 46 156 94 156 134C156 171 131 193.500 100 193.500C69 193.500 44 171 44 134C44 94 70 46 100 46Z";
+const CRACK = "L57 111L70 125L84 110L99 126L114 110L128 125L142 111L164 121";
+const shell = (id, half, crack = `<g clip-path="url(#${id}Egg)"><path d="M36 121${CRACK}" ${ink(3)}/></g>`) => `
+    <clipPath id="${id}Egg"><path d="${EGG}"/></clipPath><clipPath id="${id}Half"><path d="${half}"/></clipPath>
+    <g clip-path="url(#${id}Half)">
+      <path d="${EGG}" fill="{cream}"/>
+      <g clip-path="url(#${id}Egg)">
+        <path d="M128 52C150 84 158 118 146 150C134 178 108 188 70 184L84 200H170V52Z" fill="{shade}"/>
+        <path d="M100 40C112 40 124 48 128 60C122 70 114 62 106 68C98 74 88 70 84 62C80 58 74 62 70 58C76 46 88 40 100 40Z" fill="{orange}"/>
+        <path d="M86 52C90 49 95 48 100 48.500" fill="none" stroke="{light}" stroke-width="3" stroke-linecap="round"/>
+        <ellipse cx="66" cy="96" rx="8" ry="10" transform="rotate(18 66 96)" fill="{orange}"/>
+        <ellipse cx="132" cy="90" rx="6.500" ry="8.500" transform="rotate(-20 132 90)" fill="{warm}"/>
+        <circle cx="104" cy="90" r="4" fill="{light}"/>
+        <ellipse cx="62" cy="152" rx="9" ry="11" transform="rotate(-16 62 152)" fill="{orange}"/>
+        <ellipse cx="136" cy="148" rx="10" ry="8.500" transform="rotate(-30 136 148)" fill="{warm}"/>
+        <circle cx="88" cy="178" r="5.500" fill="{light}"/><circle cx="116" cy="174" r="4" fill="{orange}"/>
+        <path d="M57 118C58 98 66 80 76 68" fill="none" stroke="{white}" stroke-width="5" stroke-linecap="round" opacity=".75"/>
+        <path d="M55 134L55.500 130" fill="none" stroke="{white}" stroke-width="5" stroke-linecap="round" opacity=".75"/>
+      </g>
+      <path d="${EGG}" fill="none" ${OL}/>
+    </g>
+    ${crack}`;
 
 export const parts = {
   shadow: { box: [18, 184, 164, 15], svg: `<ellipse cx="100" cy="191.500" rx="80" ry="6.500" fill="{ground}" opacity=".13"/>` },
@@ -199,6 +223,18 @@ export const parts = {
     <path d="M100 139.500C105.500 143.500 111.500 145.300 118.500 145.800C118.800 163.500 113 176 100 183.500C87 176 81.200 163.500 81.500 145.800C88.500 145.300 94.500 143.500 100 139.500Z" fill="none" stroke="{blueLight}" stroke-width="2"/>
     <path d="M90 161.500L97.500 169L111 153" fill="none" stroke="{white}" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
     <path d="M100 133C107 138.500 115 140.500 124 140.500C125.500 164 118 181 100 190C82 181 74.500 164 76 140.500C85 140.500 93 138.500 100 133Z" fill="none" ${OL}/>` },
+
+  egg: { box: [42, 43, 116, 153], svg: shell("whole", "M36 40V200H164V40Z", "") },
+  eggTop: { box: [42, 43, 116, 86], svg: shell("top", `M36 40V121${CRACK}V40Z`) },
+  eggBottom: { box: [42, 107, 116, 89], svg: shell("bottom", `M36 200V121${CRACK}V200Z`) },
+  // L'intérieur de la coquille, derrière le petit.
+  eggInside: { box: [44, 98, 112, 44], svg: `<ellipse cx="100" cy="120" rx="54" ry="20" fill="{earDeep}"/>` },
+  // Le nid de paille, posé devant : il cache les pieds.
+  nest: { box: [16, 152, 168, 47], svg: `
+    <path d="M22 162C40 176 70 180 100 180C130 180 160 176 178 162C182 182 164 196.500 100 196.500C36 196.500 18 182 22 162Z" fill="{straw}" ${OL}/>
+    <path d="M30 175C54 186 84 188 108 186M44 185C78 193.500 128 193 156 184M116 185.500C138 185 160 180 171 173" fill="none" stroke="{strawDeep}" stroke-width="2.600" stroke-linecap="round"/>
+    <path d="M36 172.500C56 180 74 182.500 92 183M124 182C140 181 154 178 165 173M70 190.500C90 193 112 193 126 191.500" fill="none" stroke="{strawLight}" stroke-width="2.600" stroke-linecap="round"/>
+    <path d="M30 168L18.500 156M48 177L38 187M166 170L181 155M150 178L164 190M74 180L65 192M124 179L134 190" ${ink(2.4)}/>` },
 
   // Pictogrammes, autour de leur centre.
   tick: { at: true, box: [-5, -9, 10, 18], svg: `<path d="M-3.800 -6.500C-3.900 -7.800 3.600 -8.300 3.700 -7L2.200 6.500C2 8 -1.500 8.200 -1.800 6.700Z" fill="{gold}" stroke="{gold}" stroke-width="1.400" stroke-linejoin="round"/>` },

@@ -8,11 +8,13 @@ public enum DialogueContext: String, CaseIterable, Sendable {
     case updateDone, error
     case onboardingWhy, extensionEnabled
     case tap, shaken
+    /// On touche l'œuf, puis son petit.
+    case egg, cub
 
     /// Nombre de variantes (3 à 5), numérotées de 1 à `variantCount` dans le catalogue.
     public var variantCount: Int {
         switch self {
-        case .welcome, .tap: 4
+        case .welcome, .tap, .egg, .cub: 4
         default: 3
         }
     }
@@ -21,7 +23,7 @@ public enum DialogueContext: String, CaseIterable, Sendable {
     public var mood: CharleMood {
         switch self {
         case .welcome, .onboardingWhy, .unknown, .tap: .idle
-        case .safe: .happy
+        case .safe, .egg, .cub: .happy
         case .protectionOff, .suspicious: .alert
         case .blocked: .protecting
         case .offline: .sleeping
@@ -40,12 +42,12 @@ public enum DialogueContext: String, CaseIterable, Sendable {
     }
 
     /// Réaction directe à un geste de la personne : permise en mode discret, avec un court délai anti-rafale.
-    public var isDirect: Bool { self == .tap || self == .shaken }
+    public var isDirect: Bool { [.tap, .shaken, .egg, .cub].contains(self) }
 
     /// La bulle apporte une information : elle est exposée à VoiceOver. Les autres sont purement décoratives.
     public var isInformative: Bool {
         switch self {
-        case .welcome, .tap, .shaken, .onboardingWhy: false
+        case .welcome, .tap, .shaken, .egg, .cub, .onboardingWhy: false
         default: true
         }
     }

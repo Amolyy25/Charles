@@ -124,6 +124,9 @@ private struct CharleRig: View, Animatable {
     let seed: Double
     /// Points d'écran par unité du dessin (200 × 200).
     let k: CGFloat
+    var age = CharleAge.grown
+
+    private var baby: Bool { age != .grown }
 
     var animatableData: CharlePose {
         get { pose }
@@ -162,13 +165,14 @@ private struct CharleRig: View, Animatable {
                         if pose[.legLeft] > 0.01 { part(.leg).opacity(unit(pose[.legLeft])) }
                         if pose[.legRight] > 0.01 { part(.leg, right: true).opacity(unit(pose[.legRight])) }
                     }
+                    .scaleEffect(baby ? 0.76 : 1, anchor: at(100, 194))
                     .opacity(unit(sit))
                 }
                 head(life, later: later, hop: squash)
                     .rotationEffect(.degrees(pose[.headTilt] + late * 0.9 + (mood == .thinking ? life.wave(4.2) * 2 : 0)), anchor: at(100, 118))
-                    .offset(y: (pose[.headDrop] - late * 1.1) * k)
+                    .offset(y: (pose[.headDrop] - late * 1.1 + (baby ? 20 * sit : 0)) * k)
                 if asleep > 0.01 { part(.arms).opacity(unit(asleep)) }
-                hands(life, breath: breath)
+                hands(life, breath: breath).scaleEffect(baby ? 0.76 : 1, anchor: at(100, 194))
             }
             .scaleEffect(x: 1 - breath * 0.005 + squash * 0.045, y: 1 + breath * (asleep > 0.5 ? 0.016 : 0.008) - squash * 0.055, anchor: at(100, 194))
             .offset(y: -air * 10 * k)
@@ -210,6 +214,12 @@ private struct CharleRig: View, Animatable {
             part(.hair)
                 .scaleEffect(y: 1 - hop * 0.16, anchor: at(100, 34))
                 .rotationEffect(.degrees(later * 3.5), anchor: at(100, 34))
+            if age == .cub {
+                part(.eggTop)
+                    .scaleEffect(0.62, anchor: at(100, 118))
+                    .rotationEffect(.degrees(9 + later * 2.5), anchor: at(100, 118))
+                    .offset(x: 5 * k, y: (-80 - hop * 4) * k)
+            }
             if pose[.tear] > 0.01 { tear(life) }
         }
     }
@@ -222,7 +232,7 @@ private struct CharleRig: View, Animatable {
 
     private func eye(_ life: CharleLife, right: Bool, blink: Double) -> some View {
         let c = CGPoint(x: right ? 125 : 75, y: 82), anchor = at(c.x, c.y)
-        let open = pose[.eyesOpen], s = pose[.eyeScale], glance = life.glance
+        let open = pose[.eyesOpen], s = pose[.eyeScale] * (baby ? 1.14 : 1), glance = life.glance
         // En réflexion, le regard passe lentement d'un côté à l'autre.
         let ponder = mood == .thinking && life.running ? (life.smooth(life.wave(4.2) * 2 + 0.5) - 1) * 3.6 : 0
         // Le blanc de l'œil laisse 3 unités de jeu : la pupille n'en sort jamais.
@@ -367,6 +377,7 @@ struct NativeCharleAvatar: CharleAvatar {
 
     @Environment(\.accessibilityReduceMotion) private var systemReduceMotion
     @Environment(\.charleForceStatic) private var forceStatic
+    @Environment(\.charleAge) private var age
     @State private var dizzy = false
     @State private var delighted = false
     /// Décale l'horloge de chaque Charle : deux avatars à l'écran ne clignent pas en chœur.
@@ -384,6 +395,7 @@ struct NativeCharleAvatar: CharleAvatar {
         var p = CharlePose(mood)
         // Il ne rit que s'il n'a rien de sérieux à dire.
         if delighted, [.idle, .happy, .celebrating].contains(mood) { p.delight() }
+        if age != .grown { p[.blush] = 1 }
         p[.gazeX] += input.gaze.x * 3
         p[.gazeY] += input.gaze.y * 2.4
         p[.headTilt] += input.gaze.x * 3
@@ -393,7 +405,7 @@ struct NativeCharleAvatar: CharleAvatar {
     var body: some View {
         GeometryReader { geo in
             let k = geo.size.width / 200
-            CharleRig(pose: pose, mood: mood, animating: animating, dizzy: dizzy, seed: seed, k: k)
+            CharleRig(pose: pose, mood: mood, animating: animating, dizzy: dizzy, seed: seed, k: k, age: age)
                 .animation(reduceMotion ? nil : .spring(duration: 0.45, bounce: 0.35), value: pose)
                 .modifier(Reactions(mood: mood, input: input, still: reduceMotion, k: k))
         }
@@ -411,7 +423,7 @@ struct NativeCharleAvatar: CharleAvatar {
 }
 
 /// Gestes brefs du corps entier : rebond en changeant d'humeur, saut au toucher (avec un cœur), tête qui tourne quand on secoue.
-private struct Reactions: ViewModifier {
+struct Reactions: ViewModifier {
     let mood: CharleMood
     let input: CharleInput
     let still: Bool

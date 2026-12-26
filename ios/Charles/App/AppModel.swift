@@ -23,6 +23,7 @@ final class AppModel {
     let isUITesting: Bool
     let charle = CharleCoach()
     let gems: GemCabinet
+    let nest: NestKeeper
 
     private(set) var snapshotInfo: SnapshotInfo?
     private(set) var update: UpdateState = .idle
@@ -41,7 +42,7 @@ final class AppModel {
     var readCourses: Set<String> {
         didSet {
             if !isUITesting { UserDefaults.standard.set(readCourses.sorted(), forKey: "readCourses") }
-            gems.sync(traps: blockLog.distinctTraps, courses: readCourses.count)
+            syncGems()
             gems.celebrate(after: .seconds(1.2))
         }
     }
@@ -65,6 +66,7 @@ final class AppModel {
         settings = CharlesSettings(storage: storage)
         blockLog = BlockLog(storage: storage)
         gems = GemCabinet(ledger: GemLedger(storage: storage))
+        nest = NestKeeper(ledger: NestLedger(storage: storage), shareURL: config.shareURL, isSimulated: isUITesting)
         store = SnapshotStore(storage: storage, api: api)
         checker = LinkChecker(store: store, api: api)
         onboardingDone = args.contains("-resetOnboarding") ? false : (isUITesting ? args.contains("-onboardingDone") : settings.onboardingDone)
@@ -84,7 +86,8 @@ final class AppModel {
         blockTotal = total
         blocks = events
         await refreshExtensionState()
-        gems.sync(traps: log.distinctTraps, courses: readCourses.count)
+        nest.reload()
+        syncGems()
         if onboardingDone { gems.celebrate(after: .seconds(0.8)) }
     }
 
@@ -218,6 +221,17 @@ final class AppModel {
 
     // MARK: Gemmes
 
+    private func syncGems() {
+        gems.sync(traps: blockLog.distinctTraps, courses: readCourses.count, hatchlings: nest.nest.stage == .hatched ? 1 : 0)
+    }
+
+    /// L'œuf éclot et offre sa gemme. Sa fête attend la fin de l'éclosion (voir `NestView`). `false` : pas enregistré.
+    func hatchEgg() -> Bool {
+        guard nest.hatch() else { return false }
+        syncGems()
+        return true
+    }
+
     /// Un lien a reçu un vrai verdict. Pas de fête ici : rien ne doit couvrir une alerte. Elle attend le prochain
     /// changement d'onglet (voir `MainTabs`), et `CheckView` retient toutes les autres tant qu'un verdict est affiché.
     func didCheck(_ link: CheckedLink) {
@@ -296,6 +310,16 @@ final class AppModel {
             gems.record { collection in GemMetric.allCases.forEach { collection.raise($0, to: 100) } }
             gems.record { $0.markCelebrated(Gem.allCases) }
             gems.wear(gem)
+        }
+        // « -nestFriends 2 » : l'œuf avec déjà 2 proches prévenus ; 4 = éclos (captures).
+        let friends = UserDefaults.standard.integer(forKey: "nestFriends")
+        if friends > 0 {
+            nest.record { nest in
+                for i in 0..<min(friends, Nest.goal) { nest.addFriend(phone: "06 00 00 00 0\(i)") }
+                if friends > Nest.goal { nest.hatch() }
+            }
+            syncGems()
+            gems.record { $0.markCelebrated([.amber]) }
         }
     }
 }
