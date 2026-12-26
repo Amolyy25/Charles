@@ -207,6 +207,7 @@ final class CheckViewModel {
 
     private func finish(_ outcome: Outcome, announce: Bool) {
         phase = .done(outcome)
+        if let link, outcome.analysis != nil || link.listedLocally { model.didCheck(link) }
         guard announce else { return }
         Haptics.forVerdict(outcome.verdict)
         speak(outcome.verdict)

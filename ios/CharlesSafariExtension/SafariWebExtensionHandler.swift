@@ -27,7 +27,7 @@ final class SafariWebExtensionHandler: NSObject, NSExtensionRequestHandling {
     private static func handle(_ message: [String: Any]) async -> [String: Any] {
         let config = CharlesConfig()
         let storage = config.storage
-        touchHeartbeat(CharlesSettings(storage: storage))
+        touchHeartbeat(storage)
 
         let api = config.api
         let checker = LinkChecker(store: SnapshotStore(storage: storage, api: api), api: api)
@@ -51,9 +51,10 @@ final class SafariWebExtensionHandler: NSObject, NSExtensionRequestHandling {
             }
         case "report":
             // Opt-in explicite depuis la page d'avertissement : on n'envoie que le hash.
-            guard let api, let normalized = try? Normalizer.normalizeURL(url) else { return ["ok": false] }
+            guard let api, let link = try? checker.link(for: url) else { return ["ok": false] }
             do {
-                try await api.report(url: Normalizer.hash8(of: normalized), comment: nil)
+                try await api.report(url: link.urlHash, comment: nil)
+                GemLedger(storage: storage).update { $0.addReport(ofSite: link.domainHash) }
                 return ["ok": true]
             } catch { return ["ok": false] }
         case "reportForReview":
@@ -63,9 +64,12 @@ final class SafariWebExtensionHandler: NSObject, NSExtensionRequestHandling {
                 guard dataURL.hasPrefix("data:image/jpeg;base64,") else { return nil }
                 return Data(base64Encoded: String(dataURL.dropFirst("data:image/jpeg;base64,".count)))
             }.flatMap { $0.count <= 300 * 1024 ? $0 : nil }  // limite du serveur : au-delà, l'adresse part seule
+            let siteIsSafe = message["claim"] as? String == "safe"
             do {
-                try await api.reportForReview(url: url, screenshotJPEG: image,
-                                              siteIsSafe: message["claim"] as? String == "safe")
+                try await api.reportForReview(url: url, screenshotJPEG: image, siteIsSafe: siteIsSafe)
+                if !siteIsSafe, let link = try? checker.link(for: url) {
+                    GemLedger(storage: storage).update { $0.addReport(ofSite: link.domainHash) }
+                }
                 return ["ok": true, "screenshot": image != nil]
             } catch { return ["ok": false] }
         default:
@@ -74,10 +78,13 @@ final class SafariWebExtensionHandler: NSObject, NSExtensionRequestHandling {
     }
 
     /// Preuve que l'extension est activée (utilisée par l'app avant iOS 26.2).
-    /// Écrite au plus une fois par heure : inutile de toucher aux réglages partagés à chaque page.
-    private static func touchHeartbeat(_ settings: CharlesSettings) {
-        if let last = settings.extensionHeartbeat, Date().timeIntervalSince(last) < 3600 { return }
-        settings.extensionHeartbeat = Date()
+    /// Écrite au plus une fois par heure (et au changement de jour) : inutile de toucher aux fichiers partagés à chaque page.
+    private static func touchHeartbeat(_ storage: SharedStorage) {
+        let settings = CharlesSettings(storage: storage), now = Date()
+        if let last = settings.extensionHeartbeat, now.timeIntervalSince(last) < 3600,
+           Calendar.current.isDate(last, inSameDayAs: now) { return }
+        settings.extensionHeartbeat = now
+        GemLedger(storage: storage).update(at: now) { $0.markProtected(on: now) }
     }
 
     private static func encode(_ analysis: LinkAnalysis) -> [String: Any] {

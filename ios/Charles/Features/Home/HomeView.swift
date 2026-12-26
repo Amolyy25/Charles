@@ -17,7 +17,8 @@ struct HomeView: View {
                 }
                 SealHeader(state: model.extensionState, blocked: model.blockTotal, onActivate: model.openExtensionSettings)
                 SummaryCard().staggered(1)
-                RecentBlocks().staggered(2)
+                GemsHomeCard().staggered(2)
+                RecentBlocks().staggered(3)
             }
             .padding(.horizontal, 20).padding(.vertical, 16)
             .frame(maxWidth: 560).frame(maxWidth: .infinity)

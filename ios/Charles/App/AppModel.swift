@@ -22,6 +22,7 @@ final class AppModel {
     let api: APIClient?
     let isUITesting: Bool
     let charle = CharleCoach()
+    let gems: GemCabinet
 
     private(set) var snapshotInfo: SnapshotInfo?
     private(set) var update: UpdateState = .idle
@@ -38,8 +39,15 @@ final class AppModel {
 
     /// Identifiants des cours lus (onglet « Cours »).
     var readCourses: Set<String> {
-        didSet { if !isUITesting { UserDefaults.standard.set(readCourses.sorted(), forKey: "readCourses") } }
+        didSet {
+            if !isUITesting { UserDefaults.standard.set(readCourses.sorted(), forKey: "readCourses") }
+            gems.sync(traps: blockLog.distinctTraps, courses: readCourses.count)
+            gems.celebrate(after: .seconds(1.2))
+        }
     }
+
+    /// Liens déjà comptés pour les gemmes depuis l'ouverture de l'app. En mémoire seulement : aucune trace des liens vérifiés.
+    private var countedChecks: Set<Hash8> = []
 
     private var toastTask: Task<Void, Never>?
     private var celebrateTask: Task<Void, Never>?
@@ -56,6 +64,7 @@ final class AppModel {
             : config.storage
         settings = CharlesSettings(storage: storage)
         blockLog = BlockLog(storage: storage)
+        gems = GemCabinet(ledger: GemLedger(storage: storage))
         store = SnapshotStore(storage: storage, api: api)
         checker = LinkChecker(store: store, api: api)
         onboardingDone = args.contains("-resetOnboarding") ? false : (isUITesting ? args.contains("-onboardingDone") : settings.onboardingDone)
@@ -75,6 +84,8 @@ final class AppModel {
         blockTotal = total
         blocks = events
         await refreshExtensionState()
+        gems.sync(traps: log.distinctTraps, courses: readCourses.count)
+        if onboardingDone { gems.celebrate(after: .seconds(0.8)) }
     }
 
     func clearBlocks() {
@@ -172,6 +183,7 @@ final class AppModel {
     private func setExtensionState(_ state: ExtensionState) {
         let justEnabled = extensionState == .disabled && state == .enabled
         extensionState = state
+        if state == .enabled { gems.record { $0.markProtected(on: Date()) } }
         guard justEnabled else { return }
         Haptics.success()
         announce(String(localized: "Extension activée"))
@@ -204,6 +216,14 @@ final class AppModel {
         if let url = URL(string: UIApplication.openSettingsURLString) { UIApplication.shared.open(url) }
     }
 
+    // MARK: Gemmes
+
+    /// Un lien a reçu un vrai verdict. Pas de fête ici : rien ne doit couvrir une alerte. Elle attend le prochain
+    /// changement d'onglet (voir `MainTabs`), et `CheckView` retient toutes les autres tant qu'un verdict est affiché.
+    func didCheck(_ link: CheckedLink) {
+        if countedChecks.insert(link.urlHash).inserted { gems.record { $0.add(.checks) } }
+    }
+
     // MARK: Signalement
 
     func report(_ link: CheckedLink) async -> Bool {
@@ -212,6 +232,8 @@ final class AppModel {
             try await api.report(url: link.urlHash, comment: nil)
             Haptics.success()
             announce(String(localized: "Signalé, merci !"))
+            gems.record { $0.addReport(ofSite: link.domainHash) }
+            gems.celebrate(after: .seconds(1.2))
             return true
         } catch let error as CharlesError {
             Haptics.error()
@@ -269,6 +291,12 @@ final class AppModel {
         try? data.write(to: storage.snapshotURL)
         let info = SnapshotInfo(version: 1_760_000_000, sha256: "test", etag: nil, nDomains: 1, nUrls: 0, updatedAt: Date())
         try? storage.writeJSON(info, to: storage.infoURL)
+        // « -wornGem lapis » : collection complète, déjà fêtée, avec cette gemme portée (captures et audits des thèmes).
+        if let gem = UserDefaults.standard.string(forKey: "wornGem").flatMap(Gem.init(rawValue:)) {
+            gems.record { collection in GemMetric.allCases.forEach { collection.raise($0, to: 100) } }
+            gems.record { $0.markCelebrated(Gem.allCases) }
+            gems.wear(gem)
+        }
     }
 }
 

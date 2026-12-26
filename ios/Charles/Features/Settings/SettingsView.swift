@@ -28,6 +28,15 @@ struct SettingsView: View {
                 } header: { Text("Charle").foregroundStyle(Palette.secondaryText) } footer: {
                     Text("Discret : seulement les alertes importantes.").foregroundStyle(Palette.secondaryText)
                 }
+                Section {
+                    NavigationLink { GemsView() } label: {
+                        LabeledContent("Mes gemmes") {
+                            Text(model.gems.collection.worn?.name ?? "Thème d'origine").foregroundStyle(Palette.secondaryText)
+                        }
+                    }
+                } header: { Text("Apparence").foregroundStyle(Palette.secondaryText) } footer: {
+                    Text("Porte une gemme pour changer les couleurs et la police.").foregroundStyle(Palette.secondaryText)
+                }
                 Section { 
                     NavigationLink("Ce qu'on fait de tes données") { PrivacyView() }
                 } header: { Text("Vie privée").foregroundStyle(Palette.secondaryText) }

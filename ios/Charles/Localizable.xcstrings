@@ -86,8 +86,33 @@
     "%lld %%" : {
 
     },
+    "%lld autres t'attendent dans ta collection." : {
+
+    },
+    "%lld jours de protection" : {
+
+    },
+    "%lld liens vérifiés" : {
+
+    },
     "%lld min de lecture" : {
 
+    },
+    "%lld pièges différents évités" : {
+
+    },
+    "%lld sites signalés" : {
+
+    },
+    "%lld sur %lld" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$lld sur %2$lld"
+          }
+        }
+      }
     },
     "%lld sur 100" : {
 
@@ -197,6 +222,23 @@
         }
       }
     },
+    "Active-moi dans Safari" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Active-moi dans Safari"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Active-moi dans Safari"
+          }
+        }
+      }
+    },
     "Activer la protection" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -285,6 +327,9 @@
     "Alerte" : {
 
     },
+    "Améthyste" : {
+
+    },
     "Analyse de %@ en cours" : {
 
     },
@@ -334,6 +379,12 @@
           }
         }
       }
+    },
+    "Aperçu du thème" : {
+
+    },
+    "Apparence" : {
+
     },
     "Appel entrant…" : {
 
@@ -696,6 +747,9 @@
         }
       }
     },
+    "C'est définitif. Tes gemmes, elles, restent." : {
+
+    },
     "C'est déjà fait" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -709,74 +763,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "C'est déjà fait"
-          }
-        }
-      }
-    },
-    "C'est parti" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "C'est parti"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "C'est parti"
-          }
-        }
-      }
-    },
-    "Active-moi dans Safari" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Active-moi dans Safari"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Active-moi dans Safari"
-          }
-        }
-      }
-    },
-    "Je repère les liens piégés" : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Je repère les liens piégés"
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Je repère les liens piégés"
-          }
-        }
-      }
-    },
-    "Je te préviens avant le piège.\nTa navigation reste privée." : {
-      "extractionState" : "manual",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "needs_review",
-            "value" : "Je te préviens avant le piège.\nTa navigation reste privée."
-          }
-        },
-        "fr" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Je te préviens avant le piège.\nTa navigation reste privée."
           }
         }
       }
@@ -811,6 +797,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "C'est long… Réessaie dans un instant."
+          }
+        }
+      }
+    },
+    "C'est parti" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "C'est parti"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "C'est parti"
           }
         }
       }
@@ -1549,6 +1552,9 @@
         }
       }
     },
+    "Choisis ta préférée !" : {
+
+    },
     "Colle le lien copié et lance la vérification" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -1566,6 +1572,9 @@
         }
       }
     },
+    "Colle un lien qui te fait douter dans l'onglet Vérifier." : {
+
+    },
     "Colle-le, je m'en occupe" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -1582,6 +1591,9 @@
           }
         }
       }
+    },
+    "Collection complète !" : {
+
     },
     "Coller" : {
       "extractionState" : "manual",
@@ -1669,6 +1681,9 @@
       }
     },
     "Comment ça se passe" : {
+
+    },
+    "Commune" : {
 
     },
     "Configuré" : {
@@ -1860,6 +1875,12 @@
         }
       }
     },
+    "Deux minutes par cours, à ton rythme." : {
+
+    },
+    "Diamant" : {
+
+    },
     "Discret : seulement les alertes importantes." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -1948,6 +1969,9 @@
         }
       }
     },
+    "Épique" : {
+
+    },
     "Et voilà, tout propre !" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -2019,6 +2043,18 @@
     "Fiable" : {
 
     },
+    "Fluorite" : {
+
+    },
+    "Gagnée" : {
+
+    },
+    "Gagnée le %@" : {
+
+    },
+    "Garde-moi activé dans Safari, je m'occupe du reste. Un jour manqué ne fait rien perdre." : {
+
+    },
     "Garder" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -2032,6 +2068,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Garder"
+          }
+        }
+      }
+    },
+    "Gemmes gagnées : %lld sur %lld" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Gemmes gagnées : %1$lld sur %2$lld"
           }
         }
       }
@@ -2273,6 +2319,40 @@
     "Je rédige mon rapport…" : {
 
     },
+    "Je repère les liens piégés" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Je repère les liens piégés"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Je repère les liens piégés"
+          }
+        }
+      }
+    },
+    "Je te préviens avant le piège.\nTa navigation reste privée." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "needs_review",
+            "value" : "Je te préviens avant le piège.\nTa navigation reste privée."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Je te préviens avant le piège.\nTa navigation reste privée."
+          }
+        }
+      }
+    },
     "Je veille sur toi" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -2364,6 +2444,12 @@
         }
       }
     },
+    "Labradorite" : {
+
+    },
+    "Lapis-lazuli" : {
+
+    },
     "Le serveur ne répond pas correctement. Réessayez plus tard." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -2380,6 +2466,12 @@
           }
         }
       }
+    },
+    "Légendaire" : {
+
+    },
+    "Les %lld gemmes sont à toi." : {
+
     },
     "Les liens bloqués restent sur ton iPhone. Tu peux tout effacer quand tu veux." : {
       "extractionState" : "manual",
@@ -2507,6 +2599,9 @@
       }
     },
     "Maman ?" : {
+
+    },
+    "Mes gemmes" : {
 
     },
     "Mes premiers indices" : {
@@ -2716,7 +2811,13 @@
         }
       }
     },
+    "Nouvelle gemme !" : {
+
+    },
     "Numéro inconnu" : {
+
+    },
+    "Obsidienne" : {
 
     },
     "On apprend ensemble ?" : {
@@ -2738,6 +2839,9 @@
           }
         }
       }
+    },
+    "Opale" : {
+
     },
     "Ou Apps › Safari › Extensions." : {
       "extractionState" : "manual",
@@ -2789,6 +2893,9 @@
           }
         }
       }
+    },
+    "Ouvre ta collection de gemmes" : {
+
     },
     "Ouvrir les Réglages" : {
       "extractionState" : "manual",
@@ -2915,6 +3022,9 @@
     "Payez ici" : {
 
     },
+    "Perle" : {
+
+    },
     "Plus qu'une étape dans Safari." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -2969,6 +3079,18 @@
     "Point rassurant" : {
 
     },
+    "Porte une gemme pour changer les couleurs et la police." : {
+
+    },
+    "Porte-la : elle change les couleurs et la police de toute l'app." : {
+
+    },
+    "Portée" : {
+
+    },
+    "Porter cette gemme" : {
+
+    },
     "Pour confirmer le danger, Charles peut interroger notre serveur avec une empreinte chiffrée du lien, jamais l'adresse elle-même, et sans vous identifier." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -3021,6 +3143,9 @@
       }
     },
     "Premiers indices : %@" : {
+
+    },
+    "Prochaine gemme" : {
 
     },
     "Proposer de signaler un site" : {
@@ -3125,6 +3250,9 @@
         }
       }
     },
+    "Protection activée dans Safari" : {
+
+    },
     "Protection mise à jour %@." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -3175,6 +3303,12 @@
           }
         }
       }
+    },
+    "Quartz rose" : {
+
+    },
+    "Rare" : {
+
     },
     "Réessayer" : {
       "extractionState" : "manual",
@@ -3256,6 +3390,12 @@
     "Respire, tu n'as rien à te reprocher. Voici quoi faire :" : {
 
     },
+    "Retirer cette gemme" : {
+
+    },
+    "Revenir au thème d'origine" : {
+
+    },
     "Reviens relire un cours quand tu veux." : {
 
     },
@@ -3275,6 +3415,9 @@
           }
         }
       }
+    },
+    "Rien à faire : je compte tout seul quand un piège croise ta route. N'en cherche surtout pas !" : {
+
     },
     "Rien à signaler" : {
       "extractionState" : "manual",
@@ -3483,6 +3626,9 @@
         }
       }
     },
+    "Signale un site quand il te paraît vraiment louche. Tu protèges aussi les autres." : {
+
+    },
     "Signalé, merci" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -3600,6 +3746,9 @@
         }
       }
     },
+    "Ta collection reste sur ton iPhone. Je ne garde que des nombres, jamais tes liens." : {
+
+    },
     "Ta navigation reste chez toi" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -3616,6 +3765,9 @@
           }
         }
       }
+    },
+    "Tanzanite" : {
+
     },
     "Téléchargement de la base…" : {
       "extractionState" : "manual",
@@ -3654,6 +3806,9 @@
         }
       }
     },
+    "Thème d'origine" : {
+
+    },
     "Ton lien n'est pas conservé." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -3671,6 +3826,9 @@
         }
       }
     },
+    "Topaze" : {
+
+    },
     "Touchez le bouton ci-dessous." : {
       "extractionState" : "manual",
       "localizations" : {
@@ -3687,6 +3845,9 @@
           }
         }
       }
+    },
+    "Tous les cours lus" : {
+
     },
     "Tout effacer" : {
       "extractionState" : "manual",
@@ -3731,6 +3892,9 @@
     "Tu sais maintenant reconnaître ce piège." : {
 
     },
+    "Turquoise" : {
+
+    },
     "Un doute sur un lien ?" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -3749,6 +3913,21 @@
       }
     },
     "Un piège à la fois, en 2 minutes. Tu vas voir, ça s'apprend vite." : {
+
+    },
+    "Un premier lien vérifié" : {
+
+    },
+    "Un premier piège évité" : {
+
+    },
+    "Un premier site signalé" : {
+
+    },
+    "Une autre t'attend dans ta collection." : {
+
+    },
+    "Une gemme pour chaque bon réflexe" : {
 
     },
     "Va dans Safari › Extensions" : {
@@ -3924,6 +4103,16 @@
         }
       }
     },
+    "Verrouillée, %@, %lld sur %lld" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Verrouillée, %1$@, %2$lld sur %3$lld"
+          }
+        }
+      }
+    },
     "Version" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -3977,6 +4166,9 @@
           }
         }
       }
+    },
+    "Voilà l'app avec cette gemme." : {
+
     },
     "Votre colis est bloqué. Réglez les frais ici :" : {
 

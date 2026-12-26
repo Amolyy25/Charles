@@ -23,6 +23,7 @@ struct CheckView: View {
         .navigationTitle("Vérifier un lien")
         .scrollDismissesKeyboard(.interactively)
         .onAppear { if self.vm == nil { self.vm = vm } }
+        .holdsGemCelebration(when: vm.phase != .idle)
     }
 
     private func inputCard(_ vm: CheckViewModel) -> some View {

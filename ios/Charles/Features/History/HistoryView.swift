@@ -36,7 +36,7 @@ struct HistoryView: View {
                 }
             }
         }
-        .sheet(isPresented: $confirmClear) { ClearHistorySheet() }
+        .sheet(isPresented: $confirmClear) { ClearHistorySheet().holdsGemCelebration() }
         .reducedMotionSafe()
         .task { await model.reload() }
     }
@@ -55,7 +55,7 @@ private struct ClearHistorySheet: View {
                 }
                 VStack(spacing: 4) {
                     Text("On efface tout ?").charlesDisplay(.title2).accessibilityAddTraits(.isHeader)
-                    Text("C'est définitif.").foregroundStyle(Palette.secondaryText)
+                    Text("C'est définitif. Tes gemmes, elles, restent.").foregroundStyle(Palette.secondaryText)
                 }
                 HoldToConfirmButton(title: "Maintiens pour effacer", symbol: "trash") {
                     dismiss()
