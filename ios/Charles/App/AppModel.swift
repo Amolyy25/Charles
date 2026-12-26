@@ -153,16 +153,29 @@ final class AppModel {
     // MARK: Extension Safari
 
     func refreshExtensionState() async {
-        if isUITesting { extensionState = .disabled; return }
+        if isUITesting {
+            setExtensionState(ProcessInfo.processInfo.arguments.contains("-extensionEnabled") ? .enabled : .disabled)
+            return
+        }
         if #available(iOS 26.2, *), !config.extensionBundleID.isEmpty {
             if let state = try? await SFSafariExtensionManager.stateOfExtension(withIdentifier: config.extensionBundleID) {
-                extensionState = state.isEnabled ? .enabled : .disabled
+                setExtensionState(state.isEnabled ? .enabled : .disabled)
                 return
             }
         }
         // Avant iOS 26.2 : pas d'API d'état. L'extension signale sa vie à chaque navigation.
         let recent = settings.extensionHeartbeat.map { Date().timeIntervalSince($0) < 7 * 86_400 } ?? false
-        extensionState = recent ? .enabled : .disabled
+        setExtensionState(recent ? .enabled : .disabled)
+    }
+
+    /// Détectée ou confirmée à la main, l'activation se fête une seule fois : au passage de « désactivée » à « activée ».
+    private func setExtensionState(_ state: ExtensionState) {
+        let justEnabled = extensionState == .disabled && state == .enabled
+        extensionState = state
+        guard justEnabled else { return }
+        Haptics.success()
+        announce(String(localized: "Extension activée"))
+        charle.say(.extensionEnabled, in: onboardingDone ? .home : .onboarding)
     }
 
     /// Avant iOS 26.2, aucune API ne donne l'état : on propose une confirmation manuelle.
@@ -173,10 +186,7 @@ final class AppModel {
 
     func confirmExtensionEnabled() {
         settings.extensionHeartbeat = Date()
-        extensionState = .enabled
-        Haptics.success()
-        announce(String(localized: "Extension activée"))
-        charle.say(.extensionEnabled, in: .onboarding)
+        setExtensionState(.enabled)
     }
 
     func openExtensionSettings() {
