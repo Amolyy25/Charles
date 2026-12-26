@@ -64,6 +64,8 @@ struct GemMesh {
     static let shard = GemMesh(sides: 5, depth: 0.62, [Ring(radius: 0, y: 1.1), Ring(radius: 0.6, y: 0.3, turned: true), Ring(radius: 0.72, y: -0.25), Ring(radius: 0, y: -1)])
     static let drop = GemMesh(sides: 8, [Ring(radius: 0, y: 1.1), Ring(radius: 0.4, y: 0.42), Ring(radius: 0.72, y: -0.12, turned: true),
                                          Ring(radius: 0.7, y: -0.48), Ring(radius: 0.36, y: -0.84, turned: true)])
+    static let egg = GemMesh(sides: 8, [Ring(radius: 0.26, y: 1), Ring(radius: 0.6, y: 0.6, turned: true), Ring(radius: 0.8, y: 0),
+                                        Ring(radius: 0.72, y: -0.5, turned: true), Ring(radius: 0.36, y: -0.86)])
     static let pearl = GemMesh(facets: [])
 }
 

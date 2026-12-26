@@ -121,6 +121,9 @@ extension Gem {
         case .fluorite:
             Theme(accent: (0x84298F, 0xEDA3F5), background: (0xE4F3EC, 0x172523), glow: (0xE8DAF0, 0x4B2A57), card: (0xF8FDFA, 0x263634),
                   text: .rounded, displayFont: "ChalkboardSE-Bold")
+        case .amber:  // brun et miel, jamais l'orange des alertes
+            Theme(accent: (0x633C1C, 0xF3DDB4), background: (0xF8EDD6, 0x261B12), glow: (0xFFE1A0, 0x553A1C), card: (0xFFFBF1, 0x35281B),
+                  text: .rounded, displayFont: "Rockwell-Bold")
         case .obsidian:
             Theme(accent: (0x2C2C36, 0xE9E9F2), background: (0xE6E6EA, 0x0C0C10), glow: (0xDEDEE4, 0x2A2A36), card: (0xF8F8FA, 0x1B1B22),
                   text: .monospaced, displayFont: "Menlo-Bold")

@@ -3,7 +3,7 @@ import CoreGraphics
 
 /// Les pièces du dessin de Charle (images `Charle/<nom>`) et leur place dans son espace de 200 × 200.
 enum CharlePart: String {
-    case shadow, tail, torso, leg, mitt, palm, chin, ear, earSad, face, hair, blush, brow, eyeWhite, pupil, eyeRing, lidStern, lidSad, eyeJoy, eyeSleep, nose, mouthSmile, mouthPout, mouthOh, mouthJoy, curl, arms, shield, tick, question, zed, heart, star, tear
+    case shadow, tail, torso, leg, mitt, palm, chin, ear, earSad, face, hair, blush, brow, eyeWhite, pupil, eyeRing, lidStern, lidSad, eyeJoy, eyeSleep, nose, mouthSmile, mouthPout, mouthOh, mouthJoy, curl, arms, shield, egg, eggTop, eggBottom, eggInside, nest, tick, question, zed, heart, star, tear
 
     var box: CGRect {
         switch self {
@@ -35,6 +35,11 @@ enum CharlePart: String {
         case .curl: CGRect(x: 13, y: 128, width: 174, height: 68)
         case .arms: CGRect(x: 50, y: 154, width: 100, height: 43)
         case .shield: CGRect(x: 73, y: 130, width: 54, height: 63)
+        case .egg: CGRect(x: 42, y: 43, width: 116, height: 153)
+        case .eggTop: CGRect(x: 42, y: 43, width: 116, height: 86)
+        case .eggBottom: CGRect(x: 42, y: 107, width: 116, height: 89)
+        case .eggInside: CGRect(x: 44, y: 98, width: 112, height: 44)
+        case .nest: CGRect(x: 16, y: 152, width: 168, height: 47)
         case .tick: CGRect(x: -5, y: -9, width: 10, height: 18)
         case .question: CGRect(x: -12, y: -18, width: 24, height: 36)
         case .zed: CGRect(x: -10, y: -10, width: 20, height: 20)

@@ -7,7 +7,7 @@ import UIKit
 /// Ne touche jamais aux verdicts ni aux statuts : ils restent portés par le texte de l'interface.
 @MainActor @Observable
 final class CharleCoach {
-    enum Spot { case onboarding, home, check }
+    enum Spot { case onboarding, home, check, nest }
 
     struct Bubble: Equatable, Identifiable {
         let id = UUID()

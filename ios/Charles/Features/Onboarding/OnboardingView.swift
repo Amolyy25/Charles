@@ -127,11 +127,30 @@ private struct StepLayout<Content: View>: View {
 }
 
 private struct WelcomeStep: View {
+    @Environment(AppModel.self) private var model
+
     var body: some View {
         StepLayout(symbol: "checkmark.shield.fill", title: "Je repère les liens piégés") {
             Text("Je te préviens avant le piège.\nTa navigation reste privée.")
                 .font(.title3).multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
+            // Déjà éclos (introduction revue depuis les Réglages) : plus rien à annoncer.
+            if !model.charle.isHidden, model.nest.nest.stage != .hatched { eggTeaser.staggered(1, delay: 0.3) }
+        }
+    }
+
+    private var eggTeaser: some View {
+        Card {
+            AdaptiveStack(spacing: 14) {
+                NestlingView(stage: model.nest.nest.stage, size: 88) { model.charle.say(.egg, in: .onboarding) }
+                VStack(alignment: .leading, spacing: 4) {
+                    Text("Et voici mon œuf").font(.headline)
+                    Text("Parle de moi à 3 proches et mon petit sortira.")
+                        .font(.subheadline).foregroundStyle(Palette.secondaryText)
+                }
+                .fixedSize(horizontal: false, vertical: true)
+                .accessibilityElement(children: .combine)
+            }
         }
     }
 }

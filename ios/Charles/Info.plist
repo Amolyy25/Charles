@@ -24,6 +24,7 @@
 	<key>BGTaskSchedulerPermittedIdentifiers</key>
 	<array><string>$(BUNDLE_ID_PREFIX).refresh</string></array>
 	<key>CharlesBackendURL</key><string>$(BACKEND_URL)</string>
+	<key>CharlesShareURL</key><string>$(SHARE_URL)</string>
 	<key>CharlesAppGroup</key><string>$(APP_GROUP_ID)</string>
 	<key>CharlesExtensionBundleID</key><string>$(BUNDLE_ID_PREFIX).SafariExtension</string>
 	<key>CharlesBGTaskID</key><string>$(BUNDLE_ID_PREFIX).refresh</string>

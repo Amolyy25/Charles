@@ -17,6 +17,7 @@ final class CharlesUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["Je repère les liens piégés"].waitForExistence(timeout: 5))
         XCTAssertTrue(app.staticTexts["Étape 1 sur 2"].exists, "la pagination doit être visible")
         XCTAssertFalse(app.buttons["Plus tard"].exists, "rien à reporter sur le premier écran")
+        XCTAssertTrue(app.staticTexts.matching(NSPredicate(format: "label CONTAINS 'Et voici mon œuf'")).firstMatch.exists)
         let primary = app.buttons["onboardingPrimary"]
         let position = primary.frame
         primary.tap()
@@ -115,7 +116,7 @@ final class CharlesUITests: XCTestCase {
         XCTAssertTrue(card.waitForExistence(timeout: 3))
         for _ in 0..<4 where !card.isHittable || card.frame.maxY > app.tabBars.firstMatch.frame.minY { app.swipeUp() }
         card.tap()
-        XCTAssertTrue(app.staticTexts["Gemmes gagnées : 1 sur 12"].waitForExistence(timeout: 3))
+        XCTAssertTrue(app.staticTexts["Gemmes gagnées : 1 sur 13"].waitForExistence(timeout: 3))
         XCTAssertEqual(app.buttons["gem-roseQuartz"].value as? String, "Portée")
         app.buttons["gem-lapis"].tap()
         XCTAssertTrue(app.staticTexts["0 sur 10"].waitForExistence(timeout: 3))
@@ -181,6 +182,52 @@ final class CharlesUITests: XCTestCase {
             // Heuristique visuelle sans élément réel à corriger (voir testAccessibilityAuditOnEachTab).
             if issue.auditType == .elementDetection, issue.element == nil { return true }
             return describe(issue)
+        }
+    }
+
+    // MARK: L'œuf de Charle
+
+    /// Les envois sont simulés (numéros fictifs) : ni contacts ni Messages dans les tests.
+    func testThreeFriendsHatchTheEgg() {
+        let app = launch(["-onboardingDone"])
+        let card = app.buttons["nestCard"]
+        XCTAssertTrue(card.waitForExistence(timeout: 5))
+        card.tap()
+        let invite = app.buttons["inviteButton"]
+        for title in ["Chut, il dort", "Oh ! Il a bougé", "Il te regarde !"] {
+            XCTAssertTrue(app.staticTexts[title].waitForExistence(timeout: 3), title)
+            XCTAssertFalse(app.buttons["hatchButton"].exists, "n'éclot pas avant 3 proches")
+            invite.tap()
+        }
+        XCTAssertTrue(app.staticTexts["C'est le moment !"].waitForExistence(timeout: 3))
+        app.buttons["hatchButton"].tap()
+        XCTAssertTrue(app.staticTexts["Il est né !"].waitForExistence(timeout: 6))
+        let later = app.buttons["celebrationLater"]
+        XCTAssertFalse(later.exists, "la gemme ne recouvre pas l'éclosion")
+        XCTAssertTrue(later.waitForExistence(timeout: 9), "l'éclosion offre une gemme")
+        XCTAssertTrue(app.staticTexts["Ambre"].exists)
+        later.tap()
+        XCTAssertTrue(later.waitForNonExistence(timeout: 3))  // en s'effaçant, la fête intercepte encore les appuis
+        app.navigationBars.buttons.firstMatch.tap()
+        XCTAssertTrue(card.waitForExistence(timeout: 3))
+        XCTAssertTrue(card.label.contains("Le petit de Charle"), card.label)
+    }
+
+    func testAccessibilityAuditOnNest() throws {
+        continueAfterFailure = true
+        for friends in ["0", "3", "4"] {
+            let app = launch(["-onboardingDone", "-nestFriends", friends])
+            let card = app.buttons["nestCard"]
+            XCTAssertTrue(card.waitForExistence(timeout: 5))
+            card.tap()
+            XCTAssertTrue(app.staticTexts["nestTitle"].waitForExistence(timeout: 3))
+            try app.performAccessibilityAudit { issue in
+                if issue.auditType == .contrast, let frame = issue.element?.frame, frame.intersects(app.tabBars.firstMatch.frame) { return true }
+                // Le sous-titre est posé sur le dégradé, qui fausse la mesure (15:1 sur les pixels, voir testAccessibilityAuditOnGems).
+                if issue.auditType == .contrast, issue.element?.identifier == "nestStory" { return true }
+                XCTFail("[\(friends)] \(issue.compactDescription) — \(issue.detailedDescription) — \(issue.element?.debugDescription.prefix(200) ?? "?")")
+                return true
+            }
         }
     }
 

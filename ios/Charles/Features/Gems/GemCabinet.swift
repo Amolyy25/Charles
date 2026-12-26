@@ -30,8 +30,8 @@ final class GemCabinet {
     }
 
     /// Reprend les totaux tenus ailleurs, et ce que l'extension Safari a écrit entre-temps.
-    func sync(traps: Int, courses: Int) {
-        record { $0.raise(.traps, to: traps); $0.raise(.courses, to: courses) }
+    func sync(traps: Int, courses: Int, hatchlings: Int) {
+        record { $0.raise(.traps, to: traps); $0.raise(.courses, to: courses); $0.raise(.hatchlings, to: hatchlings) }
     }
 
     /// `nil` : retour au thème d'origine.

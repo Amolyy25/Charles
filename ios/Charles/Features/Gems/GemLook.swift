@@ -13,6 +13,7 @@ extension Gem {
         case .lapis: "Lapis-lazuli"
         case .pearl: "Perle"
         case .fluorite: "Fluorite"
+        case .amber: "Ambre"
         case .obsidian: "Obsidienne"
         case .labradorite: "Labradorite"
         case .tanzanite: "Tanzanite"
@@ -28,6 +29,7 @@ extension Gem {
         case .checks: target == 1 ? String(localized: "Un premier lien vérifié") : String(localized: "\(target) liens vérifiés")
         case .reports: target == 1 ? String(localized: "Un premier site signalé") : String(localized: "\(target) sites signalés")
         case .courses: String(localized: "Tous les cours lus")
+        case .hatchlings: String(localized: "L'œuf de Charle a éclos")
         }
     }
 
@@ -39,6 +41,7 @@ extension Gem {
         case .checks: "Colle un lien qui te fait douter dans l'onglet Vérifier."
         case .reports: "Signale un site quand il te paraît vraiment louche. Tu protèges aussi les autres."
         case .courses: "Deux minutes par cours, à ton rythme."
+        case .hatchlings: "Parle de moi à 3 proches depuis la carte de l'œuf, sur l'accueil."
         }
     }
 }
@@ -79,6 +82,7 @@ extension Gem {
         case .lapis: GemLook(cut: .octahedron, stops: hex(0x0A1B66, 0x1F49C6, 0x4C7DF0, 0xF6D67A))
         case .pearl: GemLook(cut: .pearl, stops: hex(0x9A8791, 0xD9C6CC, 0xF6EBE8, 0xFFFFFF))
         case .fluorite: GemLook(cut: .octahedron, stops: hex(0x5A1F86, 0xB04FCB, 0x6FD8B0, 0xE4FFF2), fire: 0.32)
+        case .amber: GemLook(cut: .egg, stops: hex(0x7A3A08, 0xC9771C, 0xF6B74A, 0xFFF0C4), fire: 0.2)
         case .obsidian: GemLook(cut: .shard, stops: hex(0x08080D, 0x22222C, 0x4C4C60, 0xC9C9E0))
         case .labradorite: GemLook(cut: .pebble, stops: hex(0x16303F, 0x1F6E9C, 0x35B3C9, 0xE3B54E, 0xD9F2F5), fire: 0.45)
         case .tanzanite: GemLook(cut: .drop, stops: hex(0x1B0F6B, 0x4632D2, 0x8878FA, 0xDCD6FF))

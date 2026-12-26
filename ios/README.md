@@ -27,7 +27,7 @@ open Charles.xcodeproj
 
 Tests :
 ```bash
-(cd CharlesCore && swift test)                     # 37 tests : vecteurs, dichotomie, parsing API, journal, dialogues, gemmes, lisibilité des thèmes
+(cd CharlesCore && swift test)                     # 40 tests : vecteurs, dichotomie, parsing API, journal, dialogues, gemmes, œuf, lisibilité des thèmes
 xcodebuild -project Charles.xcodeproj -scheme Charles -destination 'platform=iOS Simulator,name=iPhone 17' test   # UI tests
 ```
 
@@ -39,7 +39,7 @@ node Mascot/build.mjs
 
 ## Gemmes et thèmes
 
-12 gemmes à gagner ; en porter une change les couleurs et la police de toute l'app.
+13 gemmes à gagner ; en porter une change les couleurs et la police de toute l'app.
 
 | Objectif | Gemmes |
 |---|---|
@@ -48,6 +48,7 @@ node Mascot/build.mjs
 | Liens vérifiés : 1, 25 | Topaze, Labradorite |
 | Sites signalés : 1, 5 | Turquoise, Fluorite |
 | Tous les cours lus (9) | Perle |
+| L'œuf de Charle a éclos | Ambre |
 
 - **Ajouter ou régler une gemme** : objectif et rareté dans `CharlesCore/…/Gems/Gem.swift`, thème dans `Theme.swift` (`ThemeTests` refuse
   tout texte sous 4,5:1), nom, taille et couleurs de la pierre dans `Charles/Features/Gems/GemLook.swift`. Ne jamais renommer un `case` : sa valeur est enregistrée.
@@ -56,6 +57,19 @@ node Mascot/build.mjs
 - **Garde-fous** : un compteur ne redescend jamais (pas de série à perdre) ; revenir sur un même piège ne rapporte rien ; vert, orange et rouge restent
   réservés aux verdicts ; une fête n'apparaît jamais par-dessus un verdict, elle attend le changement d'onglet.
 - **Voir un thème** : lancer l'app avec `-uiTesting -onboardingDone -wornGem lapis`.
+
+## L'œuf de Charle
+
+Envoyer l'app par SMS à 3 personnes différentes fait éclore l'œuf : intact → fêlé → il regarde dehors → prêt → né. Le petit reste ensuite sur l'accueil.
+L'onboarding le présente sur son premier écran.
+
+- **Règles** dans `CharlesCore/…/Nest.swift`, écran et envoi dans `Charles/Features/Nest/`, dessin animé dans `Charles/Mascot/EggView.swift`.
+  Le petit est le pantin de Charle avec des proportions de bébé (`CharleAge`).
+- **Envoi** : sélecteur de contacts puis Messages, tous deux d'iOS. Aucune autorisation « Contacts », et c'est la personne qui appuie sur « Envoyer ».
+  iOS dit si le message est parti, pas s'il est arrivé, ni si le destinataire a été changé dans Messages.
+- **Vie privée** : `nest.json` ne garde que 16 bits du code de chaque numéro, jamais un nom ni un numéro.
+- **Lien du message** : `SHARE_URL` dans `Config.xcconfig`. Tant qu'il finit par `.invalid`, le message part **sans lien**.
+- **Voir une étape** : lancer l'app avec `-uiTesting -onboardingDone -nestFriends 2` (1 à 3 proches, 4 = né). Les envois y sont simulés.
 
 ## 1. Configurer le backend
 
@@ -94,6 +108,8 @@ Pour tester : ouvre dans Safari une URL présente dans ta base (ex. une ligne de
 - [ ] Compte Apple Developer payant et Team ID.
 - [ ] Portail Apple : **App Group** `group.…`, **App ID** de l'app (capability App Groups) et **App ID** de l'extension (App Groups), même groupe.
 - [ ] Remplacer `BACKEND_URL`, `BUNDLE_ID_PREFIX`, `APP_GROUP_ID`, `DEVELOPMENT_TEAM`.
+- [ ] Mettre la page App Store de l'app dans `SHARE_URL` (sinon les SMS partent sans lien).
+- [ ] Envoyer un vrai SMS depuis un iPhone pour voir l'œuf réagir (le simulateur ne sait pas envoyer).
 - [ ] Backend déployé et snapshot généré (`/v1/snapshot` répond 503 avant la première ingestion).
 - [ ] Tester sur un vrai iPhone (extension, tâche de fond, haptique).
 - [ ] Traduction anglaise : `Charles/Localizable.xcstrings` (entrées `en` à relire, actuellement copie du français).

@@ -134,6 +134,188 @@
         }
       }
     },
+    "C'est grâce à toi. Fais-lui des câlins, il adore ça." : {
+
+    },
+    "C'est le moment !" : {
+
+    },
+    "Cet iPhone ne peut pas envoyer de message." : {
+
+    },
+    "Cette personne me connaît déjà. Choisis quelqu'un d'autre !" : {
+
+    },
+    "charle.cub.1" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il dit qu'il t'aime bien !"
+          }
+        }
+      }
+    },
+    "charle.cub.2" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Il garde sa coquille : c'est son casque."
+          }
+        }
+      }
+    },
+    "charle.cub.3" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plus tard, il veut chasser les arnaques avec toi."
+          }
+        }
+      }
+    },
+    "charle.cub.4" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Encore un câlin ! Il en redemande."
+          }
+        }
+      }
+    },
+    "charle.egg.1" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Chut… il dort là-dedans."
+          }
+        }
+      }
+    },
+    "charle.egg.2" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tu as entendu ? Ça a fait toc toc !"
+          }
+        }
+      }
+    },
+    "charle.egg.3" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Garde ton doigt posé : tu sentiras son cœur."
+          }
+        }
+      }
+    },
+    "charle.egg.4" : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Doucement, c'est mon petit trésor."
+          }
+        }
+      }
+    },
+    "Chut, il dort" : {
+
+    },
+    "Coucou ! Je te présente Charles, un petit panda roux qui repère les liens piégés avant qu'on clique dessus." : {
+
+    },
+    "Coucou ! Je te présente Charles, un petit panda roux qui repère les liens piégés avant qu'on clique dessus. En te l'envoyant, j'aide son œuf à éclore 🥚" : {
+
+    },
+    "Envoyer Charles à un proche" : {
+
+    },
+    "Faire éclore l'œuf" : {
+
+    },
+    "Il attend tes câlins." : {
+
+    },
+    "Il est né !" : {
+
+    },
+    "Il te regarde !" : {
+
+    },
+    "Il va éclore. Viens vite !" : {
+
+    },
+    "L'œuf de Charle" : {
+
+    },
+    "L'œuf de Charle a éclos" : {
+
+    },
+    "La coquille se fend. Encore 2 proches." : {
+
+    },
+    "Le message n'est pas parti. Réessaie." : {
+
+    },
+    "Charle est caché : réaffiche-le dans les Réglages pour retrouver son œuf." : {
+
+    },
+    "L'œuf n'a pas pu éclore. Libère un peu de place sur ton iPhone, puis réessaie." : {
+
+    },
+    "Ton message est parti, mais je n'ai pas pu le noter. Libère un peu de place sur ton iPhone." : {
+
+    },
+    "Le petit de Charle" : {
+
+    },
+    "Merci d'avoir parlé de moi !" : {
+
+    },
+    "Parle de moi à 3 proches depuis la carte de l'œuf, sur l'accueil." : {
+
+    },
+    "Parle de moi à 3 proches et mon petit sortira." : {
+
+    },
+    "Parle de moi à 3 proches pour le faire éclore." : {
+
+    },
+    "Plus qu'un proche, et il sort." : {
+
+    },
+    "Proches prévenus : %lld sur %lld" : {
+      "localizations" : {
+        "fr" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Proches prévenus : %1$lld sur %2$lld"
+          }
+        }
+      }
+    },
+    "Touche l'œuf pour l'aider à sortir." : {
+
+    },
+    "Tu choisis à qui écrire et c'est toi qui envoies. Je ne garde ni nom ni numéro." : {
+
+    },
     "À jour !" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -325,6 +507,9 @@
       }
     },
     "Alerte" : {
+
+    },
+    "Ambre" : {
 
     },
     "Améthyste" : {
@@ -1972,6 +2157,9 @@
     "Épique" : {
 
     },
+    "Et voici mon œuf" : {
+
+    },
     "Et voilà, tout propre !" : {
       "extractionState" : "manual",
       "localizations" : {
@@ -2818,6 +3006,9 @@
 
     },
     "Obsidienne" : {
+
+    },
+    "Oh ! Il a bougé" : {
 
     },
     "On apprend ensemble ?" : {

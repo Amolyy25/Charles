@@ -7,6 +7,8 @@ import UIKit
 struct CharleInput: Equatable {
     /// Direction du regard, de -1 à 1 sur chaque axe (0 = droit devant).
     var gaze: CGPoint = .zero
+    /// Un doigt est posé dessus.
+    var isHeld = false
     /// Incrémenté à chaque tap : l'avatar réagit (saut).
     var tapCount = 0
     /// Incrémenté à chaque secousse du téléphone : l'avatar est étourdi.
@@ -21,8 +23,7 @@ protocol CharleAvatar: View {
     init(mood: CharleMood, input: CharleInput)
 }
 
-/// Point d'entrée unique dans l'app. Gère les interactions (regard, tap, secousse), pas le dessin.
-/// Pour passer à Rive : changer `Implementation` pour `RiveCharleView`. Rien d'autre ne bouge.
+/// Point d'entrée unique dans l'app. Pour passer à Rive : changer `Implementation` pour `RiveCharleView`. Rien d'autre ne bouge.
 struct CharleView: View {
     typealias Implementation = NativeCharleAvatar
 
@@ -31,15 +32,28 @@ struct CharleView: View {
     var onTap: (() -> Void)?
     var onShake: (() -> Void)?
 
+    var body: some View {
+        LivingFigure(size: size, onTap: onTap, onShake: onShake) { Implementation(mood: mood, input: $0) }
+    }
+}
+
+/// Ce qui rend un personnage sensible au doigt (regard, tap, secousse), quel que soit son dessin : Charle, l'œuf, son petit.
+struct LivingFigure<Figure: View>: View {
+    let size: CGFloat
+    var onTap: (() -> Void)?
+    var onShake: (() -> Void)?
+    @ViewBuilder let figure: (CharleInput) -> Figure
+
     @State private var input = CharleInput()
     @State private var onScreen = false
+    /// Revient à nil tout seul, même si le défilement interrompt le geste.
+    @GestureState private var touch: CGPoint?
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.accessibilityReduceMotion) private var systemReduceMotion
     @Environment(\.charleForceStatic) private var forceStatic
-    private var reduceMotion: Bool { systemReduceMotion || forceStatic }
 
     var body: some View {
-        Implementation(mood: mood, input: renderInput)
+        figure(renderInput)
             .frame(width: size, height: size)
             .contentShape(Rectangle())
             .onTapGesture {
@@ -48,15 +62,7 @@ struct CharleView: View {
                 onTap?()
             }
             // Simultané : n'empêche ni le défilement ni les boutons voisins.
-            .simultaneousGesture(
-                DragGesture(minimumDistance: 0)
-                    .onChanged { v in
-                        guard !reduceMotion else { return }
-                        let x = (v.location.x - size / 2) / (size / 2), y = (v.location.y - size / 2) / (size / 2)
-                        input.gaze = CGPoint(x: max(-1, min(1, x)), y: max(-1, min(1, y)))
-                    }
-                    .onEnded { _ in input.gaze = .zero }
-            )
+            .simultaneousGesture(DragGesture(minimumDistance: 0).updating($touch) { value, touch, _ in touch = value.location })
             .onReceive(NotificationCenter.default.publisher(for: .deviceDidShake)) { _ in
                 guard onScreen else { return }
                 input.shakeCount += 1
@@ -70,6 +76,11 @@ struct CharleView: View {
     private var renderInput: CharleInput {
         var i = input
         i.isActive = onScreen && scenePhase == .active
+        i.isHeld = touch != nil
+        if let touch, !systemReduceMotion, !forceStatic {
+            let half = size / 2
+            i.gaze = CGPoint(x: max(-1, min(1, touch.x / half - 1)), y: max(-1, min(1, touch.y / half - 1)))
+        }
         return i
     }
 }
@@ -93,5 +104,24 @@ extension EnvironmentValues {
     var charleForceStatic: Bool {
         get { self[CharleForceStaticKey.self] }
         set { self[CharleForceStaticKey.self] = newValue }
+    }
+}
+
+// MARK: - Âge : Charle, ou son petit
+
+/// Le petit est le même pantin aux proportions de bébé : grosse tête, grands yeux, petit corps.
+enum CharleAge {
+    case grown
+    /// Encore dans l'œuf : la coquille est dessinée par `EggView`.
+    case unhatched
+    /// Sorti, un morceau de coquille sur la tête.
+    case cub
+}
+
+private struct CharleAgeKey: EnvironmentKey { static let defaultValue = CharleAge.grown }
+extension EnvironmentValues {
+    var charleAge: CharleAge {
+        get { self[CharleAgeKey.self] }
+        set { self[CharleAgeKey.self] = newValue }
     }
 }

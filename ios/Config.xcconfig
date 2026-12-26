@@ -4,6 +4,10 @@
 // Le "$()" évite que "//" soit lu comme un commentaire.
 BACKEND_URL = https:/$()/api.persn.me
 
+// Page de l'app (App Store), glissée dans le message envoyé à un proche pour faire éclore l'œuf.
+// ".invalid" = pas encore publiée : le message part sans lien.
+SHARE_URL = https:/$()/charles.invalid
+
 // Identifiants (à remplacer par les tiens, voir README).
 BUNDLE_ID_PREFIX = com.example.charles
 APP_GROUP_ID = group.com.example.charles

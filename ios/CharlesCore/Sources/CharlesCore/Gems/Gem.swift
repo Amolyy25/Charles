@@ -12,6 +12,8 @@ public enum GemMetric: String, CaseIterable, Sendable {
     case reports
     /// Cours lus.
     case courses
+    /// L'œuf de Charle a éclos (0 ou 1).
+    case hatchlings
 }
 
 public enum GemRarity: Int, CaseIterable, Comparable, Sendable {
@@ -24,7 +26,7 @@ public enum Gem: String, CaseIterable, Identifiable, Sendable {
     // Dans l'ordre de la collection : des plus accessibles aux plus lointaines.
     case roseQuartz, topaz, amethyst, turquoise
     case opal, lapis, pearl, fluorite
-    case obsidian, labradorite, tanzanite, diamond
+    case amber, obsidian, labradorite, tanzanite, diamond
 
     public var id: String { rawValue }
 
@@ -45,6 +47,7 @@ public enum Gem: String, CaseIterable, Identifiable, Sendable {
         case .turquoise: (.reports, 1)
         case .fluorite: (.reports, 5)
         case .pearl: (.courses, 9)
+        case .amber: (.hatchlings, 1)
         }
     }
 
@@ -52,7 +55,7 @@ public enum Gem: String, CaseIterable, Identifiable, Sendable {
         switch self {
         case .roseQuartz, .topaz, .amethyst, .turquoise: .common
         case .opal, .lapis, .pearl, .fluorite: .rare
-        case .obsidian, .labradorite, .tanzanite: .epic
+        case .amber, .obsidian, .labradorite, .tanzanite: .epic
         case .diamond: .legendary
         }
     }
