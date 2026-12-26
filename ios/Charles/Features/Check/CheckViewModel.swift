@@ -27,12 +27,15 @@ final class CheckViewModel {
     private(set) var isReporting = false
     /// Lien déjà connu comme dangereux : l'alerte est affichée tout de suite, l'analyse complète arrive ensuite.
     private(set) var isRefining = false
+    /// Premiers indices reçus pendant l'analyse. Jamais un verdict : la page n'a pas encore été ouverte.
+    private(set) var firstClues: [LinkAnalysis.Signal] = []
     private(set) var hasReported = false
     /// Courte pause « je réfléchis » de Charle à chaque vérification.
     private var thinkingBeat = false
     private var beatTask: Task<Void, Never>?
     private var analysisTask: Task<Void, Never>?
     private var progressTask: Task<Void, Never>?
+    private var cluesTask: Task<Void, Never>?
     /// Barre d'analyse 0…1 : départ rapide (30 %), puis suit l'analyse réelle sans dépasser 85 %,
     /// et les 15 derniers % filent dès que le rapport arrive.
     private(set) var progress: Double = 0
@@ -115,6 +118,8 @@ final class CheckViewModel {
 
     private func start(_ local: CheckedLink) {
         analysisTask?.cancel()
+        cluesTask?.cancel()
+        firstClues = []
         if local.listedLocally {
             // Danger connu : on prévient IMMÉDIATEMENT, sans attendre le serveur ; le rapport se complète ensuite.
             stopProgress()
@@ -125,8 +130,16 @@ final class CheckViewModel {
             phase = .analyzing(host: local.host)
             model.announce(String(localized: "Analyse du site en cours"))
             startProgress()
+            cluesTask = Task { [submitted] in await loadFirstClues(submitted) }
         }
         analysisTask = Task { [submitted] in await analyze(submitted, local: local) }
+    }
+
+    private func loadFirstClues(_ submitted: String) async {
+        guard let preview = await model.checker.preview(submitted), !Task.isCancelled, isAnalyzing,
+              !preview.signals.isEmpty else { return }
+        withAnimation(.charles) { firstClues = preview.signals }
+        model.announce(String(localized: "Premiers indices : \(preview.signals.map(\.title).joined(separator: ", "))"))
     }
 
     private func analyze(_ submitted: String, local: CheckedLink) async {
@@ -231,5 +244,5 @@ final class CheckViewModel {
         hasReported = await model.report(link)
     }
 
-    func clear() { analysisTask?.cancel(); stopProgress(); isRefining = false; input = ""; phase = .idle; link = nil; hasReported = false }
+    func clear() { analysisTask?.cancel(); cluesTask?.cancel(); firstClues = []; stopProgress(); isRefining = false; input = ""; phase = .idle; link = nil; hasReported = false }
 }

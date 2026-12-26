@@ -59,6 +59,7 @@ curl -s -X POST localhost:8000/v1/report -H 'content-type: application/json' \
 | `GET /v1/snapshot` | binaire `LNKSF1`, gzip si accepté, `ETag` + `If-None-Match` → 304 |
 | `POST /v1/check` | `{domainHash, urlHash}` → `{verdict: malicious\|suspicious\|unknown, score}` |
 | `POST /v1/analyze` | `{url}` → `{score, verdict: safe\|suspicious\|malicious, host, finalUrl, partial, signals[]}` (60/h par client) |
+| `POST /v1/analyze/preview` | `{url}` → `{host, signals[]}` : premiers indices (adresse, listes, âge, cadenas) sans ouvrir la page ni verdict, à montrer pendant `/v1/analyze` (60/h par client) |
 | `POST /v1/report` | `{urlHash, comment?}` → 202 (10/h par client) |
 
 Format du snapshot : `"LNKSF1"` (6 o) · version u32 BE (timestamp unix) · nDomains u32 BE · nUrls u32 BE ·
@@ -69,8 +70,8 @@ confirme avec `/v1/check` avant d'alerter (les hash de 8 octets peuvent entrer e
 
 ## Analyse approfondie (`POST /v1/analyze`)
 
-Utilisée par l'onglet « Vérifier » de l'app. **Seule route qui reçoit une URL en clair** : elle n'est ni stockée ni
-journalisée. Code : [app/analyze/](app/analyze/) (moteur) et [app/renderer.py](app/renderer.py) (navigateur).
+Utilisée par l'onglet « Vérifier » de l'app. **Reçoit l'URL en clair** (comme son aperçu
+`/v1/analyze/preview`) : jamais écrite sur disque ni journalisée. Code : [app/analyze/](app/analyze/) (moteur) et [app/renderer.py](app/renderer.py) (navigateur).
 
 Le score de confiance (0-100 %, 100 = fiable) part de 60 et chaque signal ajoute ou retire des points
 ([app/analyze/signals.py](app/analyze/signals.py)) ; chaque signal est renvoyé avec une phrase d'explication.
@@ -81,6 +82,11 @@ Le score de confiance (0-100 %, 100 = fiable) part de 60 et chaque signal ajoute
 | Réseau | domaine inexistant (DNS), certificat TLS invalide/expiré, âge du domaine (RDAP, registre officiel) |
 | Page (Chromium) | redirections (et site final réévalué), formulaire de mot de passe ou de carte, page qui imite une marque, formulaire envoyé vers un autre site |
 | Listes | flux de menaces (plafonne à 5 %), allowlist Tranco top 10 000 (plancher 85 % sans signal grave) |
+
+Vitesse : un lien déjà listé comme malveillant reçoit sa réponse sans ouvrir la page ; les demandes simultanées du même
+lien partagent une seule analyse ; un résultat complet est réutilisé 10 minutes, en mémoire vive seulement (clé =
+empreinte salée), sauf si l'adresse de départ ou d'arrivée porte des paramètres, un fragment, ou un chemin qui ressemble à un identifiant,
+un code ou un e-mail.
 
 Verdict : ≥ 70 % fiable, < 35 % dangereux (seulement avec un signal grave ou une liste), sinon suspect.
 Marques surveillées : [app/analyze/brands.py](app/analyze/brands.py) (à enrichir).

@@ -10,6 +10,7 @@ import ssl
 import time
 from dataclasses import dataclass
 from datetime import UTC, datetime
+from functools import lru_cache
 
 import certifi
 import httpx
@@ -74,9 +75,15 @@ class TLSInfo:
     not_before: datetime | None = None
 
 
+@lru_cache(maxsize=1)
+def _tls_context() -> ssl.SSLContext:
+    """Partagé : relire tous les certificats racines à chaque lien bloquerait la boucle ~10 ms."""
+    return ssl.create_default_context(cafile=certifi.where())
+
+
 async def tls_info(host: str, ip: str, port: int = 443) -> TLSInfo | None:
     """Poignée de main TLS vers `ip` en présentant `host` (SNI) et en vérifiant le certificat. None si injoignable."""
-    ctx = ssl.create_default_context(cafile=certifi.where())
+    ctx = _tls_context()
     try:
         _, writer = await asyncio.wait_for(
             asyncio.open_connection(ip, port, ssl=ctx, server_hostname=host.strip("[]")), TLS_TIMEOUT

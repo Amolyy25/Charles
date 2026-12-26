@@ -67,4 +67,11 @@ public struct LinkAnalysis: Codable, Equatable, Sendable {
     }
 }
 
+/// Premiers indices (`POST /v1/analyze/preview`), sans verdict : la page n'a pas encore été ouverte.
+public struct LinkPreview: Codable, Equatable, Sendable {
+    public let host: String
+    /// Du plus grave au plus rassurant.
+    public let signals: [LinkAnalysis.Signal]
+}
+
 struct AnalyzeRequest: Encodable { let url: String }

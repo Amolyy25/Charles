@@ -14,12 +14,14 @@ from sqlalchemy.orm import Session, sessionmaker
 
 from app.analyze import lexical, net
 from app.analyze.engine import ANALYZE_BUDGET_S
+from app.analyze.signals import Signal
 from app.db import utcnow
 from app.ingest.policy import allowlist_candidates
 from app.models import AllowlistDomain, Entry, Report, VisualReport
 from app.normalize import InvalidInput, normalize_url
 from app.ratelimit import RateLimiter, client_key
 
+PREVIEW_BUDGET_S = 10.0  # au-delà, les premiers indices ne servent plus à rien
 MAX_PENDING_PER_HASH = 20  # au-delà, le signalement est accepté mais pas stocké (anti-gonflement)
 MAX_PENDING_PER_URL = 5  # idem pour les signalements avec capture : quelques-uns suffisent à un humain
 SCREENSHOT_MAX_BYTES = 300 * 1024  # JPEG décodé ; l'extension vise ~120 Ko (640 px, qualité 55 %)
@@ -66,6 +68,11 @@ class AnalyzeResponse(BaseModel):
     signals: list[SignalOut]
 
 
+class PreviewResponse(BaseModel):
+    host: str
+    signals: list[SignalOut]
+
+
 class ReportRequest(BaseModel):
     model_config = ConfigDict(extra="forbid", strict=True)
     urlHash: Hex16
@@ -104,6 +111,10 @@ def limit_snapshot(request: Request) -> None:
 
 def limit_analyze(request: Request) -> None:
     _limit(request, request.app.state.limits["analyze"])
+
+
+def limit_preview(request: Request) -> None:
+    _limit(request, request.app.state.limits["preview"])
 
 
 def get_db(request: Request):
@@ -215,9 +226,29 @@ def lookup_lists(factory: sessionmaker[Session], hosts: list[str], urls: list[st
     return blocklisted, bool(allowed)
 
 
+def _signals_out(signals: list[Signal]) -> list[SignalOut]:
+    return [SignalOut(id=s.id, severity=s.severity, impact=s.weight, title=s.title, detail=s.detail)
+            for s in sorted(signals, key=lambda s: s.weight)]  # le plus grave d'abord
+
+
+@router.post("/analyze/preview", response_model=PreviewResponse, dependencies=[Depends(limit_preview)])
+async def analyze_preview(body: AnalyzeRequest, request: Request, response: Response):
+    """Premiers indices, sans ouvrir la page ni donner de verdict : l'app les montre en attendant /analyze."""
+    response.headers["Cache-Control"] = "no-store"
+    try:
+        host, signals = await asyncio.wait_for(request.app.state.engine.preview(body.url), PREVIEW_BUDGET_S)
+    except asyncio.TimeoutError:
+        raise HTTPException(504, "analysis timeout")
+    except lexical.BadURL:
+        raise HTTPException(422, "invalid url")
+    except net.UnsafeTarget:
+        raise HTTPException(422, "private address")
+    return PreviewResponse(host=host, signals=_signals_out(signals))
+
+
 @router.post("/analyze", response_model=AnalyzeResponse, dependencies=[Depends(limit_analyze)])
 async def analyze(body: AnalyzeRequest, request: Request, response: Response):
-    """Analyse approfondie : l'URL est reçue en clair, examinée puis oubliée (jamais stockée ni journalisée)."""
+    """Analyse approfondie : l'URL est reçue en clair, jamais écrite sur disque ni journalisée."""
     response.headers["Cache-Control"] = "no-store"
     try:
         a = await asyncio.wait_for(request.app.state.engine.analyze(body.url), ANALYZE_BUDGET_S)
@@ -229,8 +260,7 @@ async def analyze(body: AnalyzeRequest, request: Request, response: Response):
         raise HTTPException(422, "private address")
     return AnalyzeResponse(
         score=a.score, verdict=a.verdict, host=a.host, finalUrl=a.final_url, partial=a.partial,
-        signals=[SignalOut(id=s.id, severity=s.severity, impact=s.weight, title=s.title, detail=s.detail)
-                 for s in sorted(a.signals, key=lambda s: s.weight)],
+        signals=_signals_out(a.signals),
     )
 
 

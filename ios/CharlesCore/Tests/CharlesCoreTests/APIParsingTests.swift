@@ -31,6 +31,13 @@ final class APIParsingTests: XCTestCase {
         XCTAssertThrowsError(try APIClient.decode(LinkAnalysis.self, from: Data(json.replacingOccurrences(of: "malicious", with: "unknown").utf8)))
     }
 
+    func testPreview() throws {
+        let json = #"{"host":"paypa1.com","signals":[{"id":"typosquat","severity":"danger","impact":-45,"title":"Imitation","detail":"d"}]}"#
+        let p = try APIClient.decode(LinkPreview.self, from: Data(json.utf8))
+        XCTAssertEqual(p.host, "paypa1.com")
+        XCTAssertEqual(p.signals.map(\.severity), [.danger])
+    }
+
     func testRejectsUnexpectedPayload() {
         XCTAssertThrowsError(try APIClient.decode(CheckResponse.self, from: Data(#"{"verdict":"evil","score":1}"#.utf8)))
         XCTAssertThrowsError(try APIClient.decode(SnapshotMeta.self, from: Data("<html>".utf8)))
