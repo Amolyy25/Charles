@@ -15,6 +15,10 @@ public struct BlockEvent: Codable, Equatable, Identifiable, Sendable {
 struct BlockLogFile: Codable {
     var total: Int = 0
     var events: [BlockEvent] = []
+    /// Nombre de pièges différents, gardé même si l'historique est effacé. Absent des fichiers d'avant les gemmes.
+    var distinctTraps: Int?
+
+    var trapCount: Int { distinctTraps ?? Set(events.map(\.host)).count }
 }
 
 /// Historique local des blocages (App Group). Jamais envoyé nulle part.
@@ -27,26 +31,24 @@ public struct BlockLog: Sendable {
 
     public var total: Int { load().total }
     public var events: [BlockEvent] { load().events }
+    /// Pièges différents évités : retourner sur un site déjà dans l'historique ne compte pas.
+    public var distinctTraps: Int { load().trapCount }
 
-    /// Lecture-modification-écriture sérialisée entre processus (app + extension) par NSFileCoordinator.
-    private func mutate(_ change: @escaping (inout BlockLogFile) -> Void) {
-        var coordinationError: NSError?
-        NSFileCoordinator().coordinate(writingItemAt: storage.blockLogURL, options: .forMerging, error: &coordinationError) { url in
-            var file = storage.readJSON(BlockLogFile.self, at: url) ?? BlockLogFile()
-            change(&file)
-            try? storage.writeJSON(file, to: url)
-        }
+    private func mutate(_ change: (inout BlockLogFile) -> Void) {
+        storage.updateJSON(at: storage.blockLogURL, default: BlockLogFile(), change)
     }
 
     public func record(host: String, verdict: Verdict, date: Date = Date()) {
         mutate { file in
+            file.distinctTraps = file.trapCount + (file.events.contains { $0.host == host } ? 0 : 1)
             file.total += 1
             file.events.insert(BlockEvent(id: UUID(), date: date, host: host, verdict: verdict), at: 0)
             if file.events.count > Self.maxEvents { file.events.removeLast(file.events.count - Self.maxEvents) }
         }
     }
 
+    /// Efface tous les sites ; seul reste un nombre, sans aucun nom.
     public func clear() {
-        mutate { $0 = BlockLogFile() }
+        mutate { $0 = BlockLogFile(distinctTraps: $0.trapCount) }
     }
 }

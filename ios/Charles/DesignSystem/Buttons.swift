@@ -1,3 +1,4 @@
+import CharlesCore
 import SwiftUI
 
 enum CharlesButtonKind { case primary, secondary, destructive }
@@ -38,6 +39,8 @@ private struct TactileSurface: ViewModifier {
 struct CharlesButtonStyle: ButtonStyle {
     var kind: CharlesButtonKind = .primary
     var phase: ActionPhase = .idle
+    /// Pour montrer un bouton dans un thème qui n'est pas encore porté ; nil = le thème de l'app.
+    var theme: Theme?
 
     @Environment(\.isEnabled) private var isEnabled
     @Environment(\.accessibilityShowButtonShapes) private var showShapes
@@ -60,26 +63,29 @@ struct CharlesButtonStyle: ButtonStyle {
             .accessibilityAddTraits(phase == .running ? .updatesFrequently : [])
     }
 
+    private var accent: Color { theme.map { Color($0.accent) } ?? Palette.accent }
+    private var accentEdge: Color { theme.map { Color($0.accentEdge) } ?? Palette.accentEdge }
+
     private var foreground: Color {
         if phase == .success { return Palette.onAccent }
         if dimmed { return Palette.neutral }
         return switch kind {
         case .primary: Palette.onAccent
-        case .secondary: Palette.accent
+        case .secondary: accent
         case .destructive: Palette.danger
         }
     }
     private var face: Color {
         if phase == .success { return Palette.safe }
         if dimmed { return Palette.neutral.opacity(0.15) }  // lisible (AA), jamais juste « pâle »
-        return kind == .primary ? Palette.accent : Palette.card
+        return kind == .primary ? accent : Palette.card
     }
     private var edge: Color {
         if phase == .success { return Palette.safeEdge }
         if dimmed { return .clear }
         return switch kind {
-        case .primary: Palette.accentEdge
-        case .secondary: Palette.accent.opacity(0.45)
+        case .primary: accentEdge
+        case .secondary: accent.opacity(0.45)
         case .destructive: Palette.danger.opacity(0.45)
         }
     }
@@ -87,15 +93,15 @@ struct CharlesButtonStyle: ButtonStyle {
         if phase == .success || dimmed { return .clear }
         return switch kind {
         case .primary: showShapes ? Palette.onAccent : .clear  // « Formes des boutons » : contour toujours visible
-        case .secondary: Palette.accent.opacity(0.45)
+        case .secondary: accent.opacity(0.45)
         case .destructive: Palette.danger.opacity(0.6)
         }
     }
 }
 
 extension ButtonStyle where Self == CharlesButtonStyle {
-    static func charles(_ kind: CharlesButtonKind = .primary, phase: ActionPhase = .idle) -> CharlesButtonStyle {
-        CharlesButtonStyle(kind: kind, phase: phase)
+    static func charles(_ kind: CharlesButtonKind = .primary, phase: ActionPhase = .idle, theme: Theme? = nil) -> CharlesButtonStyle {
+        CharlesButtonStyle(kind: kind, phase: phase, theme: theme)
     }
 }
 

@@ -27,7 +27,7 @@ open Charles.xcodeproj
 
 Tests :
 ```bash
-(cd CharlesCore && swift test)                     # 22 tests : vecteurs, dichotomie, parsing API, journal, dialogues
+(cd CharlesCore && swift test)                     # 37 tests : vecteurs, dichotomie, parsing API, journal, dialogues, gemmes, lisibilité des thèmes
 xcodebuild -project Charles.xcodeproj -scheme Charles -destination 'platform=iOS Simulator,name=iPhone 17' test   # UI tests
 ```
 
@@ -36,6 +36,26 @@ Modifier Charle : le dessin est dans `Mascot/art.mjs`, l'animation web dans `Mas
 ```bash
 node Mascot/build.mjs
 ```
+
+## Gemmes et thèmes
+
+12 gemmes à gagner ; en porter une change les couleurs et la police de toute l'app.
+
+| Objectif | Gemmes |
+|---|---|
+| Jours de protection : 1, 7, 30, 100 | Quartz rose, Opale, Obsidienne, Diamant |
+| Pièges différents évités : 1, 10, 50 | Améthyste, Lapis-lazuli, Tanzanite |
+| Liens vérifiés : 1, 25 | Topaze, Labradorite |
+| Sites signalés : 1, 5 | Turquoise, Fluorite |
+| Tous les cours lus (9) | Perle |
+
+- **Ajouter ou régler une gemme** : objectif et rareté dans `CharlesCore/…/Gems/Gem.swift`, thème dans `Theme.swift` (`ThemeTests` refuse
+  tout texte sous 4,5:1), nom, taille et couleurs de la pierre dans `Charles/Features/Gems/GemLook.swift`. Ne jamais renommer un `case` : sa valeur est enregistrée.
+- **Stockage** : `gems.json` dans l'App Group, écrit par l'app et l'extension. Des nombres et des dates, jamais un lien ni un hôte (les sites signalés
+  y laissent 16 bits de leur code, juste assez pour ne pas les compter deux fois).
+- **Garde-fous** : un compteur ne redescend jamais (pas de série à perdre) ; revenir sur un même piège ne rapporte rien ; vert, orange et rouge restent
+  réservés aux verdicts ; une fête n'apparaît jamais par-dessus un verdict, elle attend le changement d'onglet.
+- **Voir un thème** : lancer l'app avec `-uiTesting -onboardingDone -wornGem lapis`.
 
 ## 1. Configurer le backend
 

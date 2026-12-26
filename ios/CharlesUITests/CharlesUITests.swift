@@ -35,7 +35,12 @@ final class CharlesUITests: XCTestCase {
         XCTAssertTrue(primary.waitForExistence(timeout: 5))
         primary.tap()
         XCTAssertTrue(app.staticTexts["C'est activé !"].waitForExistence(timeout: 3))
-        XCTAssertTrue(app.tabBars.buttons["Accueil"].waitForExistence(timeout: 8), "l'accueil s'ouvre sans rien toucher")
+        // La fête n'a lieu qu'une fois l'introduction terminée : la voir prouve que l'accueil s'est ouvert sans rien toucher.
+        let later = app.buttons["celebrationLater"]
+        XCTAssertTrue(later.waitForExistence(timeout: 8), "l'activation offre la première gemme")
+        XCTAssertTrue(app.staticTexts["Quartz rose"].exists)
+        later.tap()
+        XCTAssertTrue(app.tabBars.buttons["Accueil"].waitForExistence(timeout: 3))
     }
 
     func testAccessibilityAuditOnOnboarding() throws {
@@ -99,6 +104,86 @@ final class CharlesUITests: XCTestCase {
         XCTAssertTrue(app.staticTexts["Cours lus : 1 sur 9"].waitForExistence(timeout: 3), "« retour » ramène à la liste")
     }
 
+    // MARK: Gemmes
+
+    func testFirstGemIsCelebratedWornThenRemoved() {
+        let app = launch(["-onboardingDone", "-extensionEnabled"])
+        let wear = app.buttons["celebrationWear"]
+        XCTAssertTrue(wear.waitForExistence(timeout: 6))
+        wear.tap()
+        let card = app.buttons["gemsCard"]
+        XCTAssertTrue(card.waitForExistence(timeout: 3))
+        for _ in 0..<4 where !card.isHittable || card.frame.maxY > app.tabBars.firstMatch.frame.minY { app.swipeUp() }
+        card.tap()
+        XCTAssertTrue(app.staticTexts["Gemmes gagnées : 1 sur 12"].waitForExistence(timeout: 3))
+        XCTAssertEqual(app.buttons["gem-roseQuartz"].value as? String, "Portée")
+        app.buttons["gem-lapis"].tap()
+        XCTAssertTrue(app.staticTexts["0 sur 10"].waitForExistence(timeout: 3))
+        XCTAssertFalse(app.buttons["wearGem"].exists, "une gemme verrouillée ne se porte pas")
+        app.swipeDown(velocity: .fast)
+        let gem = app.buttons["gem-roseQuartz"]
+        XCTAssertTrue(gem.waitForExistence(timeout: 3))
+        gem.tap()
+        let remove = app.buttons["wearGem"]
+        XCTAssertTrue(remove.waitForExistence(timeout: 3))
+        for _ in 0..<3 where !remove.isHittable { app.swipeUp() }
+        remove.tap()
+        XCTAssertTrue(app.buttons["gem-roseQuartz"].waitForExistence(timeout: 3))
+        XCTAssertEqual(app.buttons["gem-roseQuartz"].value as? String, "Gagnée")
+    }
+
+    /// La fête ne couvre jamais un verdict : elle attend que la personne change d'onglet.
+    func testGemWaitsUntilTheVerdictIsLeft() {
+        let app = launch(["-onboardingDone"])
+        app.tabBars.buttons["Vérifier"].tap()
+        let field = app.textFields["linkField"]
+        XCTAssertTrue(field.waitForExistence(timeout: 3))
+        field.tap()
+        field.typeText("https://malicious.example")
+        app.buttons["checkButton"].tap()
+        XCTAssertTrue(app.descendants(matching: .any)["resultSummary"].waitForExistence(timeout: 3))
+        XCTAssertFalse(app.buttons["celebrationWear"].waitForExistence(timeout: 3))
+        XCUIDevice.shared.press(.home)
+        app.activate()
+        XCTAssertFalse(app.buttons["celebrationWear"].waitForExistence(timeout: 3), "revenir dans l'app ne recouvre pas l'alerte")
+        app.tabBars.buttons["Accueil"].tap()
+        XCTAssertTrue(app.buttons["celebrationWear"].waitForExistence(timeout: 4))
+        XCTAssertTrue(app.staticTexts["Topaze"].exists)
+    }
+
+    func testAccessibilityAuditOnGems() throws {
+        continueAfterFailure = true  // tous les défauts d'un coup
+        let describe: (XCUIAccessibilityAuditIssue) -> Bool = { issue in
+            XCTFail("\(issue.compactDescription) — \(issue.detailedDescription) — \(issue.element?.debugDescription.prefix(200) ?? "?")")
+            return true
+        }
+        let app = launch(["-onboardingDone", "-extensionEnabled"])
+        XCTAssertTrue(app.buttons["celebrationWear"].waitForExistence(timeout: 6))
+        sleep(2)  // fin de l'arrivée en cascade
+        // Sans le contraste : le dégradé fausse la mesure de l'audit (« Plus tard » : 5,39:1 mesuré sur les pixels, signalé en échec).
+        // `ThemeTests` le vérifie par le calcul, pour chaque thème, chaque fond et chaque mode.
+        try app.performAccessibilityAudit(for: XCUIAccessibilityAuditType.all.subtracting(.contrast), describe)
+        app.buttons["celebrationLater"].tap()
+        let card = app.buttons["gemsCard"]
+        XCTAssertTrue(card.waitForExistence(timeout: 3))
+        app.swipeUp()
+        XCTAssertLessThan(card.frame.maxY, app.tabBars.firstMatch.frame.minY, "la carte passe entièrement au-dessus de la barre")
+        try app.performAccessibilityAudit(for: .contrast, describe)
+        card.tap()
+        XCTAssertTrue(app.staticTexts["gemsCount"].waitForExistence(timeout: 3))
+        try app.performAccessibilityAudit(for: .all) { issue in
+            // Derrière la barre d'onglets flottante, l'audit mesure le contraste sur le verre (voir testAccessibilityAuditOnEachTab).
+            if issue.auditType == .contrast, let frame = issue.element?.frame, frame.intersects(app.tabBars.firstMatch.frame) { return true }
+            // En très grand texte la grille passe à une colonne et décharge les cellules sorties de l'écran : l'audit ne peut plus
+            // les mesurer. La première ligne, elle, est contrôlée. AX5 vérifié visuellement sur la grille et le détail.
+            if issue.auditType == .dynamicType, let frame = issue.element?.frame,
+               frame.minY > app.buttons["gem-roseQuartz"].frame.maxY { return true }
+            // Heuristique visuelle sans élément réel à corriger (voir testAccessibilityAuditOnEachTab).
+            if issue.auditType == .elementDetection, issue.element == nil { return true }
+            return describe(issue)
+        }
+    }
+
     // MARK: Accessibilité (audit système Xcode)
 
     func testAccessibilityAuditOnEachTab() throws {
@@ -119,6 +204,9 @@ final class CharlesUITests: XCTestCase {
                 // le texte. On n'ignore que les éléments qui chevauchent réellement la barre d'onglets.
                 if issue.auditType == .contrast,
                    let frame = issue.element?.frame, frame.intersects(app.tabBars.firstMatch.frame) { return true }
+                // Même cause, mais l'audit ne donne pas l'élément : carte des gemmes (Accueil), bas du formulaire (Réglages). Leur contraste
+                // est vérifié une fois défilés au-dessus de la barre (testAccessibilityAuditOnGems, et ci-dessous).
+                if ["Accueil", "Réglages"].contains(tab), issue.auditType == .contrast, issue.element == nil { return true }
                 // Contrôle désactivé (ex. « Vérifier » sans lien saisi) : exempté par WCAG 1.4.3 (composant inactif),
                 // mais l'audit Xcode le signale quand même.
                 if issue.auditType == .contrast, issue.element?.isEnabled == false { return true }
@@ -132,6 +220,12 @@ final class CharlesUITests: XCTestCase {
                 XCTFail("[\(tab)] \(issue.auditType) \(issue.compactDescription) — \(issue.element?.debugDescription.prefix(200) ?? "?")")
                 return true
             }
+        }
+        app.swipeUp()
+        try app.performAccessibilityAudit(for: .contrast) { issue in
+            if let frame = issue.element?.frame, frame.minY < app.navigationBars.firstMatch.frame.maxY { return true }  // sous la barre de titre
+            XCTFail("[Réglages, bas] \(issue.compactDescription) — \(issue.element?.debugDescription.prefix(200) ?? "?")")
+            return true
         }
     }
 }

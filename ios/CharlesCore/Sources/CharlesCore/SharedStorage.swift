@@ -22,6 +22,7 @@ public struct SharedStorage: Sendable {
     public var snapshotURL: URL { directory.appendingPathComponent("snapshot.bin") }
     public var infoURL: URL { directory.appendingPathComponent("snapshot-info.json") }
     var blockLogURL: URL { directory.appendingPathComponent("blocks.json") }
+    var gemsURL: URL { directory.appendingPathComponent("gems.json") }
 
     public var defaults: UserDefaults { UserDefaults(suiteName: groupID) ?? .standard }
 
@@ -32,6 +33,19 @@ public struct SharedStorage: Sendable {
 
     public func writeJSON<T: Encodable>(_ value: T, to url: URL) throws {
         try JSONEncoder.charles.encode(value).write(to: url, options: [.atomic, .completeFileProtectionUntilFirstUserAuthentication])
+    }
+
+    /// Lecture-modification-écriture sérialisée entre processus (app + extension) par NSFileCoordinator.
+    /// Rend la valeur enregistrée, ou `nil` si rien n'a pu l'être : l'appelant garde alors ce qu'il avait.
+    @discardableResult
+    func updateJSON<T: Codable>(at url: URL, default empty: T, _ change: (inout T) -> Void) -> T? {
+        var saved: T?
+        NSFileCoordinator().coordinate(writingItemAt: url, options: .forMerging, error: nil) { url in
+            var value = readJSON(T.self, at: url) ?? empty
+            change(&value)
+            if (try? writeJSON(value, to: url)) != nil { saved = value }
+        }
+        return saved
     }
 }
 
